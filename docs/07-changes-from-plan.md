@@ -5,3 +5,4 @@ This feeds the submission field "Explanation of changes made to the original pla
 | Date | Change | Why | Effect |
 |---|---|---|---|
 | 2026-12-05 | Review works without login (guest mode); sign-in only saves projects | Round 2 rules: judges must use it without sign-in | Anyone can try the full flow instantly |
+| 2026-12-05 | AI: two **model families from different labs** (Google Gemma extracts, Zhipu GLM verifies) on the Adaption platform, instead of two separate providers | Hackathon gave Adaption credits: no free-tier limits during judging, and fits the deck's "no training on submitted data" promise better than the Gemini free tier | Same independent two-model check; faster and more reliable. If the platform is down, a rule-based partial result is shown |

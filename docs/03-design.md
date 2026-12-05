@@ -26,7 +26,7 @@ So: the review works in **guest mode**. Sign-in is optional and only adds "save 
 ## Stack
 - **Frontend:** React + Vite + TypeScript + Tailwind CSS. Deployed on Vercel.
 - **Backend:** Python 3.11+, FastAPI, Pydantic v2. Deployed on Render.
-- **AI:** two LLM providers behind one small interface (`llm/provider.py`): Model A extracts, Model B verifies. Pick providers with a usable free tier, for example Google Gemini and Groq. Check their current limits first. Use JSON mode or structured output where offered.
+- **AI:** the **Adaption API** (hackathon credits), one small interface (`llm/provider.py`). Model A = `gemma-4-31b-it` (Google family) extracts; Model B = `glm-5.3-flash` (Zhipu family) verifies, so the check comes from a different model family. Each is the other's fallback. Model names come from env vars (`MODEL_A`, `MODEL_B`). The Responses API has no JSON mode: ask for JSON in the prompt, validate with Pydantic, retry once with the error. Always `temperature=0`, `agentic_memory=False`, and never `store=True` (client text is not kept). See `docs/spikes/2026-12-05-model-bakeoff.md`.
 - **Rules tools:** `dateparser` for dates, plus a vague-word list (modern, quickly, simple, professional, ASAP, cheap, etc.).
 - **Database (Day 2):** Neon PostgreSQL + SQLAlchemy 2 + Alembic.
 - **Auth (Day 2):** Google sign-in (OAuth 2.0) + email/password (bcrypt), with secure httpOnly session cookies. Each user sees only their own projects.

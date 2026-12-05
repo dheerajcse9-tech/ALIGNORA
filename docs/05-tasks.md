@@ -5,7 +5,8 @@
 - [x] Project plan (00) + deck traceability audit (08)
 - [x] `.gitignore` (node_modules, .venv, .env, __pycache__)
 - [ ] Owner approves the open decisions in 08-traceability.md, then update 02-requirements.md
-- [ ] Get API keys for two LLM providers; check their current free-tier limits **and data-use terms**
+- [x] Get the AI API key (Adaption, hackathon credits) and choose models by spike (see docs/spikes/)
+- [ ] Read Adaption's terms of service on training with customer data (owner)
 - [ ] Backend skeleton: FastAPI + `/api/health` + first pytest, `.env.example`, runs locally
 - [ ] Frontend skeleton: Vite + React + TS + Tailwind, calls `/api/health`
 - [ ] CI: GitHub Actions runs pytest + ruff + frontend build on every push

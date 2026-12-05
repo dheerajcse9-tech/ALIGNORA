@@ -84,7 +84,7 @@ embeddings for duplicates. These are the "three major improvements" we name in t
 ## Decisions needed from the owner (blocking 02-requirements update)
 1. **Approve the proposed changes** above: FR-12 and FR-13 → M, FR-9 label edit, FR-15 warning, FR-16 delete, new FR-20 (Freelancer assumption), FR-21 (project type), NFR-3 partial result, NFR-7 cache, NFR-8 security, NFR-9 accessibility, the categories `constraints` + `responsibilities`.
 2. **Input size:** keep 5,000 characters (simple, fast, fits the free tiers), or raise it (e.g. 20,000 chars, analysed in parts) to match the deck's "5,000-word thread"?
-3. **AI providers vs the "no training" promise:** (a) Groq for both models, using two *different* model families; (b) Gemini with a billing account (paid terms, likely a few rupees) + Groq; (c) Gemini free + Groq, and record the change honestly in 07 (contacts are masked anyway).
+3. ~~AI providers vs the "no training" promise~~ **Resolved 2026-12-05:** Adaption API (hackathon credits), Gemma extracts + GLM verifies. Responses are not stored by default. Still to do: read Adaption's terms of service on training (the site was not reachable from the build sandbox).
 
 ## Trace: requirement → task → test (filled in as we build)
 | Req | Task (05-tasks.md) | Test |
