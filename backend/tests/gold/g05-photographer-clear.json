@@ -1,0 +1,51 @@
+{
+  "id": "g05-photographer-clear",
+  "source": "Made up: clear deadline and budget, which must NOT be marked Missing",
+  "made_up": true,
+  "project_type": "website",
+  "text": "Hello, I'm a wedding photographer in Pune. I need a portfolio website with 5 pages: Home, Gallery, Packages, About and Contact. Budget is ₹30,000 and I need it live by 15 January. I will provide all photos and text. Please use WordPress because I want to edit it myself later. The contact form should send enquiries to my email.",
+  "expected": {
+    "confirmed": [
+      {
+        "category": "deliverable",
+        "quote": "portfolio website"
+      },
+      {
+        "category": "platform",
+        "quote": "website"
+      },
+      {
+        "category": "pages",
+        "quote": "5 pages: Home, Gallery, Packages, About and Contact"
+      },
+      {
+        "category": "budget",
+        "quote": "Budget is ₹30,000"
+      },
+      {
+        "category": "deadline",
+        "quote": "live by 15 January"
+      },
+      {
+        "category": "responsibilities",
+        "quote": "I will provide all photos and text",
+        "also": [
+          "content"
+        ]
+      },
+      {
+        "category": "constraints",
+        "quote": "Please use WordPress",
+        "also": [
+          "features"
+        ]
+      },
+      {
+        "category": "features",
+        "quote": "contact form should send enquiries to my email"
+      }
+    ],
+    "unclear": [],
+    "ignore_missing": []
+  }
+}

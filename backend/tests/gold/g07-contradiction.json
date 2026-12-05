@@ -1,0 +1,39 @@
+{
+  "id": "g07-contradiction",
+  "source": "Made up: contradictions (deck slide 8)",
+  "made_up": true,
+  "project_type": "app",
+  "text": "We need a food delivery app for Android only. Budget around 50k. Actually it should work on iPhone too. Budget can't go above 40k. Launch in 6 weeks.",
+  "expected": {
+    "confirmed": [
+      {
+        "category": "deliverable",
+        "quote": "food delivery app"
+      },
+      {
+        "category": "deadline",
+        "quote": "Launch in 6 weeks"
+      }
+    ],
+    "unclear": [
+      {
+        "category": "platform",
+        "quote": "for Android only"
+      },
+      {
+        "category": "platform",
+        "quote": "work on iPhone too"
+      },
+      {
+        "category": "budget",
+        "quote": "Budget around 50k"
+      },
+      {
+        "category": "budget",
+        "quote": "Budget can't go above 40k"
+      }
+    ],
+    "ignore_missing": []
+  },
+  "notes": "Both sides of a contradiction must stay Unclear. The Contradiction Catcher is Round 3, so this is a known hard case."
+}

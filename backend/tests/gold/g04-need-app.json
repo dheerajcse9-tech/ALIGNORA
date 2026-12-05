@@ -1,0 +1,22 @@
+{
+  "id": "g04-need-app",
+  "source": "Made up: almost empty request (deck slide 8 edge case)",
+  "made_up": true,
+  "project_type": "app",
+  "text": "need app",
+  "expected": {
+    "confirmed": [
+      {
+        "category": "deliverable",
+        "quote": "app",
+        "label_ok": [
+          "confirmed",
+          "unclear"
+        ],
+        "note": "they clearly want an app, but nothing about what it does"
+      }
+    ],
+    "unclear": [],
+    "ignore_missing": []
+  }
+}

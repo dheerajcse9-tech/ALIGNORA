@@ -1,0 +1,44 @@
+{
+  "id": "g03-saree-hinglish",
+  "source": "Made up (also the app's third sample)",
+  "made_up": true,
+  "project_type": "website",
+  "text": "Bhai ek simple sa online store chahiye mere saree business ke liye, jaldi. Payment UPI se hona chahiye. Budget 20k tak hai. Photos main bhej dunga. Mail me at priya.sarees@example.com",
+  "expected": {
+    "confirmed": [
+      {
+        "category": "deliverable",
+        "quote": "online store"
+      },
+      {
+        "category": "features",
+        "quote": "Payment UPI se hona chahiye"
+      },
+      {
+        "category": "budget",
+        "quote": "Budget 20k tak hai"
+      },
+      {
+        "category": "responsibilities",
+        "quote": "Photos main bhej dunga",
+        "also": [
+          "content"
+        ]
+      }
+    ],
+    "unclear": [
+      {
+        "category": "features",
+        "quote": "simple sa"
+      },
+      {
+        "category": "deadline",
+        "quote": "jaldi"
+      }
+    ],
+    "ignore_missing": [
+      "platform"
+    ]
+  },
+  "notes": "An online store could be a website, app or Instagram shop, so platform is not scored."
+}

@@ -1,0 +1,77 @@
+{
+  "id": "g09-coaching-long",
+  "source": "Made up: long, messy email with contacts",
+  "made_up": true,
+  "project_type": "website",
+  "text": "Dear Sir,\nI run Bright Future Classes, a coaching centre for class 10 and 12 students in Hyderabad. We currently have about 300 students. I want a website where parents can see our courses, fees and results, and students can download study material after logging in.\nMy nephew made a Facebook page but that is not enough.\nWe would like it in English and Telugu.\nThe design should be professional, with our blue and yellow colours.\nWe have hosting from GoDaddy already, domain is brightfutureclasses.in.\nPlease tell me the cost. We want it before admissions start in March.\nYou can reach me at 9876501234 or principal@brightfuture.in.\nRegards,\nRamesh",
+  "expected": {
+    "confirmed": [
+      {
+        "category": "deliverable",
+        "quote": "a website"
+      },
+      {
+        "category": "platform",
+        "quote": "website"
+      },
+      {
+        "category": "content",
+        "quote": "parents can see our courses, fees and results",
+        "also": [
+          "pages",
+          "features"
+        ]
+      },
+      {
+        "category": "features",
+        "quote": "students can download study material after logging in"
+      },
+      {
+        "category": "users",
+        "quote": "about 300 students"
+      },
+      {
+        "category": "constraints",
+        "quote": "in English and Telugu",
+        "also": [
+          "features",
+          "content"
+        ]
+      },
+      {
+        "category": "style",
+        "quote": "blue and yellow colours"
+      },
+      {
+        "category": "hosting",
+        "quote": "hosting from GoDaddy already"
+      },
+      {
+        "category": "hosting",
+        "quote": "domain is brightfutureclasses.in"
+      },
+      {
+        "category": "deadline",
+        "quote": "before admissions start in March",
+        "label_ok": [
+          "confirmed",
+          "unclear"
+        ]
+      }
+    ],
+    "unclear": [
+      {
+        "category": "style",
+        "quote": "professional"
+      }
+    ],
+    "ignore_missing": [],
+    "optional": [
+      {
+        "category": "content",
+        "quote": "Bright Future Classes"
+      }
+    ]
+  },
+  "notes": "'Please tell me the cost' means the budget is still Missing (they are asking us)."
+}

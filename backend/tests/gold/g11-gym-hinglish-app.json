@@ -1,0 +1,34 @@
+{
+  "id": "g11-gym-hinglish-app",
+  "source": "Made up: Hinglish WhatsApp message",
+  "made_up": true,
+  "project_type": "app",
+  "text": "Sir mujhe ek app banwana hai gym ke liye. Members ka attendance aur fees track karna hai. Android pe chahiye. Achha sa design ho. Kitne din lagenge aur kitna kharcha?",
+  "expected": {
+    "confirmed": [
+      {
+        "category": "deliverable",
+        "quote": "app banwana hai gym ke liye"
+      },
+      {
+        "category": "features",
+        "quote": "Members ka attendance aur fees track karna hai",
+        "also": [
+          "users"
+        ]
+      },
+      {
+        "category": "platform",
+        "quote": "Android pe chahiye"
+      }
+    ],
+    "unclear": [
+      {
+        "category": "style",
+        "quote": "Achha sa"
+      }
+    ],
+    "ignore_missing": []
+  },
+  "notes": "The client asks how long and how much, so deadline and budget are Missing."
+}

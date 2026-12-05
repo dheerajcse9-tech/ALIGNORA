@@ -1,0 +1,42 @@
+{
+  "id": "g01-cafe",
+  "source": "Deck slide 11 example (also the app's first sample)",
+  "made_up": false,
+  "project_type": "website",
+  "text": "Hi! Need a modern website for my café\nquickly pls, opening soon\nI'll send the logo\nCall me on 98765 43210",
+  "expected": {
+    "confirmed": [
+      {
+        "category": "deliverable",
+        "quote": "website for my café"
+      },
+      {
+        "category": "platform",
+        "quote": "website",
+        "note": "our rule: a website means the web platform"
+      },
+      {
+        "category": "responsibilities",
+        "quote": "I'll send the logo",
+        "also": [
+          "content"
+        ]
+      }
+    ],
+    "unclear": [
+      {
+        "category": "style",
+        "quote": "modern"
+      },
+      {
+        "category": "deadline",
+        "quote": "quickly"
+      },
+      {
+        "category": "deadline",
+        "quote": "opening soon"
+      }
+    ],
+    "ignore_missing": []
+  }
+}

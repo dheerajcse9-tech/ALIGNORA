@@ -1,0 +1,41 @@
+{
+  "id": "g02-fest-app",
+  "source": "Deck example (also the app's second sample)",
+  "made_up": false,
+  "project_type": "app",
+  "text": "Hey, we need an app for our tech fest registrations. It should look professional and students pay online. Need it before the fest. Our team will give the event list.",
+  "expected": {
+    "confirmed": [
+      {
+        "category": "deliverable",
+        "quote": "app for our tech fest registrations"
+      },
+      {
+        "category": "features",
+        "quote": "students pay online"
+      },
+      {
+        "category": "responsibilities",
+        "quote": "Our team will give the event list",
+        "also": [
+          "content"
+        ]
+      }
+    ],
+    "unclear": [
+      {
+        "category": "style",
+        "quote": "professional"
+      },
+      {
+        "category": "deadline",
+        "quote": "before the fest",
+        "note": "no date given"
+      }
+    ],
+    "ignore_missing": [
+      "users"
+    ]
+  },
+  "notes": "'app' does not say Android, iOS or web, so platform is Missing."
+}

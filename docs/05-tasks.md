@@ -25,7 +25,7 @@
 - [x] `agents/extractor.py` (FR-3, FR-4)
 - [x] `referee.py` + unit tests (FR-4, NFR-1)
 - [x] `POST /api/review` returns sentences + items
-- [ ] Gold set: first 10 requests written by hand
+- [x] Gold set: 12 requests written by hand
 - [x] Frontend: Home (paste box + samples) and Review (numbered original | labelled items) (FR-1, FR-2, FR-11)
 - [x] **Live AI pipeline end to end locally** (Gemma → referee → rules → gaps → DeepSeek verify ‖ Gemma questions): 5–11 s, 4 parallel requests OK, injection ignored. 38 backend tests
 - [ ] Deploy: backend to Render, frontend to Vercel, CORS set, live link works in incognito
@@ -38,10 +38,10 @@
 - [x] Inline editing (FR-9) + copy as Markdown (FR-10)
 - [x] Evidence Lock highlight (FR-12)
 - [x] Provider B verifier + fallback (FR-13)
-- [ ] Eval script + first results file (04-test-plan.md)
+- [x] Eval script + results files (04-test-plan.md)
 
 ## Owner's additions (approved 5 Dec), in this order; the core review must keep working with no login
-- [ ] 1. Gold set (10–15 requests) + `python -m tests.eval` + first results file (NFR-1)
+- [x] 1. Gold set (12 requests) + `python -m tests.eval` + results history: all NFR-1 targets met (tests/results/README.md)
 - [ ] 2. Real website structure: landing, routes, simple view with "Show evidence" (FR-23)
 - [ ] 3. Email sign-in, "My work" dashboard, saved projects, delete (FR-16, NFR-10); Vercel `/api` rewrite
 - [ ] 4. Client question form `/c/:token`; answers flow into the brief (FR-17)
@@ -52,7 +52,7 @@
 - [ ] Meaning Picker (FR-14) + Readiness Score (FR-15)
 - [ ] Loading, error and cold-start states (NFR-2, NFR-3)
 - [ ] Mobile layout check (NFR-5)
-- [ ] Improve prompts until the gold-set targets are met; save results
+- [x] Improve prompts until the gold-set targets are met; save results (6 runs)
 - [ ] 3–5 user tests, fix the top issues
 - [ ] README: what, live link, screenshots, run locally, architecture, accuracy results, AI-use disclosure
 

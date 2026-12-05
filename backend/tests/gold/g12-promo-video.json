@@ -1,0 +1,65 @@
+{
+  "id": "g12-promo-video",
+  "source": "Made up: 'other' project type",
+  "made_up": true,
+  "project_type": "other",
+  "text": "Need a 60 second promo video for our college cultural fest Utsav on 20 February. We'll give the footage from last year. Should be energetic and catchy for Instagram reels. Vertical format please.",
+  "expected": {
+    "confirmed": [
+      {
+        "category": "deliverable",
+        "quote": "60 second promo video"
+      },
+      {
+        "category": "platform",
+        "quote": "Instagram reels",
+        "also": [
+          "constraints"
+        ]
+      },
+      {
+        "category": "constraints",
+        "quote": "Vertical format",
+        "also": [
+          "platform",
+          "deliverable"
+        ]
+      },
+      {
+        "category": "responsibilities",
+        "quote": "We'll give the footage from last year",
+        "also": [
+          "content"
+        ]
+      },
+      {
+        "category": "deadline",
+        "quote": "on 20 February",
+        "label_ok": [
+          "confirmed",
+          "unclear"
+        ],
+        "note": "the fest date; the video is due before it"
+      }
+    ],
+    "unclear": [
+      {
+        "category": "style",
+        "quote": "energetic and catchy"
+      }
+    ],
+    "ignore_missing": [
+      "pages",
+      "features",
+      "users",
+      "hosting"
+    ],
+    "optional": [
+      {
+        "category": "content",
+        "quote": "college cultural fest Utsav"
+      }
+    ]
+  },
+  "notes": "Pages, features, users and hosting don't apply to a video."
+}

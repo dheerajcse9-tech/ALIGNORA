@@ -3,7 +3,7 @@
 Accuracy is our main selling point, so we measure it instead of claiming it.
 
 ## 1. Gold set (build on Day 1, grow over time)
-- `backend/tests/gold/` holds 15–20 vague requests (start with 10). Each is one JSON file:
+- `backend/tests/gold/` holds 12 requests (website, app, design, other; Hinglish, injection, contradiction, almost empty, long with contacts, clear budget and date). Each is one JSON file:
   ```json
   {"text": "...", "expected": {
      "confirmed": [{"category": "deliverable", "quote": "website for my café"}],
@@ -23,7 +23,16 @@ Accuracy is our main selling point, so we measure it instead of claiming it.
 | Missing recall | expected missing categories found ÷ expected | ≥ 90% |
 | False missing | categories marked missing that were actually stated | 0 |
 
-Save each run to `tests/results/YYYY-MM-DD.md`, so we can show improvement and use it for the Round 3 Accuracy Scorecard.
+Save each run to `tests/results/YYYY-MM-DD-HHMM.md` (the script does it), so we can show improvement and use it for the Round 3 Accuracy Scorecard.
+The run history and honest limits are in `backend/tests/results/README.md`; the key's format and every change to it are in `backend/tests/gold/README.md`.
+
+How the script decides (pure code, unit-tested in `test_eval.py`):
+- An AI item **matches** a key item when the category is the same (or one the key allows in `also`) and the quotes overlap.
+- **Invented confirmation:** a Confirmed item whose words match nothing in the key (a person then checks it: if it is a true point the key missed, it is added as `optional`, with the reason logged).
+- **Missing caught:** a decision the key says is missing is left open (Missing or Unclear), so it becomes a question.
+- **False missing:** the review says Missing, but the client said it and the review did not capture it anywhere.
+
+**Latest result (2026-12-05, 12 cases):** quotes 100% · invented 0 · vague marked Confirmed 0 · label accuracy 100% · missing caught 100% · false missing 0 · precision 99% · recall 99% · median 7.6 s.
 
 ## 3. Unit tests (pytest, no LLM calls, fast)
 - preprocess: sentence splitting, contact masking (phones, emails), emoji, Hinglish.

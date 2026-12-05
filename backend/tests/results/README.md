@@ -1,0 +1,20 @@
+# Eval results history (`python -m tests.eval`)
+
+Each file is one run of the 12-case gold set (tests/gold/) with the real AI. Kept on purpose, to show
+what each change did. Times include waiting for Adaption's shared rate limit (25 calls a minute per key).
+
+| Run | What changed before it | Result |
+|---|---|---|
+| 2026-12-05-0640 | First run | 3 partial results: Adaption answered 429 (rate limit). 3 vague words marked Confirmed (contradiction case) |
+| 2026-12-05-0643 | Rate limiter: calls wait their turn; 429 waits as long as `Retry-After` says | 0 partial. Contradiction case still wrong; 2 recall misses (users, content) |
+| 2026-12-05-0645 | Prompt: contradictions → both Unclear; clearer "users" and "content" meanings | 0 vague marked Confirmed; label accuracy 100%. 2 partial: the eval itself fired too fast (eval now waits) |
+| 2026-12-05-0647 | Eval waits for the rate limit; `optional` key items (see gold/README.md) | Deliverable shown as Missing although listed (contradiction case) |
+| 2026-12-05-0649 | Code: a verified deliverable from the model's list becomes an item | False missing 0. One "Confirmed style: design" from "achha sa design" |
+| **2026-12-05-0651** | Prompt: don't split a generic word ("design") from a vague word | **All targets met**: quotes 100%, invented 0, vague-as-Confirmed 0, labels 100%, missing caught 100%, false missing 0, precision 99%, recall 99%, median 7.6 s |
+
+## Honest limits
+- 12 cases, written by the builder. Good for catching mistakes, too small to prove general accuracy.
+  The Round 3 Accuracy Scorecard (FR-19) grows this to 40 real requests labelled by other people.
+- The AI's answers vary a little between runs even at temperature 0, so one run is a sample, not a guarantee.
+  The code checks (quotes exist, contacts masked, Missing never invented) hold on every run.
+- Known disagreement: in “simple sa online store” the AI files “simple sa” under Style; the key says Features (scope).
