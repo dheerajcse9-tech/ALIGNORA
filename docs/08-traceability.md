@@ -76,8 +76,18 @@ Audit done on 2026-12-05 against the deck (31 slides) and docs 01–07.
 | Adversarial: injection, empty, long, Hinglish, contradictions | Gold set has some | ⚠️ **Proposed:** add an injection case + a contradiction case (expected: both kept as Unclear) |
 
 ## G. Round 3 promises (kept out of Round 2 on purpose)
-Clarify Link (FR-17), WhatsApp export + Hinglish mode + Contradiction Catcher (FR-18), Accuracy Scorecard on 40 requests (FR-19),
-embeddings for duplicates. These are the "three major improvements" we name in the submission. ✅ consistent with deck slide 26.
+~~Clarify Link (FR-17)~~ moved into Round 2 on 2026-12-05 (owner's idea, see 07). Round 3 is now: WhatsApp export + Hinglish mode + Contradiction Catcher (FR-18),
+Accuracy Scorecard on 40 requests (FR-19), **Signed brief + change requests (FR-25)**, plus real emails (FR-24) and embeddings for duplicates.
+The first three are the "three major improvements" we name in the submission.
+
+## H. Owner's additions on 2026-12-05 (accounts, teams, client form, real-website look)
+| Owner's idea | Req | Note |
+|---|---|---|
+| Email sign-in; freelancer, small team and client each keep their work | FR-16 | One login; personal and team workspaces; clients use a link, never an account |
+| Teams add members and share work | FR-22 | Invite link + email match (no emails in Round 2) |
+| "Make a Google Form" from the questions, easy for the client | FR-17 | Our own phone-friendly form; answers flow back into the brief |
+| Look like a real website, hide unnecessary details | FR-23 | Landing, dashboard, project pages; "Show evidence" toggle |
+| Real emails later | FR-24 (R3) | Verification, reset, invites, alerts |
 
 ---
 
@@ -102,3 +112,6 @@ embeddings for duplicates. These are the "three major improvements" we name in t
 | NFR-1 | referee + verifier | gold-set eval |
 | NFR-3 | `llm/provider.py`, pipeline fallback | `test_provider.py` |
 | NFR-4 | `preprocess.py`, logging | `test_preprocess.py`, code review |
+| FR-16, NFR-10 | Accounts + dashboard | `test_auth.py`, `test_projects.py` (planned) |
+| FR-17 | Client form | `test_client_links.py` (planned) + E2E on phone width |
+| FR-22 | Teams | `test_teams.py` (planned) |

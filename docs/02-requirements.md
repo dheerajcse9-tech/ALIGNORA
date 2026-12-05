@@ -13,19 +13,23 @@ Priority: **M** = must (Round 2 scoring), **S** = should (Round 2 if time), **R3
 | FR-6 | Deliverables checklist | M | At least one deliverable when the request names any; items can be ticked/edited |
 | FR-7 | Ranked clarifying questions | M | One question per Unclear/Missing key item; deadline, scope, platform and budget rank highest; 5–8 shown |
 | FR-8 | Draft brief with sections | M | Unconfirmed sections read "To be confirmed", never invented values |
-| FR-9 | Edit the brief, items (including their label) and questions inline | M | Edits persist for the session (and in saved projects if logged in) |
+| FR-9 | Edit the brief, items (including their label) and questions inline | M | Edits persist for the session, and in the saved project when signed in |
 | FR-10 | Copy brief and copy questions as clean Markdown | M | Pasting into Notes/WhatsApp keeps a readable structure |
 | FR-11 | Sample requests on the home page | M | One click fills the box, so judges can try it instantly |
 | FR-12 | Evidence Lock: clicking an item highlights its quote in the original | M | Highlight matches the quote's exact text |
 | FR-13 | Second-model verification | M | Confirmed items the second model agrees with show "Verified by 2 models"; items it disagrees with drop to Unclear and show the reason |
 | FR-14 | Meaning Picker: vague words get tick-box options | S | "modern", "quickly", etc. show 3–4 options; a pick updates the brief |
 | FR-15 | Readiness Score | S | Shows settled/total key decisions, a percent, and "N blocking decisions missing · don't quote yet" naming them. Only the client's own words settle a decision |
-| FR-16 | Optional sign-in (Google + email) and saved projects | S | Logged-in users see only their own projects and can delete a project with all its data |
-| FR-17 | Clarify Link, client answers update the brief | R3 | — |
+| FR-16 | Optional email + password sign-in, a "My work" dashboard and saved projects | S | Guest review still works with no account. Signed-in users see only their own and their teams' projects, each with readiness and a status (Draft → Questions sent → Client answered → Ready to quote), and can delete a project with all its data. Login works in incognito (first-party cookie). Round 2 sends no emails: addresses are not verified yet (FR-24) |
+| FR-17 | Client question form (Clarify Link): the client answers on a no-login link, and the answers update the brief | S | The freelancer creates a link from the Questions tab and shares it (e.g. WhatsApp). The client sees only the questions, one per card, in plain words, with tick options plus "Other" and "Not sure yet", and a progress bar; works on a phone. Each answer comes back as evidence "Client answer, <date>"; after the freelancer accepts it, it counts as client-confirmed in Readiness. Links expire after 14 days and can be cancelled |
 | FR-18 | WhatsApp export + Hinglish + Contradiction Catcher | R3 | — |
 | FR-19 | Accuracy Scorecard on 40 real requests | R3 | — |
 | FR-20 | Freelancer assumption: anything the user writes, picks or relabels is marked as theirs | M | Shown with a "Freelancer assumption" tag, never as client-confirmed, and not counted as settled in Readiness |
 | FR-21 | Project type (auto-detect, user can change) adapts the gap checklist | S | Website / app / design / other; e.g. "pages" vs "screens" |
+| FR-22 | Teams: create a team, add members, share the team's projects | S (cut line: R3) | The owner adds a member's email and gets an invite link to share; joining needs the link **and** an account with that email. Members see and edit all team projects, with "Edited by <name>". Roles: owner, member. Personal projects stay private. Not building: live co-editing, task assignment, comments |
+| FR-23 | Looks like a real website: landing page, clear pages, simple view | S | Pages: landing `/`, new review `/new`, dashboard `/dashboard`, project `/p/:id`, client form `/c/:token`, sign-in `/login`. Simple view by default; sentence numbers, model badges and relabel sit behind one "Show evidence" toggle |
+| FR-24 | Real emails: verify the address, reset a password, send team invites and "your client answered" alerts | R3 | — |
+| FR-25 | Signed brief + change requests: the client approves a locked brief version; later changes show their effect on price and time | R3 | — |
 
 ## Non-functional requirements
 | ID | Requirement | Target |
@@ -39,3 +43,4 @@ Priority: **M** = must (Round 2 scoring), **S** = should (Round 2 if time), **R3
 | NFR-7 | Cost and resilience | Identical requests are served from a cache (keyed by a hash of the masked text) |
 | NFR-8 | Security | Request text is treated as data in every prompt; per-IP rate limit; AI output is rendered as plain text only (no raw HTML) |
 | NFR-9 | Accessibility | Labels use words and icons, not colour alone; everything works by keyboard; readable contrast |
+| NFR-10 | Account security | Passwords hashed (bcrypt); session in an httpOnly, Secure, SameSite cookie; every project/team/link endpoint checks who is asking; client and invite tokens are random and unguessable; only masked request text is stored |

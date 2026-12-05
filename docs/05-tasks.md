@@ -39,7 +39,14 @@
 - [x] Evidence Lock highlight (FR-12)
 - [x] Provider B verifier + fallback (FR-13)
 - [ ] Eval script + first results file (04-test-plan.md)
-- [ ] Optional sign-in + Neon projects (FR-16), only after everything above works
+
+## Owner's additions (approved 5 Dec), in this order; the core review must keep working with no login
+- [ ] 1. Gold set (10–15 requests) + `python -m tests.eval` + first results file (NFR-1)
+- [ ] 2. Real website structure: landing, routes, simple view with "Show evidence" (FR-23)
+- [ ] 3. Email sign-in, "My work" dashboard, saved projects, delete (FR-16, NFR-10); Vercel `/api` rewrite
+- [ ] 4. Client question form `/c/:token`; answers flow into the brief (FR-17)
+- [ ] 5. Teams: invite link + email match, shared projects (FR-22); cut line → Round 3
+- [ ] 6. Deploy: Neon + Render + Vercel, checked in incognito
 
 ## Day 3 — reliable and usable (7 Dec)
 - [ ] Meaning Picker (FR-14) + Readiness Score (FR-15)

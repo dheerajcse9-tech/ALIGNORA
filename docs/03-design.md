@@ -114,3 +114,15 @@ Review       { project_type: "website"|"app"|"design"|"other", project_name, sum
 7. **questions:** one question per Unclear or Missing item, ranked so that deadline, scope, platform and budget come first. Show 5 to 8.
 8. **brief:** fill the sections from Confirmed items; anything else reads "To be confirmed". Build the deliverables list.
 9. **readiness:** settled key decisions out of the total.
+
+## Accounts, teams and client form (FR-16, FR-17, FR-22, FR-23; built after the gold set)
+- **Pages (React Router):** `/` landing · `/new` paste a request · `/dashboard` My work · `/p/:id` a project · `/c/:token` client form (no login) · `/login`.
+- **Tables (SQLAlchemy; SQLite locally, Neon Postgres online):** `users` (email, name, password hash) · `sessions` · `teams` · `team_members` (role) ·
+  `invites` (team, email, token) · `projects` (owner *or* team, status, the Review JSON + the user's edits JSON, updated_by) ·
+  `client_links` (project, token, expires, revoked) · `client_answers` (link, question id, answer, accepted).
+- **Auth:** bcrypt password hash; a random session id in an httpOnly, Secure, SameSite=Lax cookie. The frontend calls `/api/...` on its own
+  domain and Vercel forwards it to Render, so the cookie is first-party and works in incognito.
+- **Guest mode stays:** `/api/review` needs no login. "Save to my work" asks for sign-in and then saves the review the user already has.
+- **Client answers:** each answer is stored separately; when the freelancer accepts it, the item becomes Confirmed with the evidence
+  "Client answer, <date>" (not a quote from the request, so it is shown as a separate source).
+- **No emails in Round 2** (FR-24 is Round 3): team invites are links; joining needs the link and an account with the invited email.
