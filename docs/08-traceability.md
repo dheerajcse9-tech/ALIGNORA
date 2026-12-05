@@ -113,5 +113,5 @@ The first three are the "three major improvements" we name in the submission.
 | NFR-3 | `llm/provider.py`, pipeline fallback | `test_provider.py` |
 | NFR-4 | `preprocess.py`, logging | `test_preprocess.py`, code review |
 | FR-16, NFR-10 | Accounts + dashboard | `test_auth.py`, `test_projects.py` (planned) |
-| FR-17 | Client form | `test_client_links.py` (planned) + E2E on phone width |
+| FR-17 | Client form | `test_client_links.py` (7 tests: privacy, expiry, cancel, only offered options, status) + `logic.test.ts` (accept/undo) + 22 browser checks at phone width |
 | FR-22 | Teams | `test_teams.py` (planned) |

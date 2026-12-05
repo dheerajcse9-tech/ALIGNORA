@@ -1,5 +1,6 @@
 // FR-16: a saved project at /p/:id. Same review screen; every edit is saved automatically (like Google Docs).
-import { useEffect, useRef, useState } from 'react'
+// FR-17: the Questions tab can send the questions to the client as a no-login form, and shows their answers.
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import type { ReviewState } from '../types'
 import { projects, STATUS_LABEL, type ProjectStatus } from '../lib/account'
@@ -9,6 +10,8 @@ import { reviewReducer, type Action } from '../state/reviewReducer'
 import { useAuth } from '../state/auth'
 import { SiteFooter, SiteHeader } from '../components/SiteHeader'
 import { Review } from './Review'
+import { ClientLinkPanel } from '../components/ClientLinkPanel'
+import { clientLinks, latestAnswers, type ClientLink } from '../lib/clientForm'
 
 type SaveState = 'saved' | 'saving' | 'error'
 const SAVE_DELAY_MS = 800 // wait until the user pauses typing, then save once
@@ -39,6 +42,29 @@ export function ProjectPage() {
   const [save, setSave] = useState<SaveState>('saved')
   const [error, setError] = useState<string | null>(null)
   const saved = useRef<ReviewState | null>(null) // the version the server has
+  const [links, setLinks] = useState<ClientLink[]>([])
+
+  // Client answers: load now, then check again every 30 s and whenever the user comes back to this tab.
+  const loadLinks = useCallback(() => {
+    clientLinks
+      .list(id)
+      .then((l) => {
+        setLinks(l)
+        if (l.some((x) => x.answered_at)) setStatus((st) => (st === 'draft' || st === 'questions_sent' ? 'client_answered' : st))
+        else if (l.length > 0) setStatus((st) => (st === 'draft' ? 'questions_sent' : st))
+      })
+      .catch(() => {})
+  }, [id])
+  useEffect(() => {
+    if (!user) return
+    loadLinks()
+    const t = setInterval(loadLinks, 30_000)
+    window.addEventListener('focus', loadLinks)
+    return () => {
+      clearInterval(t)
+      window.removeEventListener('focus', loadLinks)
+    }
+  }, [user, loadLinks])
 
   useEffect(() => {
     if (!user) return
@@ -125,5 +151,30 @@ export function ProjectPage() {
     </>
   )
 
-  return <Review state={state} dispatch={dispatch} onNew={() => navigate('/new')} toolbar={toolbar} />
+  const answers = latestAnswers(links)
+  const questionsExtra = {
+    client: {
+      answers,
+      panel: (
+        <ClientLinkPanel
+          projectId={id}
+          projectName={state.edits.projectName ?? state.review.project_name}
+          questions={state.review.questions}
+          links={links}
+          onChange={loadLinks}
+        />
+      ),
+    },
+  }
+
+  return (
+    <Review
+      state={state}
+      dispatch={dispatch}
+      onNew={() => navigate('/new')}
+      toolbar={toolbar}
+      questionsExtra={questionsExtra}
+      initialTab={status === 'client_answered' ? 'questions' : 'review'}
+    />
+  )
 }

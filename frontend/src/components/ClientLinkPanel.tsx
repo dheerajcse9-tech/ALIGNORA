@@ -1,0 +1,123 @@
+// FR-17: the freelancer's side of the client question form: make a link, share it, see if the client answered.
+import { useState } from 'react'
+import type { Question } from '../types'
+import { clientLinks, clientUrl, type ClientLink } from '../lib/clientForm'
+import { ApiError } from '../lib/api'
+import { shortDate } from '../lib/brief'
+import { copyText } from '../lib/clipboard'
+import { CheckIcon, CopyIcon } from './icons'
+
+interface Props {
+  projectId: string
+  projectName: string
+  questions: Question[]
+  links: ClientLink[]
+  onChange: () => void // reload links (and status) after a change
+}
+
+export function ClientLinkPanel({ projectId, projectName, questions, links, onChange }: Props) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [copied, setCopied] = useState(false)
+  const live = links.find((l) => l.active)
+
+  const run = async (job: () => Promise<unknown>) => {
+    setBusy(true)
+    setError(null)
+    try {
+      await job()
+      onChange()
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : 'Something went wrong. Please try again.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const create = () =>
+    run(() => clientLinks.create(projectId, [...questions].sort((a, b) => a.rank - b.rank)))
+
+  if (!live)
+    return (
+      <section className="rounded-xl border border-brand-100 bg-brand-50/60 p-4" aria-label="Send questions to your client">
+        <p className="font-semibold">Let your client answer in a simple form</p>
+        <p className="mt-1 text-sm text-muted">
+          They open a link on their phone and tap their answers. No account needed. Their answers come back here, and you
+          choose which ones go into the brief. They see only these questions, nothing else.
+        </p>
+        {links.length > 0 && <p className="mt-2 text-xs text-muted">Your previous link has expired or was cancelled.</p>}
+        <button
+          type="button"
+          onClick={create}
+          disabled={busy || questions.length === 0}
+          className="mt-3 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
+        >
+          {busy ? 'Creating…' : `Create a link for ${questions.length} question${questions.length === 1 ? '' : 's'}`}
+        </button>
+        {error && <p role="alert" className="mt-2 text-sm text-miss">{error}</p>}
+      </section>
+    )
+
+  const url = clientUrl(live.token)
+  const message = `Hi! A few quick questions about your ${projectName}, so I can plan the work and give you an accurate price. Takes about a minute, no sign-up: ${url}`
+
+  return (
+    <section className="rounded-xl border border-brand-100 bg-brand-50/60 p-4" aria-label="Your client link">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="font-semibold">Client link</p>
+        {live.answered_at ? (
+          <span className="inline-flex items-center gap-1 rounded-full bg-ok-bg px-2.5 py-0.5 text-xs font-semibold text-ok">
+            <CheckIcon width={12} height={12} strokeWidth={3} /> Client answered on {shortDate(live.answered_at)}
+          </span>
+        ) : (
+          <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-medium text-muted">Waiting for answers…</span>
+        )}
+      </div>
+      <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+        <input
+          readOnly
+          value={url}
+          aria-label="Link for your client"
+          onFocus={(e) => e.target.select()}
+          className="min-w-0 flex-1 rounded-lg border border-line bg-white px-3 py-2 font-mono text-xs"
+        />
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={async () => {
+              setCopied(await copyText(url))
+              setTimeout(() => setCopied(false), 2000)
+            }}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-white px-3 py-2 text-sm font-semibold hover:border-ink"
+          >
+            <CopyIcon width={14} height={14} /> {copied ? 'Copied' : 'Copy link'}
+          </button>
+          <a
+            href={`https://wa.me/?text=${encodeURIComponent(message)}`}
+            target="_blank"
+            rel="noreferrer"
+            className="rounded-lg bg-[#1f8a4c] px-3 py-2 text-sm font-semibold text-white hover:opacity-90"
+          >
+            Share on WhatsApp
+          </a>
+        </div>
+      </div>
+      <p className="mt-2 text-xs text-muted">
+        {live.questions.length} questions · works until {shortDate(live.expires_at)} ·{' '}
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => run(() => clientLinks.cancel(projectId, live.id))}
+          className="font-medium text-miss hover:underline"
+        >
+          Cancel link
+        </button>{' '}
+        ·{' '}
+        <button type="button" disabled={busy} onClick={create} className="font-medium text-brand-600 hover:underline">
+          Make a new link with the current questions
+        </button>
+      </p>
+      {error && <p role="alert" className="mt-2 text-sm text-miss">{error}</p>}
+    </section>
+  )
+}

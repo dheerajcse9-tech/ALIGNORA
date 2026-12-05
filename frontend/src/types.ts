@@ -29,6 +29,13 @@ export interface Sentence {
   text: string // already masked: phone numbers and emails removed
 }
 
+/** FR-17: the client settled this point by answering a question (the evidence instead of a quote). */
+export interface ClientAnswerEvidence {
+  question_id: string
+  text: string
+  answered_at: string // ISO date-time
+}
+
 export interface Item {
   id: string
   label: Label
@@ -41,6 +48,7 @@ export interface Item {
   options: string[] // Meaning Picker choices for vague words
   selected_options: string[]
   source: Source
+  answer?: ClientAnswerEvidence | null
 }
 
 export interface Question {

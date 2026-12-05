@@ -1,6 +1,7 @@
 // All the edits a user can make on the Review screen (FR-9, FR-14, FR-20).
 // A reducer is a pure function: (old state, action) → new state. No side effects, so it is easy to test.
-import type { Item, Label, ProjectType, Review, ReviewState, SectionKey } from '../types'
+import type { Category, Item, Label, ProjectType, Review, ReviewState, SectionKey } from '../types'
+import { CATEGORY_LABEL } from '../lib/categories'
 
 export type Action =
   | { type: 'set_project_type'; projectType: ProjectType }
@@ -18,6 +19,9 @@ export type Action =
   | { type: 'move_question'; id: string; by: -1 | 1 }
   | { type: 'remove_question'; id: string }
   | { type: 'add_question'; text: string }
+  // FR-17: the freelancer accepts (or takes back) a client's answer from the question form
+  | { type: 'accept_answer'; questionId: string; category: Category; text: string; answeredAt: string }
+  | { type: 'undo_answer'; questionId: string }
 
 let counter = 0
 export const newId = (prefix: string) => `${prefix}-${Date.now().toString(36)}-${(counter++).toString(36)}`
@@ -33,6 +37,8 @@ function updateItem(state: ReviewState, id: string, change: (i: Item) => Item): 
 function withReview(state: ReviewState, review: Partial<Review>): ReviewState {
   return { ...state, review: { ...state.review, ...review } }
 }
+
+export const answerItemId = (questionId: string) => `a-${questionId}`
 
 export function reviewReducer(state: ReviewState, action: Action): ReviewState {
   const { review } = state
@@ -108,6 +114,52 @@ export function reviewReducer(state: ReviewState, action: Action): ReviewState {
     case 'remove_question': {
       const rest = [...review.questions].sort((a, b) => a.rank - b.rank).filter((q) => q.id !== action.id)
       return withReview(state, { questions: rest.map((q, n) => ({ ...q, rank: n + 1 })) })
+    }
+
+    case 'accept_answer': {
+      // The client's own answer settles the point: a new Confirmed item with the answer as evidence.
+      // The client's original vague words stay visible; "Missing" for this topic goes away, and the
+      // freelancer's guesses for it are cleared, because the client has now decided.
+      const id = answerItemId(action.questionId)
+      const answer: Item = {
+        id,
+        label: 'confirmed',
+        category: action.category,
+        title: action.text.trim(),
+        quote: null,
+        sentence_ids: [],
+        note: null,
+        verification: 'not_checked',
+        options: [],
+        selected_options: [],
+        source: 'client',
+        answer: { question_id: action.questionId, text: action.text.trim(), answered_at: action.answeredAt },
+      }
+      const items = review.items
+        .filter((i) => i.id !== id && !(i.category === action.category && i.label === 'missing'))
+        .map((i) =>
+          i.category === action.category && i.selected_options.length > 0
+            ? { ...i, selected_options: [], source: 'client' as const }
+            : i,
+        )
+      return withReview(state, { items: [...items, answer] })
+    }
+
+    case 'undo_answer': {
+      const id = answerItemId(action.questionId)
+      const gone = review.items.find((i) => i.id === id)
+      if (!gone) return state
+      const items = review.items.filter((i) => i.id !== id)
+      if (items.some((i) => i.category === gone.category)) return withReview(state, { items })
+      // Nothing else covers the topic any more, so it is Missing again (FR-5).
+      const missing: Item = {
+        ...gone,
+        id: `m-${gone.category}`,
+        label: 'missing',
+        title: CATEGORY_LABEL[gone.category],
+        answer: null,
+      }
+      return withReview(state, { items: [...items, missing] })
     }
 
     case 'add_question':

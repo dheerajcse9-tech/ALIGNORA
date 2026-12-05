@@ -14,6 +14,7 @@ import { Review } from './pages/Review'
 import { Login } from './pages/Login'
 import { Dashboard } from './pages/Dashboard'
 import { ProjectPage } from './pages/ProjectPage'
+import { ClientForm } from './pages/ClientForm'
 import { AuthProvider } from './components/AuthProvider'
 import { useAuth } from './state/auth'
 import { SiteFooter, SiteHeader } from './components/SiteHeader'
@@ -131,6 +132,20 @@ function Pages() {
     </>
   ) : undefined
 
+  const guestHint = LIVE ? (
+    <p className="rounded-xl border border-brand-100 bg-brand-50/60 p-4 text-sm">
+      <b>Want your client to answer in a simple form?</b> Save this review to My work, then send them a link: they tap
+      their answers on a phone, no account needed.{' '}
+      <button
+        type="button"
+        onClick={() => (user ? saveGuestReview() : navigate('/login?next=save'))}
+        className="font-semibold text-brand-600 hover:underline"
+      >
+        Save to my work →
+      </button>
+    </p>
+  ) : undefined
+
   return (
     <>
       <ScrollToTop />
@@ -141,7 +156,13 @@ function Pages() {
           path="/review"
           element={
             state ? (
-              <Review state={state} dispatch={dispatch} onNew={() => navigate('/new')} toolbar={guestToolbar} />
+              <Review
+                state={state}
+                dispatch={dispatch}
+                onNew={() => navigate('/new')}
+                toolbar={guestToolbar}
+                questionsExtra={{ hint: guestHint }}
+              />
             ) : (
               <Navigate to="/new" replace />
             )
@@ -150,6 +171,7 @@ function Pages() {
         <Route path="/login" element={<Login onDone={afterLogin} />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/p/:id" element={<ProjectPage />} />
+        <Route path="/c/:token" element={<ClientForm />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </>

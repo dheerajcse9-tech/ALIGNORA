@@ -17,7 +17,7 @@ import { useTitle } from '../lib/useTitle'
 import { copyText } from '../lib/clipboard'
 import { ArrowLeftIcon, CopyIcon } from '../components/icons'
 
-type Tab = 'review' | 'brief' | 'checklist' | 'questions'
+export type Tab = 'review' | 'brief' | 'checklist' | 'questions'
 
 interface Props {
   state: ReviewState
@@ -25,6 +25,10 @@ interface Props {
   onNew: () => void
   /** Extra controls in the header: "Save to my work" for guests, save status + project status when saved. */
   toolbar?: ReactNode
+  /** Passed to the Questions tab (FR-17). */
+  questionsExtra?: Pick<React.ComponentProps<typeof QuestionsTab>, 'client' | 'hint'>
+  /** Open a tab first, e.g. Questions when the client has answered. */
+  initialTab?: Tab
 }
 
 function Readiness({ state }: { state: ReviewState }) {
@@ -81,9 +85,9 @@ function EvidenceSwitch({ on, onChange }: { on: boolean; onChange: (on: boolean)
   )
 }
 
-export function Review({ state, dispatch, onNew, toolbar }: Props) {
+export function Review({ state, dispatch, onNew, toolbar, questionsExtra, initialTab = 'review' }: Props) {
   useTitle(`${state.review.project_name} · ALIGNORA`)
-  const [tab, setTab] = useState<Tab>('review')
+  const [tab, setTab] = useState<Tab>(initialTab)
   const [showEvidence, setShowEvidence] = useState(() => localStorage.getItem(EVIDENCE_KEY) === '1')
   useEffect(() => localStorage.setItem(EVIDENCE_KEY, showEvidence ? '1' : '0'), [showEvidence])
   const [selectedId, setSelectedId] = useState<string | null>(null)
@@ -205,7 +209,9 @@ export function Review({ state, dispatch, onNew, toolbar }: Props) {
             )}
             {tab === 'brief' && <BriefTab state={state} dispatch={dispatch} />}
             {tab === 'checklist' && <ChecklistTab state={state} dispatch={dispatch} />}
-            {tab === 'questions' && <QuestionsTab state={state} dispatch={dispatch} onCopy={() => copy('questions')} />}
+            {tab === 'questions' && (
+              <QuestionsTab state={state} dispatch={dispatch} onCopy={() => copy('questions')} {...questionsExtra} />
+            )}
           </div>
         </section>
       </main>

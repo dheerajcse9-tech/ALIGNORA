@@ -44,7 +44,7 @@
 - [x] 1. Gold set (12 requests) + `python -m tests.eval` + results history: all NFR-1 targets met (tests/results/README.md)
 - [x] 2. Real website structure: landing `/`, `/new` (with `?sample=`), `/review`, 404, simple view with "Show evidence" (FR-23). 35 browser checks pass
 - [x] 3. Email sign-in, "My work" dashboard, saved projects with autosave and status, delete (FR-16, NFR-10). 70 backend tests, 22 + 35 browser checks. Vercel `/api` rewrite is written in docs/09-deploy.md (added at deploy)
-- [ ] 4. Client question form `/c/:token`; answers flow into the brief (FR-17)
+- [x] 4. Client question form `/c/:token`; answers flow into the brief (FR-17). 77 backend tests, 21 unit tests, 22 + 35 browser checks (client on a phone, accept/undo, cancelled link)
 - [ ] 5. Teams: invite link + email match, shared projects (FR-22); cut line → Round 3
 - [ ] 6. Deploy: Neon + Render + Vercel, checked in incognito
 

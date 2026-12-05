@@ -3,6 +3,7 @@
 import type { Item, Label, ReviewState } from '../types'
 import type { Action } from '../state/reviewReducer'
 import { categoryLabel } from '../lib/categories'
+import { shortDate } from '../lib/brief'
 import { AssumptionTag, EditableText, LabelBadge, VerificationBadge } from './ui'
 import { AlertIcon } from './icons'
 
@@ -86,6 +87,11 @@ function ItemCard({ item, selected, onSelect, dispatch, projectType, showEvidenc
             · “{item.quote}”
             {showEvidence && <span className="font-mono text-xs"> · {item.sentence_ids.join(', ')}</span>}
           </button>
+        )}
+        {item.answer && (
+          <span className="inline-flex items-center gap-1 rounded-full bg-ok-bg px-2 py-0.5 text-xs font-medium text-ok">
+            Client answer · {shortDate(item.answer.answered_at)}
+          </span>
         )}
         <VerificationBadge item={item} />
         {item.source === 'freelancer' && <AssumptionTag />}

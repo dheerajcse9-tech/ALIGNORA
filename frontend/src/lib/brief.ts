@@ -10,8 +10,23 @@ export interface BriefSection {
   title: string
   value: string // text shown in the brief
   status: 'confirmed' | 'assumption' | 'open' // open = "To be confirmed"
-  evidence: { quote: string; sentenceIds: string[] }[] // client quotes behind the value
+  evidence: Evidence[] // the client's words behind the value
 }
+
+/** A quote from the request, or (FR-17) an answer the client gave in the question form. */
+export interface Evidence {
+  quote: string
+  sentenceIds: string[]
+  answeredAt?: string
+}
+
+const evidenceOf = (i: Item): Evidence =>
+  i.answer
+    ? { quote: i.answer.text, sentenceIds: [], answeredAt: i.answer.answered_at }
+    : { quote: i.quote ?? '', sentenceIds: i.sentence_ids }
+
+/** "6 Dec" */
+export const shortDate = (iso: string) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
 
 export interface BriefView {
   projectName: string
@@ -31,7 +46,7 @@ function sectionFromItems(items: Item[]): Omit<BriefSection, 'key' | 'title'> {
     return {
       value: clientConfirmed.map((i) => i.title).join('; '),
       status: 'confirmed',
-      evidence: clientConfirmed.map((i) => ({ quote: i.quote ?? '', sentenceIds: i.sentence_ids })),
+      evidence: clientConfirmed.map(evidenceOf),
     }
   }
   if (assumed.length > 0) {
@@ -42,7 +57,7 @@ function sectionFromItems(items: Item[]): Omit<BriefSection, 'key' | 'title'> {
     return {
       value: parts.join('; '),
       status: 'assumption',
-      evidence: clientConfirmed.map((i) => ({ quote: i.quote ?? '', sentenceIds: i.sentence_ids })),
+      evidence: clientConfirmed.map(evidenceOf),
     }
   }
   if (unclear.length > 0) {

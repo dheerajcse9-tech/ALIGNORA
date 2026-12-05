@@ -64,7 +64,7 @@ const STEPS = [
   {
     n: '3',
     title: 'Send questions, then quote',
-    text: 'Edit anything, then copy a clean brief, a deliverables checklist and the questions to ask, ranked.',
+    text: 'Edit anything, copy a clean brief, and send the client a simple question form. Their answers update the brief.',
   },
 ]
 
@@ -91,8 +91,8 @@ const AUDIENCE = [
   },
   {
     who: 'Clients',
-    text: 'Answer a few simple questions on your phone. No account, no long forms.',
-    soon: true,
+    text: 'Answer a few simple questions on your phone, one at a time. No account, no long forms.',
+    soon: false,
   },
 ]
 

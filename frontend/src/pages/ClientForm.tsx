@@ -1,0 +1,247 @@
+// FR-17: the page the CLIENT opens from a link (WhatsApp etc.). No account, phone first, one question at a time.
+// The client sees only the questions: never the request, the brief or the freelancer's notes.
+import { useEffect, useState } from 'react'
+import { useParams } from 'react-router'
+import { clientForm, type ClientAnswer, type ClientFormData } from '../lib/clientForm'
+import { ApiError } from '../lib/api'
+import { shortDate } from '../lib/brief'
+import { useTitle } from '../lib/useTitle'
+import { Logo } from '../components/ui'
+import { AlertIcon, ArrowRightIcon, CheckIcon, ShieldIcon } from '../components/icons'
+
+type Step = 'intro' | number | 'done'
+
+const blank = (question_id: string): ClientAnswer => ({ question_id, choices: [], other: '', not_sure: false })
+const hasAnswer = (a: ClientAnswer) => a.choices.length > 0 || a.other.trim() !== '' || a.not_sure
+
+function Shell({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex min-h-screen flex-col bg-canvas">
+      <header className="px-5 pt-5">
+        <Logo />
+      </header>
+      <main className="mx-auto flex w-full max-w-lg flex-1 flex-col px-5 pt-6 pb-10">{children}</main>
+    </div>
+  )
+}
+
+export function ClientForm() {
+  const { token = '' } = useParams()
+  const [form, setForm] = useState<ClientFormData | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [answers, setAnswers] = useState<Record<string, ClientAnswer>>({})
+  const [step, setStep] = useState<Step>('intro')
+  const [sending, setSending] = useState(false)
+  const [sendError, setSendError] = useState<string | null>(null)
+  useTitle(form ? `Questions from ${form.freelancer}` : 'Questions from your freelancer')
+
+  useEffect(() => {
+    clientForm
+      .open(token)
+      .then((f) => {
+        setForm(f)
+        setAnswers(Object.fromEntries((f.answers ?? []).map((a) => [a.question_id, a])))
+      })
+      .catch((e) => setError(e instanceof ApiError ? e.message : 'Could not open the questions. Please try again.'))
+  }, [token])
+
+  if (error)
+    return (
+      <Shell>
+        <div role="alert" className="mt-10 rounded-2xl border border-line bg-white p-6">
+          <AlertIcon className="text-miss" />
+          <p className="mt-3 font-display text-xl font-bold">This link can’t be used</p>
+          <p className="mt-1 text-muted">{error}</p>
+        </div>
+      </Shell>
+    )
+  if (!form)
+    return (
+      <Shell>
+        <p role="status" className="mt-10 text-muted">
+          Opening your questions…
+        </p>
+      </Shell>
+    )
+
+  const total = form.questions.length
+  const get = (id: string) => answers[id] ?? blank(id)
+  const set = (a: ClientAnswer) => setAnswers((all) => ({ ...all, [a.question_id]: a }))
+
+  const send = async () => {
+    setSending(true)
+    setSendError(null)
+    try {
+      await clientForm.send(token, Object.values(answers).filter(hasAnswer))
+      setStep('done')
+    } catch (e) {
+      setSendError(e instanceof ApiError ? e.message : 'Could not send. Please try again.')
+    } finally {
+      setSending(false)
+    }
+  }
+
+  if (step === 'intro')
+    return (
+      <Shell>
+        <div className="mt-6">
+          <p className="text-4xl" aria-hidden>
+            👋
+          </p>
+          <h1 className="mt-3 font-display text-3xl leading-tight font-bold">
+            {form.freelancer} has {total} quick question{total > 1 ? 's' : ''} about your {form.project_name}
+          </h1>
+          <p className="mt-3 text-lg text-muted">
+            Your answers help {form.freelancer} plan the work and give you an accurate price. It takes about a minute.
+            No sign-up.
+          </p>
+          <ul className="mt-6 space-y-2 text-[15px] text-muted">
+            <li className="flex items-center gap-2">
+              <CheckIcon className="text-ok" /> Tap an answer, or type your own
+            </li>
+            <li className="flex items-center gap-2">
+              <CheckIcon className="text-ok" /> “Not sure yet” is a fine answer
+            </li>
+            <li className="flex items-center gap-2">
+              <ShieldIcon className="text-ok" /> Only {form.freelancer} sees your answers
+            </li>
+          </ul>
+        </div>
+        <button
+          type="button"
+          onClick={() => setStep(0)}
+          className="mt-auto inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-ink py-4 text-lg font-semibold text-white hover:bg-brand-700"
+        >
+          {Object.keys(answers).length ? 'Change my answers' : 'Start'} <ArrowRightIcon />
+        </button>
+      </Shell>
+    )
+
+  if (step === 'done')
+    return (
+      <Shell>
+        <div className="mt-10 text-center">
+          <span className="mx-auto flex size-16 items-center justify-center rounded-full bg-ok-bg text-ok">
+            <CheckIcon width={32} height={32} strokeWidth={3} />
+          </span>
+          <h1 className="mt-5 font-display text-3xl font-bold">Thank you!</h1>
+          <p className="mt-2 text-lg text-muted">Your answers were sent to {form.freelancer}.</p>
+          <p className="mt-6 text-sm text-muted">
+            Want to change something? You can, until {shortDate(form.expires_at)}.
+          </p>
+          <button
+            type="button"
+            onClick={() => setStep(0)}
+            className="mt-3 rounded-xl border border-line bg-white px-5 py-2.5 font-semibold hover:border-ink"
+          >
+            Change my answers
+          </button>
+        </div>
+      </Shell>
+    )
+
+  const q = form.questions[step]
+  const a = get(q.id)
+  const last = step === total - 1
+  const next = () => (last ? send() : setStep(step + 1))
+
+  return (
+    <Shell>
+      <div aria-live="polite">
+        <div className="flex items-center justify-between text-sm font-medium text-muted">
+          <span>
+            Question {step + 1} of {total}
+          </span>
+          <button type="button" onClick={() => setStep(step === 0 ? 'intro' : step - 1)} className="hover:text-ink">
+            ← Back
+          </button>
+        </div>
+        <div
+          className="mt-2 h-1.5 overflow-hidden rounded-full bg-line"
+          role="progressbar"
+          aria-valuenow={step + 1}
+          aria-valuemin={1}
+          aria-valuemax={total}
+          aria-label="Progress"
+        >
+          <div className="h-full rounded-full bg-brand-600 transition-all" style={{ width: `${((step + 1) / total) * 100}%` }} />
+        </div>
+
+        <h1 className="mt-8 font-display text-2xl leading-snug font-bold">{q.text}</h1>
+        {q.options.length > 0 && <p className="mt-1 text-sm text-muted">Tap one or more.</p>}
+      </div>
+
+      <div className="mt-5 space-y-2.5">
+        {q.options.map((opt) => {
+          const on = a.choices.includes(opt)
+          return (
+            <button
+              key={opt}
+              type="button"
+              aria-pressed={on}
+              onClick={() =>
+                set({
+                  ...a,
+                  not_sure: false,
+                  choices: on ? a.choices.filter((c) => c !== opt) : [...a.choices, opt],
+                })
+              }
+              className={`flex w-full items-center gap-3 rounded-2xl border-2 px-4 py-3.5 text-left text-[17px] font-medium transition ${
+                on ? 'border-brand-600 bg-brand-50' : 'border-line bg-white hover:border-brand-100'
+              }`}
+            >
+              <span
+                className={`flex size-6 shrink-0 items-center justify-center rounded-md border-2 ${
+                  on ? 'border-brand-600 bg-brand-600 text-white' : 'border-line'
+                }`}
+              >
+                {on && <CheckIcon width={14} height={14} strokeWidth={3} />}
+              </span>
+              {opt}
+            </button>
+          )
+        })}
+        <label className="block">
+          <span className="sr-only">Your own answer</span>
+          <textarea
+            value={a.other}
+            onChange={(e) => set({ ...a, not_sure: false, other: e.target.value })}
+            placeholder={q.options.length ? 'Something else? Type it here' : 'Type your answer'}
+            rows={q.options.length ? 2 : 3}
+            maxLength={1000}
+            className="w-full resize-none rounded-2xl border-2 border-line bg-white px-4 py-3 text-[17px] outline-none focus:border-brand-500"
+          />
+        </label>
+        <button
+          type="button"
+          aria-pressed={a.not_sure}
+          onClick={() => {
+            set({ ...blank(q.id), not_sure: !a.not_sure })
+            if (!a.not_sure && !last) setStep(step + 1)
+          }}
+          className={`w-full rounded-2xl border-2 px-4 py-3 text-[17px] font-medium transition ${
+            a.not_sure ? 'border-warn-line bg-warn-bg text-warn' : 'border-dashed border-line bg-white text-muted hover:text-ink'
+          }`}
+        >
+          Not sure yet
+        </button>
+      </div>
+
+      {sendError && (
+        <p role="alert" className="mt-4 text-sm text-miss">
+          {sendError}
+        </p>
+      )}
+
+      <button
+        type="button"
+        onClick={next}
+        disabled={sending}
+        className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-ink py-4 text-lg font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
+      >
+        {sending ? 'Sending…' : last ? 'Send my answers' : hasAnswer(a) ? 'Next' : 'Skip'}
+        {!sending && <ArrowRightIcon />}
+      </button>
+    </Shell>
+  )
+}

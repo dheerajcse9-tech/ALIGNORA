@@ -1,7 +1,10 @@
 // FR-7: ranked questions for the client. Edit, reorder, remove, add, copy.
-import { useState } from 'react'
-import type { ReviewState } from '../types'
-import type { Action } from '../state/reviewReducer'
+// FR-17: on a saved project, the client's answers from the question form show under each question.
+import { useState, type ReactNode } from 'react'
+import type { Category, Question, ReviewState } from '../types'
+import { answerItemId, type Action } from '../state/reviewReducer'
+import { answerText, type ClientAnswer } from '../lib/clientForm'
+import { shortDate } from '../lib/brief'
 import { categoryLabel } from '../lib/categories'
 import { EditableText } from './ui'
 import { CopyIcon, DownIcon, PlusIcon, TrashIcon, UpIcon } from './icons'
@@ -10,14 +13,70 @@ interface Props {
   state: ReviewState
   dispatch: (a: Action) => void
   onCopy: () => void
+  /** Saved projects: the "send to client" panel, and the client's answers by question id. */
+  client?: { panel: ReactNode; answers: Record<string, { answer: ClientAnswer; answeredAt: string }> }
+  /** Guests: a hint that this needs a saved project. */
+  hint?: ReactNode
 }
 
-export function QuestionsTab({ state, dispatch, onCopy }: Props) {
+/** Which topic an answer settles: the question's item, else the first decision it blocks. */
+function topicOf(q: Question, state: ReviewState): Category | null {
+  return state.review.items.find((i) => i.id === q.item_id)?.category ?? q.blocks[0] ?? null
+}
+
+function AnswerBox({ q, state, dispatch, answer, answeredAt }: {
+  q: Question
+  state: ReviewState
+  dispatch: (a: Action) => void
+  answer: ClientAnswer
+  answeredAt: string
+}) {
+  const text = answerText(answer)
+  const accepted = state.review.items.some((i) => i.id === answerItemId(q.id))
+  const topic = topicOf(q, state)
+  return (
+    <div className="mt-2.5 rounded-lg border border-ok/30 bg-ok-bg/50 px-3 py-2 text-sm">
+      <p className="text-xs font-semibold tracking-wide text-ok uppercase">Client answered · {shortDate(answeredAt)}</p>
+      <p className="mt-0.5 font-medium">{answer.not_sure && !text ? 'Not sure yet' : `“${text}”`}</p>
+      {text && topic && (
+        <div className="mt-1.5 flex items-center gap-2">
+          {accepted ? (
+            <>
+              <span className="text-ok">✓ Added to the brief as confirmed by the client</span>
+              <button
+                type="button"
+                onClick={() => dispatch({ type: 'undo_answer', questionId: q.id })}
+                className="font-medium text-brand-600 hover:underline"
+              >
+                Undo
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={() =>
+                dispatch({ type: 'accept_answer', questionId: q.id, category: topic, text, answeredAt })
+              }
+              className="rounded-lg bg-ok px-3 py-1 text-sm font-semibold text-white hover:opacity-90"
+            >
+              Accept into the brief
+            </button>
+          )}
+        </div>
+      )}
+      {answer.not_sure && <p className="mt-1 text-xs text-muted">The client isn’t sure yet: this point stays open.</p>}
+    </div>
+  )
+}
+
+export function QuestionsTab({ state, dispatch, onCopy, client, hint }: Props) {
   const [draft, setDraft] = useState('')
   const questions = [...state.review.questions].sort((a, b) => a.rank - b.rank)
 
   return (
     <div className="space-y-4">
+      {client?.panel}
+      {hint}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted">Ranked by what they block: deadline, scope, platform and budget first.</p>
         <button
@@ -58,6 +117,15 @@ export function QuestionsTab({ state, dispatch, onCopy }: Props) {
                     </span>
                   ))}
                 </div>
+              )}
+              {client?.answers[q.id] && (
+                <AnswerBox
+                  q={q}
+                  state={state}
+                  dispatch={dispatch}
+                  answer={client.answers[q.id].answer}
+                  answeredAt={client.answers[q.id].answeredAt}
+                />
               )}
             </div>
             <div className="flex shrink-0 flex-col items-center gap-0.5 text-muted">

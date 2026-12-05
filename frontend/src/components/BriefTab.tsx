@@ -2,7 +2,7 @@
 // the user's edits are marked "Freelancer assumption" and can be undone.
 import type { ReviewState } from '../types'
 import type { Action } from '../state/reviewReducer'
-import { buildBrief } from '../lib/brief'
+import { buildBrief, shortDate } from '../lib/brief'
 import { AssumptionTag, EditableText, LabelBadge } from './ui'
 import { UndoIcon } from './icons'
 
@@ -60,7 +60,13 @@ export function BriefTab({ state, dispatch }: Props) {
                   .filter(() => s.status === 'confirmed')
                   .map((e) => (
                     <span key={e.quote}>
-                      “{e.quote}” <span className="font-mono">· {e.sentenceIds.join(', ')}</span>
+                      {e.answeredAt ? (
+                        <>Client answer, {shortDate(e.answeredAt)}: “{e.quote}”</>
+                      ) : (
+                        <>
+                          “{e.quote}” <span className="font-mono">· {e.sentenceIds.join(', ')}</span>
+                        </>
+                      )}
                     </span>
                   ))}
                 {state.edits.sections[s.key] !== undefined && (

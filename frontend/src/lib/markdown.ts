@@ -1,7 +1,7 @@
 // FR-10: copy the brief and the questions as clean Markdown.
 // Kept plain so it stays readable when pasted into Notes, email or WhatsApp.
 import type { ReviewState } from '../types'
-import { buildBrief } from './brief'
+import { buildBrief, shortDate } from './brief'
 import { computeReadiness } from './readiness'
 import { categoryLabel } from './categories'
 
@@ -24,7 +24,7 @@ export function briefToMarkdown(state: ReviewState): string {
     if (s.status === 'assumption') value += ' _(freelancer assumption, not yet confirmed by the client)_'
     lines.push(value)
     for (const e of s.status === 'confirmed' ? s.evidence : []) {
-      lines.push(`> “${e.quote}” (${e.sentenceIds.join(', ')})`)
+      lines.push(e.answeredAt ? `> Client answer, ${shortDate(e.answeredAt)}: “${e.quote}”` : `> “${e.quote}” (${e.sentenceIds.join(', ')})`)
     }
     lines.push('')
   }

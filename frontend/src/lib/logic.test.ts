@@ -144,3 +144,42 @@ describe('Input checks and privacy (FR-1, FR-2, NFR-4)', () => {
     expect(r.items.every((i) => i.label === 'missing')).toBe(true)
   })
 })
+
+describe('Client answers settle decisions (FR-17)', () => {
+  const accept = (s: ReturnType<typeof cafe>, category: 'budget' | 'style', text: string) =>
+    reviewReducer(s, { type: 'accept_answer', questionId: `q-${category}`, category, text, answeredAt: '2026-12-06T10:00:00Z' })
+
+  it('an accepted answer becomes Confirmed with the answer as evidence and raises readiness', () => {
+    const before = cafe()
+    const s = accept(before, 'budget', 'Under ₹10k')
+    const item = s.review.items.find((i) => i.category === 'budget' && i.label === 'confirmed')!
+    expect(item.source).toBe('client')
+    expect(item.answer).toEqual({ question_id: 'q-budget', text: 'Under ₹10k', answered_at: '2026-12-06T10:00:00Z' })
+    expect(s.review.items.some((i) => i.category === 'budget' && i.label === 'missing')).toBe(false)
+    expect(computeReadiness(s.review.items).settled).toBe(computeReadiness(before.review.items).settled + 1)
+    const section = buildBrief(s).sections.find((x) => x.evidence.some((e) => e.answeredAt))!
+    expect(section.status).toBe('confirmed')
+    expect(briefToMarkdown(s)).toContain('> Client answer, 6 Dec: “Under ₹10k”')
+  })
+
+  it("keeps the client's vague words and clears the freelancer's guesses for that topic", () => {
+    let s = cafe()
+    const modern = s.review.items.find((i) => i.category === 'style')!
+    s = reviewReducer(s, { type: 'toggle_option', itemId: modern.id, option: 'Minimal' })
+    s = accept(s, 'style', 'Dark mode')
+    const style = s.review.items.filter((i) => i.category === 'style')
+    expect(style.map((i) => [i.label, i.source])).toEqual([
+      ['unclear', 'client'],
+      ['confirmed', 'client'],
+    ])
+    expect(style[0].selected_options).toEqual([])
+    expect(buildBrief(s).sections.find((x) => x.value === 'Dark mode')?.status).toBe('confirmed')
+  })
+
+  it('undo puts the topic back to Missing when nothing else covers it', () => {
+    const s = accept(cafe(), 'budget', 'Under ₹10k')
+    const back = reviewReducer(s, { type: 'undo_answer', questionId: 'q-budget' })
+    expect(back.review.items.filter((i) => i.category === 'budget').map((i) => i.label)).toEqual(['missing'])
+    expect(computeReadiness(back.review.items).settled).toBe(computeReadiness(cafe().review.items).settled)
+  })
+})

@@ -28,7 +28,7 @@ Backend (Python 3.13):
 cd backend && python -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 cp .env.example .env   # then put your Adaption API key in .env
 .venv/bin/uvicorn app.main:app --reload --port 8000
-.venv/bin/pytest       # 70 tests, no API key needed (fake model, in-memory database)
+.venv/bin/pytest       # 77 tests, no API key needed (fake model, in-memory database)
 .venv/bin/python -m tests.eval   # accuracy on the 12-case gold set (real AI, needs the key)
 ```
 Frontend (Node 22):
