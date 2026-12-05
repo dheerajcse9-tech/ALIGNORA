@@ -18,6 +18,9 @@ class Settings(BaseSettings):
     allowed_origin_regex: str | None = None
     max_chars: int = 15000
     llm_timeout_s: float = 45.0
+    # Adaption: 25 calls/minute per key for all models together. Keep a little margin.
+    llm_requests_per_minute: int = 24
+    llm_queue_max_s: float = 40.0  # wait at most this long for a free slot, then show a partial result
     rate_limit_per_minute: int = 12
 
     @property

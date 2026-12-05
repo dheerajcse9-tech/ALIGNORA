@@ -11,6 +11,8 @@ import asyncio
 import json
 import logging
 import time
+from collections import deque
+from collections.abc import Awaitable, Callable
 from typing import Protocol, TypeVar
 
 import httpx
@@ -30,14 +32,50 @@ class LLMProvider(Protocol):
     async def complete(self, model: str, instructions: str, user_input: str, max_tokens: int) -> str: ...
 
 
+class RateLimiter:
+    """At most `limit` calls in any `window` seconds; extra calls WAIT their turn instead of failing.
+
+    Adaption allows 25 calls a minute per API key, shared by all models (checked 2026-12-05), and a
+    review needs about 3 calls. Each caller books the earliest free time slot, then sleeps until it.
+    If the wait would be longer than `max_wait`, it gives up at once (the pipeline then shows a partial result).
+    """
+
+    def __init__(
+        self,
+        limit: int,
+        window: float = 60.0,
+        clock: Callable[[], float] = time.monotonic,
+        sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
+    ):
+        self.limit, self.window, self.clock, self.sleep = limit, window, clock, sleep
+        self.slots: deque[float] = deque()  # start times already booked, oldest first
+
+    async def acquire(self, max_wait: float) -> float:
+        """Waits for a free slot; returns how long it waited."""
+        now = self.clock()
+        while len(self.slots) > self.limit or (self.slots and self.slots[0] <= now - self.window):
+            self.slots.popleft()
+        start = now if len(self.slots) < self.limit else max(now, self.slots[-self.limit] + self.window)
+        wait = start - now
+        if wait > max_wait:
+            raise LLMError(f"busy: the next free AI slot is in {wait:.0f}s")
+        self.slots.append(start)  # booked before sleeping, so the next caller sees it (no await in between)
+        if wait > 0:
+            log.info("llm queue wait=%.1fs", wait)
+            await self.sleep(wait)
+        return wait
+
+
 class AdaptionProvider:
     """Adaption Responses API. Client text is never stored: store=False, agentic_memory off."""
 
     RETRY_STATUS = {429, 500, 502, 503, 504}
-    RETRY_WAITS = (1.0, 2.5)  # seconds; a busy model usually frees up quickly
+    RETRY_WAITS = (1.0, 2.5)  # seconds, for 5xx; for 429 we wait as long as Retry-After says
+    MAX_RETRY_AFTER = 20.0
 
     def __init__(self, settings: Settings, transport: httpx.AsyncBaseTransport | None = None):
         self.settings = settings
+        self.limiter = RateLimiter(settings.llm_requests_per_minute)
         self.client = httpx.AsyncClient(
             base_url=settings.adaption_base_url,
             timeout=settings.llm_timeout_s,
@@ -59,13 +97,15 @@ class AdaptionProvider:
         }
         start = time.perf_counter()
         for wait in (*self.RETRY_WAITS, None):
+            await self.limiter.acquire(self.settings.llm_queue_max_s)
             try:
                 res = await self.client.post("/responses", json=body)
             except httpx.HTTPError as e:
                 raise LLMError(f"{model}: network error {type(e).__name__}") from e
             if res.status_code not in self.RETRY_STATUS or wait is None:
                 break
-            # Rate limited or briefly unavailable: wait and try the same model again.
+            if res.status_code == 429:  # the server says how long to wait; waiting less just wastes a call
+                wait = min(_retry_after(res, default=5.0), self.MAX_RETRY_AFTER)
             log.info("llm model=%s status=%s retrying in %.1fs", model, res.status_code, wait)
             await asyncio.sleep(wait)
         secs = time.perf_counter() - start
@@ -88,6 +128,13 @@ class AdaptionProvider:
 
     async def aclose(self) -> None:
         await self.client.aclose()
+
+
+def _retry_after(res: httpx.Response, default: float) -> float:
+    try:
+        return max(0.0, float(res.headers.get("retry-after", default)))
+    except ValueError:
+        return default
 
 
 def parse_json_object(text: str) -> dict:
@@ -118,6 +165,8 @@ async def call_json(
                 raw = await provider.complete(model, instructions, prompt, max_tokens)
             except LLMError as e:
                 last_error = e
+                if str(e).startswith("busy"):
+                    raise  # the limit is shared by every model: another model would wait just as long
                 break  # network/HTTP problem: try the next model straight away
             try:
                 return schema.model_validate(parse_json_object(raw)), model
