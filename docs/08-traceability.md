@@ -1,0 +1,104 @@
+# 08 — Traceability: Round 1 deck → requirements → tasks → tests
+
+Purpose: prove that what we promised in the Round 1 deck is what we build, and that nothing was quietly dropped.
+Status key: ✅ covered in `02-requirements.md` · ⚠️ partly covered (gap) · ❌ not covered · 🔀 conflict between deck and docs · R3 = Round 3 on purpose.
+
+Audit done on 2026-12-05 against the deck (31 slides) and docs 01–07.
+
+## A. The problem statement's own requirements (slide 6). Judges score these.
+| Deck promise | Req | Status | Note |
+|---|---|---|---|
+| Take one pasted request, shown beside the review | FR-1, FR-2 | ✅ | |
+| Extract deliverables, features, **constraints**, dates, **responsibilities** | FR-3, FR-5 | ⚠️ | Gap-checker categories have no "constraints" category, and "responsibilities" only appears as "content owner". **Proposed:** add `constraints` and widen `content owner` → `responsibilities (who provides what)`. |
+| Label each point and quote the original phrase | FR-3, FR-4 | ✅ | |
+| Flag vague terms and unsettled decisions | FR-5, FR-14 | ✅ | |
+| Brief and checklist from confirmed details only | FR-6, FR-8 | ✅ | |
+| Short, prioritised list of client questions | FR-7 | ✅ | |
+| Let the user edit and copy **everything** | FR-9, FR-10 | ⚠️ | Slide 24: "every **label**, field and question can be edited". FR-9 doesn't mention changing an item's label. **Proposed:** add it to FR-9. |
+| Never present an assumption as a fact | NFR-1 | ⚠️ | Slides 8 and 12: user edits are marked **"Freelancer assumption"**, never shown as client-confirmed. Not in any requirement. **Proposed: FR-20.** |
+
+## B. Features we promised for Round 2 (slides 11, 17, 18, 25)
+| Deck promise | Req | Status | Note |
+|---|---|---|---|
+| Evidence Lock: click item → quote lights up | FR-12 | 🔀 | Deck slide 25: "The core flow and the Evidence Lock **never move**." Docs mark FR-12 as **S**. **Proposed:** FR-12 → **M**. |
+| Two-model check, with a "Verified by 2 models" badge | FR-13 | 🔀⚠️ | Deck lists it in the "Round 2 core" box; docs mark it **S**. The badge is shown on *agreement* (slide 11), not only on disagreement. **Proposed:** FR-13 → **M**, and show both badges. |
+| Code Referee | FR-4 | ✅ | |
+| Meaning Picker | FR-14 | ✅ | S. Cut line: may move to R3 (deck says so) |
+| Readiness Score with "N blocking decisions missing · don't quote yet" | FR-15 | ⚠️ | Acceptance criteria lack the blocking list and the warning. **Proposed:** add them. |
+| Privacy masking | FR-2, NFR-4 | ✅ | |
+| Google + email sign-in, saved projects | FR-16 | ✅ | Became optional; already recorded in 07 |
+| Delete a project and all its data (slides 17, 24) | FR-16 | ⚠️ | **Proposed:** add "delete" to FR-16's acceptance criteria. |
+| Project type: Auto-detect ▾ (slide 12) and a **project-type checklist** in the Gap Checker (slide 21) | FR-5 | ❌ | Docs use one fixed checklist for every project. **Proposed: FR-21:** detect the project type (website / app / design / other), and the gap checklist adapts. |
+| Top question card on the Review tab; "✓ Copied" message | FR-7, FR-10 | ⚠️ | UI details only; added to the UI tasks. |
+
+## C. Pipeline (slides 20, 21)
+| Deck promise | Where | Status | Note |
+|---|---|---|---|
+| Pre-processor: mask, number sentences, parse dates, flag vague words | preprocess.py, vague_words.py | ✅ | |
+| Extractor (Model A), JSON, sentence IDs, exact quotes, temperature 0 | agents/extractor.py | ✅ | Temperature 0 added to design notes |
+| Code Referee | referee.py | ✅ | |
+| Verifier (Model B) checks **only Confirmed** items, **in parallel** | agents/verifier.py | ⚠️ | Not written in the design. Added to design notes (speed). |
+| Gap Checker (code, project-type checklist) | agents/gaps.py | ⚠️ | See FR-21 |
+| **Clarifier (AI agent)** writes plain questions + meaning options; **code ranks** them | agents/questions.py | ⚠️ | The design doesn't say whether questions come from AI or templates. **Proposed:** AI writes the wording, code ranks; template questions if the AI fails. |
+| Brief Builder is **code** (template), never AI | agents/brief.py | ✅ | Stated explicitly now |
+| If both providers fail → **rule-based partial analysis** (slide 21) | pipeline.py | 🔀 | NFR-3 says "friendly error". The deck promises a partial result. **Proposed:** NFR-3 → rule-based partial result (masked sentences + vague words + all categories Missing + template questions) with a clear "partial analysis" banner. |
+| Identical requests cached (slide 27) | pipeline.py | ❌ | **Proposed: NFR-7** cache by text hash. Protects the free tier during judging. |
+
+## D. Edge cases (slide 8)
+| Deck promise | Status | Note |
+|---|---|---|
+| Hinglish vague words ("simple sa", "jaldi") become Unclear | ⚠️ | The full Hinglish mode is R3, but a few Hinglish words in `vague_words.py` cost almost nothing. **Proposed:** include them in R2. |
+| Contradictions shown side by side | R3 | FR-18 |
+| **5,000-word** email thread, analysed in parts | 🔀 | FR-1 caps input at **5,000 characters** (≈ 800 words). **Decision needed**, see the list at the end. |
+| Almost empty request → readiness ≈ 0%, full question list | ✅ | Gold-set case "need app" |
+| **Prompt injection** treated as data | ❌ | **Proposed: NFR-8** (security): request wrapped as data in every prompt + gold-set injection case. |
+| Client never replies → fields stay "To be confirmed"; freelancer's choices labelled "Freelancer assumption" | ⚠️ | Covered by FR-8 + proposed FR-20 |
+
+## E. Responsible design (slide 24)
+| Deck promise | Status | Note |
+|---|---|---|
+| API keys only on the server | ✅ | NFR-4 |
+| Rate limits and input-size caps | ⚠️ | The size cap exists (FR-1); there is no rate limit. **Proposed:** add to NFR-8 (per-IP rate limit). |
+| AI output schema-validated, shown as plain text, never HTML | ⚠️ | React escapes text by default; we must never use `dangerouslySetInnerHTML`. Added to NFR-8. |
+| **AI providers whose terms exclude training on submitted data** | 🔀 | **Problem found:** the Gemini API *free tier* lets Google use prompts to improve products, and human reviewers may read them. Groq says it does not train on API data. **Decision needed**, see the list at the end. |
+| Labels use words + icons, not colour alone; keyboard navigation; readable contrast | ❌ | **Proposed: NFR-9** (accessibility). |
+| AI use disclosed | ✅ | README task, Day 3 |
+| Known limits reported | ✅ | README + eval results |
+
+## F. Accuracy (slide 22) vs test plan
+| Deck target | Test plan | Status |
+|---|---|---|
+| 0 invented facts in Confirmed | Invented confirmations = 0 | ✅ |
+| 100% quotes exist (enforced by code) | Quote validity 100% | ✅ |
+| 80%+ missing decisions caught | Missing recall ≥ 90% | ✅ (docs are stricter) |
+| < 60 s paste → questions | NFR-2 < 20 s | ✅ (docs are stricter) |
+| Extraction precision and recall, published | Not listed | ⚠️ **Proposed:** add P/R to the eval table |
+| Adversarial: injection, empty, long, Hinglish, contradictions | Gold set has some | ⚠️ **Proposed:** add an injection case + a contradiction case (expected: both kept as Unclear) |
+
+## G. Round 3 promises (kept out of Round 2 on purpose)
+Clarify Link (FR-17), WhatsApp export + Hinglish mode + Contradiction Catcher (FR-18), Accuracy Scorecard on 40 requests (FR-19),
+embeddings for duplicates. These are the "three major improvements" we name in the submission. ✅ consistent with deck slide 26.
+
+---
+
+## Decisions needed from the owner (blocking 02-requirements update)
+1. **Approve the proposed changes** above: FR-12 and FR-13 → M, FR-9 label edit, FR-15 warning, FR-16 delete, new FR-20 (Freelancer assumption), FR-21 (project type), NFR-3 partial result, NFR-7 cache, NFR-8 security, NFR-9 accessibility, the categories `constraints` + `responsibilities`.
+2. **Input size:** keep 5,000 characters (simple, fast, fits the free tiers), or raise it (e.g. 20,000 chars, analysed in parts) to match the deck's "5,000-word thread"?
+3. **AI providers vs the "no training" promise:** (a) Groq for both models, using two *different* model families; (b) Gemini with a billing account (paid terms, likely a few rupees) + Groq; (c) Gemini free + Groq, and record the change honestly in 07 (contacts are masked anyway).
+
+## Trace: requirement → task → test (filled in as we build)
+| Req | Task (05-tasks.md) | Test |
+|---|---|---|
+| FR-1 | Frontend Home; `POST /api/review` validation | `test_api.py::test_empty_and_too_long` |
+| FR-2 | `preprocess.py` | `test_preprocess.py` |
+| FR-3, FR-4 | `extractor.py`, `referee.py` | `test_referee.py`, gold-set eval |
+| FR-5 | `gaps.py` | `test_gaps.py` |
+| FR-6, FR-8 | `brief.py` | `test_brief.py` |
+| FR-7 | `questions.py` | `test_questions.py` |
+| FR-9, FR-10 | Frontend editing + copy | E2E checklist |
+| FR-11 | Home samples | E2E checklist |
+| FR-12 | Evidence Lock | E2E checklist |
+| FR-13 | `verifier.py` | `test_verifier.py` (fake provider) |
+| NFR-1 | referee + verifier | gold-set eval |
+| NFR-3 | `llm/provider.py`, pipeline fallback | `test_provider.py` |
+| NFR-4 | `preprocess.py`, logging | `test_preprocess.py`, code review |

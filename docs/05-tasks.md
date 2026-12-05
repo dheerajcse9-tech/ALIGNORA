@@ -1,11 +1,15 @@
 # 05 — Tasks (tick as you finish; one task = one or more commits)
 
-## Day 0 — setup (5 Dec morning)
-- [ ] Create GitHub repo `alignora` (public), clone, add these docs + CLAUDE.md
-- [ ] `.gitignore` (node_modules, .venv, .env, __pycache__), `.env.example`
-- [ ] Get API keys for two LLM providers; check their current free-tier limits
-- [ ] Backend skeleton: FastAPI + `/api/health`, runs locally
+## Day 0 — setup (5 Dec morning) → milestone M0, then M1
+- [x] Create GitHub repo `alignora` (public), clone, add these docs + CLAUDE.md
+- [x] Project plan (00) + deck traceability audit (08)
+- [x] `.gitignore` (node_modules, .venv, .env, __pycache__)
+- [ ] Owner approves the open decisions in 08-traceability.md, then update 02-requirements.md
+- [ ] Get API keys for two LLM providers; check their current free-tier limits **and data-use terms**
+- [ ] Backend skeleton: FastAPI + `/api/health` + first pytest, `.env.example`, runs locally
 - [ ] Frontend skeleton: Vite + React + TS + Tailwind, calls `/api/health`
+- [ ] CI: GitHub Actions runs pytest + ruff + frontend build on every push
+- [ ] **M1 walking skeleton live:** backend on Render, frontend on Vercel, "API: ok" shows in incognito
 
 ## Day 1 — core runs end to end (5 Dec)
 - [ ] `schemas.py`: the data contract (FR-3, FR-4)

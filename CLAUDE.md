@@ -4,6 +4,7 @@ ALIGNORA turns a vague client request into a verified project brief: Confirmed /
 Solo builder: M. Dheeraj, a 3rd-year CSE student who is learning while building. CodeAstra India 2026, Round 2 closes **Tue 8 Dec 2026, 10:00 IST**.
 
 ## Project memory (read the ones the task needs)
+- @docs/00-project-plan.md: HOW we work: process, milestones (M0–M5), Definition of Done, git workflow, risks
 - @docs/01-context.md: the event, the judges' rules, the Round 1 plan, what must be submitted
 - @docs/02-requirements.md: what the product must do (FR / NFR + acceptance criteria)
 - @docs/03-design.md: architecture, folder layout, data contract, pipeline
@@ -11,6 +12,7 @@ Solo builder: M. Dheeraj, a 3rd-year CSE student who is learning while building.
 - @docs/05-tasks.md: the backlog and today's tasks; tick them off as they finish
 - @docs/06-decisions.md: decision log (why we chose X); add an entry for every real choice
 - @docs/07-changes-from-plan.md: every change from the Round 1 plan (needed for the submission)
+- @docs/08-traceability.md: every deck promise → requirement → task → test; open gaps and decisions
 
 ## How we work (follow this for EVERY task)
 1. **Understand:** restate the task in 2–3 lines and name the requirement IDs it covers (FR-x).
