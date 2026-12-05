@@ -41,6 +41,18 @@ app.add_middleware(
     allow_headers=["Content-Type"],
     allow_credentials=True,
 )
+
+
+@app.middleware("http")
+async def never_cache(request: Request, call_next):
+    """Every API answer is personal or fresh (login, projects, reviews). No proxy or browser may keep a copy,
+    or one person's answer could be shown to another (Vercel forwards /api to this server, docs/09-deploy.md)."""
+    response = await call_next(request)
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["Vary"] = "Cookie"
+    return response
+
+
 app.include_router(auth.router)
 app.include_router(projects.router)
 app.include_router(client_links.owner_router)

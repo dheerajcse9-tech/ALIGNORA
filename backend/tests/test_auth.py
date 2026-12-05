@@ -76,3 +76,11 @@ def test_password_guessing_is_slowed_down(client):
         client.post("/api/auth/login", json={"email": "a@b.co", "password": "guess1234"})
     r = client.post("/api/auth/login", json={"email": "a@b.co", "password": "guess1234"})
     assert r.status_code == 429
+
+
+def test_no_answer_may_be_cached(client):
+    # Vercel forwards /api to the server; a cached "who am I" could show one person's account to another.
+    signup(client)
+    for res in (client.get("/api/auth/me"), client.get("/api/projects"), client.get("/api/health")):
+        assert res.headers["cache-control"] == "no-store"
+        assert "Cookie" in res.headers["vary"]

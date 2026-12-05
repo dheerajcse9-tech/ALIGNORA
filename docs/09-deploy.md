@@ -4,8 +4,9 @@ Goal: a public link a judge can open in incognito, with no sign-in.
 Backend (FastAPI) → **Render** (long-running server). Frontend (React) → **Vercel**. Total time ≈ 15 minutes.
 
 ## 0. Which branch?
-Render and Vercel deploy one branch. `main` = production (docs/00-project-plan.md §6): merge the dev branch into
-`main` with a pull request first, then deploy `main`.
+Render and Vercel deploy one branch. The GitHub repo has **no `main` branch yet**: its default (and only) branch is
+`claude/awesome-albattani-1ecwe3`. For Round 2, deploy that branch (both services auto-redeploy on every push).
+Creating `main` and deploying it is a later clean-up, done only with the owner's OK.
 
 ## 0b. Database on Neon (accounts and saved projects, FR-16)
 1. Go to https://neon.tech → sign in with GitHub → **New project** (region: Singapore, the closest to India).
@@ -14,7 +15,9 @@ Render and Vercel deploy one branch. `main` = production (docs/00-project-plan.m
 
 ## 1. Backend on Render
 1. Go to https://render.com → **Sign in with GitHub**.
-2. **New → Blueprint** → pick the `ALIGNORA` repo → branch `main`. Render reads `render.yaml`.
+2. **New → Blueprint** → pick the `ALIGNORA` repo → branch `claude/awesome-albattani-1ecwe3`. Render reads `render.yaml`.
+   (Python version comes from `backend/.python-version` = 3.13. If the build fails on the Python version, add the
+   environment variable `PYTHON_VERSION` with the newest 3.13.x listed in Render's docs.)
 3. It asks for two values:
    - `ADAPTION_API_KEY` = your Adaption key (paste it here only, never in chat or code).
    - `ALLOWED_ORIGINS` = leave `http://localhost:5173` for now; you will update it in step 3.
@@ -42,6 +45,17 @@ Render's free server sleeps after 15 minutes without traffic; the first request 
 The app shows a "waking up" message, but it is better if it never sleeps:
 1. Create a free account at https://uptimerobot.com.
 2. **New monitor** → HTTP(s) → URL `https://<your-render-url>/api/health` → every **5 minutes**.
+
+## 4b. Safety checks after the first deploy (tested locally on 5 Dec; repeat once online)
+- **No caching of answers.** Newer Vercel projects can cache answers from an external rewrite. Our server sends
+  `Cache-Control: no-store` and `Vary: Cookie` on every `/api` answer (tested), so no copy may be kept. Check:
+  open `https://<your-vercel-url>/api/auth/me` twice; the response headers must show `cache-control: no-store`,
+  and `x-vercel-cache` must never be `HIT`.
+- **Real Postgres.** The 44 browser checks (accounts + client form) passed on a local Postgres 16 with the same
+  code; tables are created on first start. Neon's `postgresql://…?sslmode=require&channel_binding=require` address works.
+- **Visitor addresses.** The per-visitor limits read `x-forwarded-for`. If Vercel ever sent its own address
+  instead, all visitors would share one limit. The review limit (12 a minute) is above the AI's own capacity
+  (about 8 reviews a minute), so judges would not notice; login is 10 tries a minute.
 
 ## 5. Check like a judge (every time you deploy)
 - [ ] Incognito window → Vercel URL → click a sample → **Review request** → result in ~10 s
