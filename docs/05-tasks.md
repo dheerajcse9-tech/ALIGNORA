@@ -9,9 +9,9 @@
 - [ ] Read Adaption's terms of service on training with customer data (owner)
 - [ ] Backend skeleton: FastAPI + `/api/health` + first pytest, `.env.example`, runs locally
 - [x] Frontend skeleton: Vite + React + TS (strict) + Tailwind v4 + Vitest
-- [ ] Frontend calls `/api/health` (when the backend exists)
+- [x] Frontend calls `/api/health` (warm-up ping) and `/api/review`; slow-server message after 15 s
 - [x] CI: frontend lint + tests + build on every push
-- [ ] CI: add backend pytest + ruff
+- [x] CI: add backend pytest + ruff
 - [ ] **M1 walking skeleton live:** backend on Render, frontend on Vercel, "API: ok" shows in incognito
 
 ## Day 1 — core runs end to end (5 Dec)
@@ -19,24 +19,25 @@
       (numbered masked original | tabs Review · Brief · Checklist · Questions), readiness bar with blocking warning, Evidence Lock both ways,
       Meaning Picker, two-model badges, relabel, inline editing everywhere, Freelancer assumption tags + undo, copy brief/questions as Markdown,
       edits kept on refresh, phone layout. 18 unit tests + 21 browser checks pass (FR-1, 2, 6–12, 14, 15, 20, 21 UI; NFR-5, NFR-9)
-- [ ] `schemas.py`: the data contract (FR-3, FR-4)
-- [ ] `preprocess.py` + unit tests (FR-2, NFR-4)
-- [ ] `llm/provider.py`: provider A with JSON output, retry (NFR-3)
-- [ ] `agents/extractor.py` (FR-3, FR-4)
-- [ ] `referee.py` + unit tests (FR-4, NFR-1)
-- [ ] `POST /api/review` returns sentences + items
+- [x] `schemas.py`: the data contract (FR-3, FR-4)
+- [x] `preprocess.py` + unit tests (FR-2, NFR-4)
+- [x] `llm/provider.py`: provider A with JSON output, retry (NFR-3)
+- [x] `agents/extractor.py` (FR-3, FR-4)
+- [x] `referee.py` + unit tests (FR-4, NFR-1)
+- [x] `POST /api/review` returns sentences + items
 - [ ] Gold set: first 10 requests written by hand
-- [ ] Frontend: Home (paste box + samples) and Review (numbered original | labelled items) (FR-1, FR-2, FR-11)
+- [x] Frontend: Home (paste box + samples) and Review (numbered original | labelled items) (FR-1, FR-2, FR-11)
+- [x] **Live AI pipeline end to end locally** (Gemma → referee → rules → gaps → DeepSeek verify ‖ Gemma questions): 5–11 s, 4 parallel requests OK, injection ignored. 38 backend tests
 - [ ] Deploy: backend to Render, frontend to Vercel, CORS set, live link works in incognito
 
 ## Day 2 — every required capability (6 Dec)
-- [ ] `agents/gaps.py` + vague words (FR-5, FR-14 rules part)
-- [ ] `agents/questions.py`: ranking (FR-7)
-- [ ] `agents/brief.py`: brief + deliverables (FR-6, FR-8)
-- [ ] Frontend tabs: Review | Brief | Checklist | Questions
-- [ ] Inline editing (FR-9) + copy as Markdown (FR-10)
-- [ ] Evidence Lock highlight (FR-12)
-- [ ] Provider B verifier + fallback (FR-13)
+- [x] `agents/gaps.py` + vague words (FR-5, FR-14 rules part)
+- [x] `agents/questions.py`: ranking (FR-7)
+- [x] `agents/brief.py`: brief + deliverables (FR-6, FR-8)
+- [x] Frontend tabs: Review | Brief | Checklist | Questions
+- [x] Inline editing (FR-9) + copy as Markdown (FR-10)
+- [x] Evidence Lock highlight (FR-12)
+- [x] Provider B verifier + fallback (FR-13)
 - [ ] Eval script + first results file (04-test-plan.md)
 - [ ] Optional sign-in + Neon projects (FR-16), only after everything above works
 
