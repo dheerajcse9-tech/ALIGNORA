@@ -12,13 +12,25 @@ interface Props {
   selectedId: string | null
   onSelect: (id: string) => void
   onOpenQuestions: () => void
+  showEvidence: boolean
 }
 
 const LABELS: Label[] = ['confirmed', 'unclear', 'missing']
 
-function ItemCard({ item, selected, onSelect, dispatch, projectType }: {
+/** "Show evidence": how this one point was checked, in plain words. */
+function howWeKnow(item: Item): string {
+  if (item.source === 'freelancer') return 'You set this. It is not confirmed by the client.'
+  const where = `The exact words were found by code in sentence ${item.sentence_ids.join(', ')}`
+  if (item.label === 'unclear' && item.verification === 'disagreed') return `${where}. A second AI said it is not clearly stated.`
+  if (item.label === 'unclear') return `${where}. Vague wording is never marked Confirmed.`
+  if (item.verification === 'agreed') return `${where}. A second AI, from a different company, agreed it is clearly stated.`
+  return `${where}. The second AI check was not available for this one.`
+}
+
+function ItemCard({ item, selected, onSelect, dispatch, projectType, showEvidence }: {
   item: Item
   selected: boolean
+  showEvidence: boolean
   onSelect: () => void
   dispatch: Props['dispatch']
   projectType: ReviewState['review']['project_type']
@@ -71,7 +83,8 @@ function ItemCard({ item, selected, onSelect, dispatch, projectType }: {
             className="rounded text-left text-muted hover:text-ink"
             aria-label={`Show “${item.quote}” in the original request`}
           >
-            · “{item.quote}” <span className="font-mono text-xs">· {item.sentence_ids.join(', ')}</span>
+            · “{item.quote}”
+            {showEvidence && <span className="font-mono text-xs"> · {item.sentence_ids.join(', ')}</span>}
           </button>
         )}
         <VerificationBadge item={item} />
@@ -79,6 +92,12 @@ function ItemCard({ item, selected, onSelect, dispatch, projectType }: {
       </div>
 
       {item.note && <p className="mt-2 text-sm text-muted">{item.note}</p>}
+      {showEvidence && item.quote && (
+        <p className="mt-2 border-l-2 border-brand-100 pl-2.5 text-xs text-muted">
+          <span className="font-semibold text-ink">How we know: </span>
+          {howWeKnow(item)}
+        </p>
+      )}
 
       {item.options.length > 0 && (
         <fieldset className="mt-2.5" onClick={(e) => e.stopPropagation()}>
@@ -112,7 +131,30 @@ function ItemCard({ item, selected, onSelect, dispatch, projectType }: {
   )
 }
 
-export function ReviewTab({ state, dispatch, selectedId, onSelect, onOpenQuestions }: Props) {
+function CheckSummary({ items, warnings }: { items: Item[]; warnings: string[] }) {
+  const quoted = items.filter((i) => i.quote && i.source === 'client').length
+  const confirmed = items.filter((i) => i.label === 'confirmed' && i.source === 'client')
+  const agreed = confirmed.filter((i) => i.verification === 'agreed').length
+  const disagreed = items.filter((i) => i.verification === 'disagreed').length
+  return (
+    <section className="rounded-xl border border-brand-100 bg-brand-50/60 p-4 text-sm" aria-label="How this review was checked">
+      <p className="font-semibold">How this review was checked</p>
+      <ul className="mt-1.5 list-disc space-y-0.5 pl-5 text-muted">
+        <li>{quoted} points quote the client’s exact words, and code confirmed each quote is in the message.</li>
+        <li>
+          {agreed} of {confirmed.length} confirmed points were also confirmed by a second AI from a different company
+          {disagreed > 0 && `; ${disagreed} it disagreed with were moved to Unclear`}.
+        </li>
+        <li>Missing points come from a fixed checklist for this type of project, not from the AI.</li>
+        {warnings.map((w) => (
+          <li key={w}>{w}</li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+export function ReviewTab({ state, dispatch, selectedId, onSelect, onOpenQuestions, showEvidence }: Props) {
   const { review } = state
   const stated = review.items.filter((i) => i.label !== 'missing')
   const missing = review.items.filter((i) => i.label === 'missing')
@@ -132,6 +174,8 @@ export function ReviewTab({ state, dispatch, selectedId, onSelect, onOpenQuestio
         </div>
       )}
 
+      {showEvidence && review.mode === 'full' && <CheckSummary items={review.items} warnings={review.warnings} />}
+
       {stated.length > 0 && (
         <ul className="space-y-3" aria-label="Stated requirements">
           {stated.map((item) => (
@@ -142,6 +186,7 @@ export function ReviewTab({ state, dispatch, selectedId, onSelect, onOpenQuestio
               onSelect={() => onSelect(item.id)}
               dispatch={dispatch}
               projectType={review.project_type}
+              showEvidence={showEvidence}
             />
           ))}
         </ul>

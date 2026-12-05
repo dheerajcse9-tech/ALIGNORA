@@ -56,7 +56,7 @@ async def test_second_model_disagreement_moves_item_to_unclear(settings):
     r = await run_review(CAFE, "auto", fake, settings)
     logo = by_cat(r, "responsibilities")[0]
     assert logo.label == "unclear" and logo.verification == "disagreed"
-    assert "Model B: Sending a logo is not a commitment." in logo.note
+    assert "A second AI check disagreed: Sending a logo is not a commitment." in logo.note
 
 
 async def test_invalid_json_is_retried_with_the_error(settings):

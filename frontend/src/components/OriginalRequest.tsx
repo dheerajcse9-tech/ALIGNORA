@@ -15,9 +15,10 @@ interface Props {
   items: Item[]
   selectedId: string | null
   onSelect: (id: string) => void
+  showEvidence: boolean
 }
 
-export function OriginalRequest({ sentences, items, selectedId, onSelect }: Props) {
+export function OriginalRequest({ sentences, items, selectedId, onSelect, showEvidence }: Props) {
   const selectedRef = useRef<HTMLElement | null>(null)
 
   useEffect(() => {
@@ -36,11 +37,18 @@ export function OriginalRequest({ sentences, items, selectedId, onSelect }: Prop
           const isSource = selected?.sentence_ids.includes(s.id)
           return (
             <li key={s.id} className="flex gap-3">
-              <span
-                className={`mt-0.5 w-7 shrink-0 font-mono text-xs leading-6 ${isSource ? 'font-bold text-brand-600' : 'text-muted'}`}
-              >
-                {s.id}
-              </span>
+              {showEvidence ? (
+                <span
+                  className={`mt-0.5 w-7 shrink-0 font-mono text-xs leading-6 ${isSource ? 'font-bold text-brand-600' : 'text-muted'}`}
+                >
+                  {s.id}
+                </span>
+              ) : (
+                <span
+                  aria-hidden
+                  className={`w-0.5 shrink-0 rounded-full ${isSource ? 'bg-brand-600' : 'bg-transparent'}`}
+                />
+              )}
               <p className="min-w-0 text-[15px] leading-7 break-words">
                 {segmentSentence(s.id, s.text, items).map((seg, n) => {
                   if (!seg.label) return <span key={n}>{seg.text}</span>

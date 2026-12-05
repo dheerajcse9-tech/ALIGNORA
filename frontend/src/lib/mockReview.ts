@@ -105,7 +105,7 @@ const FEST: Review = {
     {
       ...unclear('u2', 'deadline', 'Deadline: “before the fest”', 'before the fest', 'S3'),
       verification: 'disagreed',
-      note: 'Model A marked this Confirmed. Model B: a deadline is implied, but no date is stated. Moved to Unclear.',
+      note: 'A second AI check disagreed: a deadline is implied, but no date is stated. So it stays Unclear until the client confirms.',
     },
     ...(['platform', 'pages', 'content', 'budget', 'payment', 'users', 'hosting', 'done'] as Category[]).map(missing),
   ],

@@ -1,10 +1,14 @@
 // FR-1 + FR-11: paste a request (or pick a sample) and start a review. No login.
+// /new?sample=cafe fills the box with a sample (the landing page's "Try an example").
 import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import type { ProjectType } from '../types'
 import { MAX_CHARS, validateRequest } from '../lib/api'
 import { SAMPLES } from '../lib/samples'
 import { PROJECT_TYPE_LABEL } from '../lib/categories'
-import { LabelBadge, Logo } from '../components/ui'
+import { LabelBadge } from '../components/ui'
+import { SiteFooter, SiteHeader } from '../components/SiteHeader'
+import { useTitle } from '../lib/useTitle'
 import { AlertIcon, ArrowRightIcon, ShieldIcon } from '../components/icons'
 
 const STEPS = [
@@ -58,8 +62,10 @@ function Progress() {
   )
 }
 
-export function Home({ busy, error, onSubmit }: Props) {
-  const [text, setText] = useState('')
+export function NewReview({ busy, error, onSubmit }: Props) {
+  useTitle('New review · ALIGNORA')
+  const [params] = useSearchParams()
+  const [text, setText] = useState(() => SAMPLES.find((s) => s.id === params.get('sample'))?.text ?? '')
   const [projectType, setProjectType] = useState<ProjectType | 'auto'>('auto')
   const [touched, setTouched] = useState(false)
 
@@ -74,40 +80,9 @@ export function Home({ busy, error, onSubmit }: Props) {
 
   return (
     <div className="min-h-screen">
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5">
-        <Logo />
-        <span className="rounded-full border border-line bg-white px-3 py-1 text-xs font-medium text-muted">
-          Free · no sign-in needed
-        </span>
-      </header>
+      <SiteHeader />
 
-      <main className="mx-auto grid max-w-6xl gap-10 px-5 pt-6 pb-16 lg:grid-cols-[1fr_1.1fr] lg:gap-14 lg:pt-14">
-        <section className="lg:pt-6">
-          <p className="text-xs font-semibold tracking-[0.16em] text-brand-600 uppercase">BriefReady · project brief review</p>
-          <h1 className="mt-3 font-display text-4xl leading-[1.08] font-bold tracking-tight sm:text-5xl">
-            Turn a vague client request into a brief you can trust.
-          </h1>
-          <p className="mt-5 max-w-xl text-lg text-muted">
-            Paste the message. ALIGNORA labels every point with the client’s exact words, then gives you an
-            editable brief, a deliverables checklist and the questions to ask before you quote.
-          </p>
-
-          <ul className="mt-8 space-y-3 text-[15px]">
-            <li className="flex items-start gap-3">
-              <LabelBadge label="confirmed" />
-              <span className="text-muted">Clearly stated. Quoted, and checked by code against the original.</span>
-            </li>
-            <li className="flex items-start gap-3">
-              <LabelBadge label="unclear" />
-              <span className="text-muted">Mentioned, but too vague to act on, like “modern” or “quickly”.</span>
-            </li>
-            <li className="flex items-start gap-3">
-              <LabelBadge label="missing" />
-              <span className="text-muted">Not mentioned at all, but needed. It becomes a question, never a guess.</span>
-            </li>
-          </ul>
-        </section>
-
+      <main className="mx-auto grid max-w-6xl gap-8 px-5 pt-8 pb-16 lg:grid-cols-[1.25fr_1fr] lg:gap-12 lg:pt-12">
         <section aria-label="Start a review" className="rounded-2xl border border-line bg-white p-5 shadow-[0_8px_30px_-12px_rgba(16,19,42,0.15)] sm:p-6">
           {busy ? (
             <div className="min-h-[22rem]">
@@ -204,13 +179,30 @@ export function Home({ busy, error, onSubmit }: Props) {
             </form>
           )}
         </section>
+        <aside className="order-first lg:order-last lg:pt-2">
+          <h1 className="font-display text-3xl font-bold tracking-tight">New review</h1>
+          <p className="mt-2 text-muted">
+            Paste what the client sent. You’ll get every point labelled with the client’s own words, an editable brief,
+            a deliverables checklist and the questions to ask.
+          </p>
+          <ul className="mt-6 space-y-3 text-[15px]">
+            <li className="flex items-start gap-3">
+              <LabelBadge label="confirmed" />
+              <span className="text-muted">Clearly stated. Quoted, and checked against the original.</span>
+            </li>
+            <li className="flex items-start gap-3">
+              <LabelBadge label="unclear" />
+              <span className="text-muted">Mentioned, but too vague to act on, like “modern” or “quickly”.</span>
+            </li>
+            <li className="flex items-start gap-3">
+              <LabelBadge label="missing" />
+              <span className="text-muted">Not mentioned at all, but needed. It becomes a question, never a guess.</span>
+            </li>
+          </ul>
+        </aside>
       </main>
 
-      <footer className="border-t border-line py-6 text-center text-xs text-muted">
-        <span className="font-display font-medium text-ink">From Vision to Clarity. From Clarity to Creation.</span>
-        <span className="mx-2">·</span>
-        Built for CodeAstra India 2026
-      </footer>
+      <SiteFooter />
     </div>
   )
 }

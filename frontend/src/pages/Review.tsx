@@ -1,6 +1,7 @@
 // The main review screen (deck slide 11): readiness + copy in the header,
 // original request on the left, tabs on the right.
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import type { ProjectType, ReviewState } from '../types'
 import type { Action } from '../state/reviewReducer'
 import { computeReadiness } from '../lib/readiness'
@@ -12,6 +13,7 @@ import { BriefTab } from '../components/BriefTab'
 import { ChecklistTab } from '../components/ChecklistTab'
 import { QuestionsTab } from '../components/QuestionsTab'
 import { Logo, Toast } from '../components/ui'
+import { useTitle } from '../lib/useTitle'
 import { copyText } from '../lib/clipboard'
 import { ArrowLeftIcon, CopyIcon } from '../components/icons'
 
@@ -56,8 +58,32 @@ function Readiness({ state }: { state: ReviewState }) {
   )
 }
 
+const EVIDENCE_KEY = 'alignora:show-evidence'
+
+/** FR-23: simple view by default; "Show evidence" adds sentence numbers and how each point was checked. */
+function EvidenceSwitch({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      onClick={() => onChange(!on)}
+      className="mb-2 inline-flex items-center gap-2 rounded-md text-xs font-medium text-muted hover:text-ink"
+      title="Show sentence numbers and how each point was checked"
+    >
+      <span className={`relative h-4 w-7 rounded-full transition ${on ? 'bg-brand-600' : 'bg-line'}`}>
+        <span className={`absolute top-0.5 size-3 rounded-full bg-white shadow transition-all ${on ? 'left-3.5' : 'left-0.5'}`} />
+      </span>
+      Show evidence
+    </button>
+  )
+}
+
 export function Review({ state, dispatch, onNew }: Props) {
+  useTitle(`${state.review.project_name} · ALIGNORA`)
   const [tab, setTab] = useState<Tab>('review')
+  const [showEvidence, setShowEvidence] = useState(() => localStorage.getItem(EVIDENCE_KEY) === '1')
+  useEffect(() => localStorage.setItem(EVIDENCE_KEY, showEvidence ? '1' : '0'), [showEvidence])
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [toast, setToast] = useState<string | null>(null)
 
@@ -83,9 +109,9 @@ export function Review({ state, dispatch, onNew }: Props) {
     <div className="min-h-screen">
       <header className="sticky top-0 z-20 border-b border-line bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-[90rem] flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3 sm:px-6">
-          <button type="button" onClick={onNew} aria-label="Start a new review" className="rounded-md">
+          <Link to="/" aria-label="ALIGNORA home" className="rounded-md">
             <Logo />
-          </button>
+          </Link>
           <Readiness state={state} />
           <div className="flex w-full gap-2 sm:w-auto">
             <button
@@ -120,6 +146,7 @@ export function Review({ state, dispatch, onNew }: Props) {
             items={state.review.items}
             selectedId={selectedId}
             onSelect={select}
+            showEvidence={showEvidence}
           />
         </aside>
 
@@ -143,6 +170,8 @@ export function Review({ state, dispatch, onNew }: Props) {
                 </button>
               ))}
             </div>
+            <div className="flex items-center gap-4">
+            <EvidenceSwitch on={showEvidence} onChange={setShowEvidence} />
             <label className="mb-2 flex items-center gap-2 text-xs text-muted">
               Project type
               <select
@@ -157,6 +186,7 @@ export function Review({ state, dispatch, onNew }: Props) {
                 ))}
               </select>
             </label>
+            </div>
           </div>
 
           <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="pb-16">
@@ -167,6 +197,7 @@ export function Review({ state, dispatch, onNew }: Props) {
                 selectedId={selectedId}
                 onSelect={select}
                 onOpenQuestions={() => setTab('questions')}
+                showEvidence={showEvidence}
               />
             )}
             {tab === 'brief' && <BriefTab state={state} dispatch={dispatch} />}

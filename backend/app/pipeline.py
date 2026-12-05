@@ -134,7 +134,7 @@ def _apply_checks(items: list[Item], out: verifier.VerifierOut) -> list[Item]:
                     update={
                         "label": "unclear",
                         "verification": "disagreed",
-                        "note": f"Model A marked this Confirmed. Model B: {reason} Moved to Unclear.",
+                        "note": f"A second AI check disagreed: {reason} So it stays Unclear until the client confirms.",
                     }
                 )
         result.append(item)
