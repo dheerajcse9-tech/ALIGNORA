@@ -9,7 +9,9 @@ from contextlib import asynccontextmanager
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 
+from . import auth, projects
 from .config import get_settings
+from .db import Database
 from .llm.provider import AdaptionProvider, LLMProvider
 from .pipeline import run_review
 from .preprocess import mask_contacts
@@ -23,6 +25,9 @@ settings = get_settings()
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     app.state.provider = AdaptionProvider(settings)
+    if not hasattr(app.state, "db"):  # tests put their own in-memory database here
+        app.state.db = Database(settings.database_url)
+    app.state.db.create_tables()
     yield
     await app.state.provider.aclose()
 
@@ -32,9 +37,12 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.origins,
     allow_origin_regex=settings.allowed_origin_regex or None,
-    allow_methods=["GET", "POST"],
+    allow_methods=["GET", "POST", "PATCH", "DELETE"],
     allow_headers=["Content-Type"],
+    allow_credentials=True,
 )
+app.include_router(auth.router)
+app.include_router(projects.router)
 
 
 def get_provider(request: Request) -> LLMProvider:

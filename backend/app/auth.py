@@ -1,0 +1,189 @@
+"""Email + password accounts (FR-16, NFR-10). Round 2 sends no emails, so addresses are not verified (FR-24 is Round 3).
+
+- Passwords: bcrypt hash only (slow on purpose, salted). We pre-hash with SHA-256 so long passphrases work
+  (bcrypt reads at most 72 bytes).
+- Sessions: a random token in an httpOnly cookie (JavaScript can't read it); the database keeps only its SHA-256,
+  so a leaked database can't be used to log in.
+- SameSite=Lax + JSON-only endpoints: another website can't make a logged-in browser change anything.
+"""
+
+import base64
+import hashlib
+import re
+import secrets
+import time
+from collections import defaultdict, deque
+from datetime import UTC, datetime, timedelta
+
+import bcrypt
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from pydantic import BaseModel
+from sqlalchemy import delete, select
+from sqlalchemy.orm import Session
+
+from .config import Settings, get_settings
+from .models import LoginSession, User, now
+
+COOKIE = "alignora_session"
+EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+LOGIN_ATTEMPTS_PER_MINUTE = 10
+
+router = APIRouter(prefix="/api/auth", tags=["auth"])
+
+
+# ---------- helpers ----------
+def _prehash(password: str) -> bytes:
+    return base64.b64encode(hashlib.sha256(password.encode()).digest())
+
+
+def hash_password(password: str) -> str:
+    return bcrypt.hashpw(_prehash(password), bcrypt.gensalt()).decode()
+
+
+def verify_password(password: str, hashed: str) -> bool:
+    try:
+        return bcrypt.checkpw(_prehash(password), hashed.encode())
+    except ValueError:
+        return False
+
+
+def _token_hash(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def _aware(dt: datetime) -> datetime:
+    return dt if dt.tzinfo else dt.replace(tzinfo=UTC)  # SQLite returns times without a time zone
+
+
+def get_db(request: Request):
+    yield from request.app.state.db.session()
+
+
+def optional_user(request: Request, db: Session = Depends(get_db)) -> User | None:
+    token = request.cookies.get(COOKIE)
+    if not token:
+        return None
+    s = db.get(LoginSession, _token_hash(token))
+    if s is None or _aware(s.expires_at) < now():
+        return None
+    return db.get(User, s.user_id)
+
+
+def current_user(user: User | None = Depends(optional_user)) -> User:
+    if user is None:
+        raise HTTPException(401, "Please log in first.")
+    return user
+
+
+_ATTEMPTS: defaultdict[str, deque[float]] = defaultdict(deque)
+
+
+def _limit_attempts(request: Request) -> None:
+    forwarded = request.headers.get("x-forwarded-for")
+    ip = forwarded.split(",")[0].strip() if forwarded else (request.client.host if request.client else "?")
+    t, hits = time.monotonic(), _ATTEMPTS[ip]
+    while hits and t - hits[0] > 60:
+        hits.popleft()
+    if len(hits) >= LOGIN_ATTEMPTS_PER_MINUTE:
+        raise HTTPException(429, "Too many attempts. Please wait a minute and try again.")
+    hits.append(t)
+
+
+def _start_session(user: User, db: Session, response: Response, settings: Settings) -> None:
+    token = secrets.token_urlsafe(32)
+    expires = now() + timedelta(days=settings.session_days)
+    db.add(LoginSession(token_hash=_token_hash(token), user_id=user.id, expires_at=expires))
+    db.commit()
+    response.set_cookie(
+        COOKIE,
+        token,
+        max_age=settings.session_days * 86400,
+        httponly=True,
+        secure=settings.cookie_secure,
+        samesite="lax",
+        path="/",
+    )
+
+
+# ---------- API ----------
+class UserOut(BaseModel):
+    id: str
+    email: str
+    name: str
+
+
+class MeOut(BaseModel):
+    user: UserOut | None
+
+
+class SignupIn(BaseModel):
+    name: str
+    email: str
+    password: str
+
+
+class LoginIn(BaseModel):
+    email: str
+    password: str
+
+
+def _out(u: User) -> UserOut:
+    return UserOut(id=u.id, email=u.email, name=u.name)
+
+
+@router.get("/me")
+def me(user: User | None = Depends(optional_user)) -> MeOut:
+    """Always 200: {user: null} when logged out, so a guest's browser shows no error."""
+    return MeOut(user=_out(user) if user else None)
+
+
+@router.post("/signup", status_code=201)
+def signup(
+    body: SignupIn,
+    request: Request,
+    response: Response,
+    db: Session = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+) -> UserOut:
+    _limit_attempts(request)
+    name, email = " ".join(body.name.split())[:80], body.email.strip().lower()
+    if not name:
+        raise HTTPException(400, "Please enter your name.")
+    if len(email) > 254 or not EMAIL.match(email):
+        raise HTTPException(400, "That doesn't look like an email address.")
+    if not 8 <= len(body.password) <= 200:
+        raise HTTPException(400, "Use a password with at least 8 characters.")
+    if db.scalar(select(User).where(User.email == email)):
+        raise HTTPException(409, "An account with this email already exists. Log in instead.")
+    user = User(name=name, email=email, password_hash=hash_password(body.password))
+    db.add(user)
+    db.commit()
+    _start_session(user, db, response, settings)
+    return _out(user)
+
+
+@router.post("/login")
+def login(
+    body: LoginIn,
+    request: Request,
+    response: Response,
+    db: Session = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+) -> UserOut:
+    _limit_attempts(request)
+    user = db.scalar(select(User).where(User.email == body.email.strip().lower()))
+    # Same message either way, so nobody can find out which emails have accounts.
+    if user is None or not verify_password(body.password, user.password_hash):
+        raise HTTPException(401, "Email or password is wrong.")
+    db.execute(delete(LoginSession).where(LoginSession.expires_at < now()))  # tidy old sessions
+    _start_session(user, db, response, settings)
+    return _out(user)
+
+
+@router.post("/logout", status_code=204)
+def logout(request: Request, response: Response, db: Session = Depends(get_db)) -> None:
+    token = request.cookies.get(COOKIE)
+    if token:
+        db.execute(delete(LoginSession).where(LoginSession.token_hash == _token_hash(token)))
+        db.commit()
+    response.delete_cookie(COOKIE, path="/")

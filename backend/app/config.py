@@ -16,6 +16,10 @@ class Settings(BaseSettings):
     allowed_origins: str = "http://localhost:5173"
     # Optional regex for extra origins, e.g. Vercel preview URLs: https://alignora-.*\.vercel\.app
     allowed_origin_regex: str | None = None
+    # Accounts (FR-16): SQLite file on a laptop; Neon Postgres online (postgresql://...).
+    database_url: str = "sqlite:///./alignora.db"
+    cookie_secure: bool = True  # False only for local http testing
+    session_days: int = 30
     max_chars: int = 15000
     llm_timeout_s: float = 45.0
     # Adaption: 25 calls/minute per key for all models together. Keep a little margin.

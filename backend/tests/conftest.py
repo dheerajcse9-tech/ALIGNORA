@@ -80,3 +80,15 @@ CAFE_EXTRACT = {
     ],
     "deliverables": [{"text": "Café website", "quote": "website for my café", "sentence_id": "S1"}],
 }
+
+
+@pytest.fixture(autouse=True)
+def fresh_database():
+    """Every test gets its own empty in-memory database: no files, no leftovers between tests."""
+    from app import auth, main
+    from app.db import Database
+
+    main.app.state.db = Database("sqlite://")
+    main.app.state.db.create_tables()
+    auth._ATTEMPTS.clear()
+    yield
