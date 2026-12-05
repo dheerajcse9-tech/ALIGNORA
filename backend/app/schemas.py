@@ -31,6 +31,14 @@ class Sentence(BaseModel):
     text: str  # already masked
 
 
+class ClientAnswerEvidence(BaseModel):
+    """FR-17: the client settled this point by answering a question (instead of a quote from the request)."""
+
+    question_id: str
+    text: str
+    answered_at: str  # ISO date-time
+
+
 class Item(BaseModel):
     id: str
     label: Label
@@ -43,6 +51,7 @@ class Item(BaseModel):
     options: list[str] = Field(default_factory=list)
     selected_options: list[str] = Field(default_factory=list)
     source: Source = "client"
+    answer: ClientAnswerEvidence | None = None
 
 
 class Question(BaseModel):

@@ -9,7 +9,7 @@ from contextlib import asynccontextmanager
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 
-from . import auth, projects
+from . import auth, client_links, projects
 from .config import get_settings
 from .db import Database
 from .llm.provider import AdaptionProvider, LLMProvider
@@ -43,6 +43,8 @@ app.add_middleware(
 )
 app.include_router(auth.router)
 app.include_router(projects.router)
+app.include_router(client_links.owner_router)
+app.include_router(client_links.public_router)
 
 
 def get_provider(request: Request) -> LLMProvider:

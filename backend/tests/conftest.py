@@ -1,6 +1,13 @@
 """Test helpers: a FAKE model, so tests are fast, free and never call the real API."""
 
-import json
+import os
+
+# Tests use production-like settings, whatever is in a developer's local .env file
+# (environment variables win over .env). Set before the app is imported.
+os.environ["COOKIE_SECURE"] = "true"
+os.environ["DATABASE_URL"] = "sqlite://"
+
+import json  # noqa: E402
 
 import pytest
 
@@ -85,10 +92,11 @@ CAFE_EXTRACT = {
 @pytest.fixture(autouse=True)
 def fresh_database():
     """Every test gets its own empty in-memory database: no files, no leftovers between tests."""
-    from app import auth, main
+    from app import auth, client_links, main
     from app.db import Database
 
     main.app.state.db = Database("sqlite://")
     main.app.state.db.create_tables()
     auth._ATTEMPTS.clear()
+    client_links._HITS.clear()
     yield

@@ -11,11 +11,11 @@ from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, ValidationError
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from .auth import current_user, get_db
-from .models import Project, User, now
+from .models import ClientLink, Project, User, now
 from .preprocess import mask_contacts
 from .schemas import Review
 
@@ -130,5 +130,7 @@ def update_project(
 
 @router.delete("/{project_id}", status_code=204)
 def delete_project(project_id: str, user: User = Depends(current_user), db: Session = Depends(get_db)) -> None:
-    db.delete(_own(project_id, user, db))
+    p = _own(project_id, user, db)
+    db.execute(delete(ClientLink).where(ClientLink.project_id == p.id))  # its client links and answers too
+    db.delete(p)
     db.commit()

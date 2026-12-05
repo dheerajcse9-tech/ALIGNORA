@@ -1,9 +1,9 @@
-"""Database tables (docs/03-design.md). Teams and client links are added in later steps."""
+"""Database tables (docs/03-design.md). Teams are added in a later step."""
 
 import uuid
 from datetime import UTC, datetime
 
-from sqlalchemy import JSON, DateTime, ForeignKey, Integer, String
+from sqlalchemy import JSON, Boolean, DateTime, ForeignKey, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .db import Base
@@ -48,3 +48,18 @@ class Project(Base):
     state: Mapped[dict] = mapped_column(JSON)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class ClientLink(Base):
+    """FR-17: a no-login link that shows the client ONLY the questions (a copy taken when the link was made)."""
+
+    __tablename__ = "client_links"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    project_id: Mapped[str] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"), index=True)
+    token: Mapped[str] = mapped_column(String(64), unique=True, index=True)  # random, unguessable
+    questions: Mapped[list] = mapped_column(JSON)  # [{id, text, options}]
+    answers: Mapped[list | None] = mapped_column(JSON, nullable=True)  # [{question_id, choices, other, not_sure}]
+    answered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    revoked: Mapped[bool] = mapped_column(Boolean, default=False)
