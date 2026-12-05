@@ -124,3 +124,27 @@ async def test_verifier_uses_model_b_then_c_never_model_a(settings):
     r = await run_review(CAFE, "auto", fake, settings)
     assert [c["model"] for c in fake.calls if c["agent"] == "verifier"] == ["model-b", "model-c"]
     assert by_cat(r, "deliverable")[0].verification == "agreed"
+
+
+async def test_a_deliverable_only_in_the_list_becomes_a_confirmed_item(settings):
+    """Seen on the gold set: the model listed "food delivery app" only under deliverables."""
+    fake = FakeProvider(
+        extractor={
+            "project_type": "app",
+            "project_name": "Food delivery app",
+            "items": [{"label": "confirmed", "category": "deadline", "quote": "6 weeks", "sentence_id": "S2"}],
+            "deliverables": [
+                {"text": "food delivery app", "quote": "food delivery app", "sentence_id": "S1"},
+                {"text": "made-up thing", "quote": "words not in the text", "sentence_id": "S1"},
+            ],
+        },
+        verifier=lambda model, inp: {"checks": []},
+        clarifier={"questions": []},
+    )
+    r = await run_review("We need a food delivery app. Launch in 6 weeks.", "auto", fake, settings)
+    d = by_cat(r, "deliverable")
+    assert [(i.label, i.quote, i.sentence_ids) for i in d] == [("confirmed", "food delivery app", ["S1"])]
+    assert [x.text for x in r.deliverables] == ["Food delivery app"]  # the invented one is dropped
+    # It is sent to the second model like any other confirmed point
+    verifier_input = next(c["input"] for c in fake.calls if c["agent"] == "verifier")
+    assert "food delivery app" in verifier_input

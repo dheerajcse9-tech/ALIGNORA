@@ -43,7 +43,7 @@ class IdMaker:
 
 def guess_project_type(text: str) -> ProjectType:
     t = text.lower()
-    if re.search(r"\b(website|web ?site|landing page|portfolio site|online store|e-?commerce)\b", t):
+    if re.search(r"\b(website|web ?site|landing page|portfolio site|online (?:store|shop)|e-?commerce|web ?shop)\b", t):
         return "website"
     if re.search(r"\b(app|android|ios|iphone|mobile application)\b", t):
         return "app"
@@ -181,14 +181,31 @@ async def run_review(text: str, project_type: ProjectType | str, provider: LLMPr
             f"{rejected} suggested point{'s were' if rejected > 1 else ' was'} rejected because "
             "the quote was not found in the request."
         )
+    deliverable_names: list[str] = []
+    deliverable_quotes = []
+    for d in ext.deliverables:
+        check = check_quote(str(d.get("quote") or ""), str(d.get("sentence_id", "")), sentences)
+        if d.get("text") and check:
+            deliverable_names.append(_sentence_case(" ".join(str(d["text"]).split())[:100]))
+            deliverable_quotes.append(check)
+    # The model sometimes names a deliverable only in its list. Keep the review consistent with the checklist:
+    # a deliverable with a verified quote must not show up as "Missing".
+    if not any(i.category == "deliverable" for i in items):
+        for name, check in list(zip(deliverable_names, deliverable_quotes, strict=True))[:3]:
+            items.append(
+                Item(
+                    id=new_id(),
+                    label="confirmed",
+                    category="deliverable",
+                    title=name,
+                    quote=check.exact,
+                    sentence_ids=[check.sentence_id],
+                )
+            )
+
     items = apply_vague_rules(items, sentences, new_id)
     items = infer_platform(items, ptype, new_id)
     items = add_missing(items, ptype)
-
-    deliverable_names: list[str] = []
-    for d in ext.deliverables:
-        if d.get("text") and d.get("quote") and check_quote(str(d["quote"]), str(d.get("sentence_id", "")), sentences):
-            deliverable_names.append(_sentence_case(" ".join(str(d["text"]).split())[:100]))
 
     # 3. Verifier (Model B, backup C) and Clarifier (Model A) in parallel
     claims = [

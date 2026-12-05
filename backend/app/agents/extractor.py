@@ -23,6 +23,10 @@ Find every requirement the client mentions and label it:
   "before the fest", "simple", "cheap", "soon", "jaldi". A relative deadline without a date is unclear.
 - When a vague word describes a clear thing, split it: the thing is confirmed (quote it without the vague
   word, e.g. "online store"), and the vague word is a separate unclear item (e.g. "simple sa").
+  Split only when the thing is a real, specific requirement. A generic word next to a vague word
+  ("design", "look", "colours" in "nice design", "achha sa design") is NOT confirmed: quote it as one unclear item.
+- If the client says two different things about the same topic (two budgets, two deadlines, "Android only"
+  and later "iPhone too"), label BOTH "unclear": the freelancer must ask which one is right.
 Do NOT list things the client did not mention. Never guess values. Never invent numbers, dates or prices.
 
 Categories:
