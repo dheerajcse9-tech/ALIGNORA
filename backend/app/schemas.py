@@ -1,0 +1,79 @@
+"""The data contract. Mirrors frontend/src/types.ts and docs/03-design.md: change them together."""
+
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+Label = Literal["confirmed", "unclear", "missing"]
+Category = Literal[
+    "deliverable",
+    "platform",
+    "pages",
+    "features",
+    "content",
+    "responsibilities",
+    "style",
+    "deadline",
+    "budget",
+    "payment",
+    "users",
+    "hosting",
+    "constraints",
+    "done",
+]
+Source = Literal["client", "freelancer"]
+ProjectType = Literal["website", "app", "design", "other"]
+Verification = Literal["agreed", "disagreed", "not_checked"]
+
+
+class Sentence(BaseModel):
+    id: str  # "S1"
+    text: str  # already masked
+
+
+class Item(BaseModel):
+    id: str
+    label: Label
+    category: Category
+    title: str
+    quote: str | None = None
+    sentence_ids: list[str] = Field(default_factory=list)
+    note: str | None = None
+    verification: Verification = "not_checked"
+    options: list[str] = Field(default_factory=list)
+    selected_options: list[str] = Field(default_factory=list)
+    source: Source = "client"
+
+
+class Question(BaseModel):
+    id: str
+    rank: int
+    text: str
+    why_it_matters: str
+    options: list[str] = Field(default_factory=list)
+    blocks: list[Category] = Field(default_factory=list)
+    item_id: str | None = None
+
+
+class ChecklistItem(BaseModel):
+    id: str
+    text: str
+    done: bool = False
+    source: Source = "client"
+
+
+class Review(BaseModel):
+    project_type: ProjectType
+    project_name: str
+    summary: str
+    sentences: list[Sentence]
+    items: list[Item]
+    questions: list[Question]
+    deliverables: list[ChecklistItem]
+    mode: Literal["full", "partial"] = "full"
+    warnings: list[str] = Field(default_factory=list)
+
+
+class ReviewRequest(BaseModel):
+    text: str
+    project_type: ProjectType | Literal["auto"] = "auto"
