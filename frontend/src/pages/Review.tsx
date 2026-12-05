@@ -1,6 +1,6 @@
 // The main review screen (deck slide 11): readiness + copy in the header,
 // original request on the left, tabs on the right.
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import type { ProjectType, ReviewState } from '../types'
 import type { Action } from '../state/reviewReducer'
@@ -23,6 +23,8 @@ interface Props {
   state: ReviewState
   dispatch: (a: Action) => void
   onNew: () => void
+  /** Extra controls in the header: "Save to my work" for guests, save status + project status when saved. */
+  toolbar?: ReactNode
 }
 
 function Readiness({ state }: { state: ReviewState }) {
@@ -79,7 +81,7 @@ function EvidenceSwitch({ on, onChange }: { on: boolean; onChange: (on: boolean)
   )
 }
 
-export function Review({ state, dispatch, onNew }: Props) {
+export function Review({ state, dispatch, onNew, toolbar }: Props) {
   useTitle(`${state.review.project_name} · ALIGNORA`)
   const [tab, setTab] = useState<Tab>('review')
   const [showEvidence, setShowEvidence] = useState(() => localStorage.getItem(EVIDENCE_KEY) === '1')
@@ -113,6 +115,7 @@ export function Review({ state, dispatch, onNew }: Props) {
             <Logo />
           </Link>
           <Readiness state={state} />
+          {toolbar && <div className="flex flex-wrap items-center gap-2 text-sm">{toolbar}</div>}
           <div className="flex w-full gap-2 sm:w-auto">
             <button
               type="button"

@@ -1,14 +1,21 @@
-// App shell and pages (FR-23):  /  landing · /new  paste a request · /review  the result.
-// The review and the user's edits are kept in sessionStorage, so a refresh does not lose work (FR-9).
-// Nothing is sent anywhere else.
+// App shell and pages (FR-23):  /  landing · /new  paste a request · /review  a guest's result ·
+// /login · /dashboard  My work · /p/:id  a saved project (FR-16).
+// A guest's review and edits are kept in sessionStorage, so a refresh does not lose work (FR-9).
+// When logged in, every new review is saved to My work automatically.
 import { useEffect, useState } from 'react'
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router'
 import type { ProjectType, ReviewState } from './types'
-import { ApiError, reviewRequest, warmUp } from './lib/api'
+import { ApiError, LIVE, reviewRequest, warmUp } from './lib/api'
+import { projects } from './lib/account'
 import { initialState, reviewReducer, type Action } from './state/reviewReducer'
 import { Landing } from './pages/Landing'
 import { NewReview } from './pages/NewReview'
 import { Review } from './pages/Review'
+import { Login } from './pages/Login'
+import { Dashboard } from './pages/Dashboard'
+import { ProjectPage } from './pages/ProjectPage'
+import { AuthProvider } from './components/AuthProvider'
+import { useAuth } from './state/auth'
 import { SiteFooter, SiteHeader } from './components/SiteHeader'
 import { useTitle } from './lib/useTitle'
 
@@ -54,6 +61,8 @@ function Pages() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const navigate = useNavigate()
+  const { user } = useAuth()
+  const [saveError, setSaveError] = useState<string | null>(null)
 
   useEffect(warmUp, [])
 
@@ -70,7 +79,13 @@ function Pages() {
     try {
       const review = await reviewRequest(text, projectType)
       if (projectType !== 'auto') review.project_type = projectType
-      setState(initialState(review))
+      const fresh = initialState(review)
+      setState(fresh)
+      if (user) {
+        // Logged in: keep it in My work straight away. If saving fails, the review is still shown.
+        const saved = await projects.create(fresh).catch(() => null)
+        if (saved) return navigate(`/p/${saved.id}`)
+      }
       navigate('/review')
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'Something went wrong. Please try again.')
@@ -78,6 +93,43 @@ function Pages() {
       setBusy(false)
     }
   }
+
+  /** Guest → "Save to my work". */
+  const saveGuestReview = async () => {
+    if (!state) return
+    setSaveError(null)
+    try {
+      const saved = await projects.create(state)
+      setState(null) // it lives in My work now
+      navigate(`/p/${saved.id}`, { replace: true })
+    } catch (e) {
+      setSaveError(e instanceof ApiError ? e.message : 'Could not save. Please try again.')
+      navigate('/review', { replace: true })
+    }
+  }
+
+  /** After logging in: finish what the user was doing. */
+  const afterLogin = async (next: string | null) => {
+    if (next === 'save' && state) return saveGuestReview()
+    navigate(next && next.startsWith('/') && !next.startsWith('//') ? next : '/dashboard', { replace: true })
+  }
+
+  const guestToolbar = LIVE ? (
+    <>
+      <button
+        type="button"
+        onClick={() => (user ? saveGuestReview() : navigate('/login?next=save'))}
+        className="rounded-lg border border-brand-500 bg-brand-50 px-3 py-2 font-semibold text-brand-700 hover:bg-brand-100"
+      >
+        Save to my work
+      </button>
+      {saveError && (
+        <span role="alert" className="text-xs text-miss">
+          {saveError}
+        </span>
+      )}
+    </>
+  ) : undefined
 
   return (
     <>
@@ -89,12 +141,15 @@ function Pages() {
           path="/review"
           element={
             state ? (
-              <Review state={state} dispatch={dispatch} onNew={() => navigate('/new')} />
+              <Review state={state} dispatch={dispatch} onNew={() => navigate('/new')} toolbar={guestToolbar} />
             ) : (
               <Navigate to="/new" replace />
             )
           }
         />
+        <Route path="/login" element={<Login onDone={afterLogin} />} />
+        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/p/:id" element={<ProjectPage />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </>
@@ -104,7 +159,9 @@ function Pages() {
 export default function App() {
   return (
     <BrowserRouter>
-      <Pages />
+      <AuthProvider>
+        <Pages />
+      </AuthProvider>
     </BrowserRouter>
   )
 }

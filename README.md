@@ -28,12 +28,14 @@ Backend (Python 3.13):
 cd backend && python -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 cp .env.example .env   # then put your Adaption API key in .env
 .venv/bin/uvicorn app.main:app --reload --port 8000
-.venv/bin/pytest       # 38 tests, no API key needed (fake model)
+.venv/bin/pytest       # 70 tests, no API key needed (fake model, in-memory database)
+.venv/bin/python -m tests.eval   # accuracy on the 12-case gold set (real AI, needs the key)
 ```
 Frontend (Node 22):
 ```bash
 cd frontend && npm install
-VITE_API_URL=http://localhost:8000 npm run dev   # without VITE_API_URL it runs on offline demo data
+VITE_API_URL=/ npm run dev   # "/" = same address, Vite forwards /api to :8000 (login works)
+npm run dev                  # without VITE_API_URL: offline demo data, no accounts
 npm test
 ```
 Deploy: see [docs/09-deploy.md](docs/09-deploy.md).
