@@ -1,0 +1,93 @@
+# 03 — Design (architecture, data contract, pipeline)
+
+**Tagline:** From Vision to Clarity. From Clarity to Creation.
+**Event:** CodeAstra India 2026, Round 2 (The Build). Closes **Tue 8 Dec 2026, 10:00 IST**. Solo builder: M. Dheeraj.
+
+## What we are building
+A web app. A freelancer pastes a vague client request, and the app returns a draft project brief with:
+1. The original request, split into numbered sentences (S1, S2, ...) and always visible.
+2. Requirements labelled **Confirmed**, **Unclear** or **Missing**. Confirmed and Unclear items quote the client's exact words, with their sentence number.
+3. A deliverables checklist.
+4. Ranked clarifying questions for the client.
+5. Everything **editable**, with **Copy brief** and **Copy questions** buttons that copy clean Markdown.
+
+This central flow is what judges score. **A judge must be able to open the link and use it with NO login and NO walkthrough.**
+So: the review works in **guest mode**. Sign-in is optional and only adds "save my projects".
+
+## Rules
+- The AI suggests, and code verifies. Every quote must be checked in code against the original text. Drop or downgrade any item whose quote is not found.
+- Never invent facts. If something isn't stated, it is Missing, never Confirmed.
+- Never commit secrets. Keys go in `.env`, with `.env.example` committed. Add `.env` to `.gitignore` before the first commit.
+- Mask phone numbers and emails before any text goes to an LLM.
+- Keep it simple: one FastAPI app, one React app. No microservices.
+- Commit after every working step, with small clear messages.
+- If an LLM call fails or returns invalid JSON: retry once with the validation error, then fall back to the other provider, then show a friendly error. The UI never crashes.
+
+## Stack
+- **Frontend:** React + Vite + TypeScript + Tailwind CSS. Deployed on Vercel.
+- **Backend:** Python 3.11+, FastAPI, Pydantic v2. Deployed on Render.
+- **AI:** two LLM providers behind one small interface (`llm/provider.py`): Model A extracts, Model B verifies. Pick providers with a usable free tier, for example Google Gemini and Groq. Check their current limits first. Use JSON mode or structured output where offered.
+- **Rules tools:** `dateparser` for dates, plus a vague-word list (modern, quickly, simple, professional, ASAP, cheap, etc.).
+- **Database (Day 2):** Neon PostgreSQL + SQLAlchemy 2 + Alembic.
+- **Auth (Day 2):** Google sign-in (OAuth 2.0) + email/password (bcrypt), with secure httpOnly session cookies. Each user sees only their own projects.
+
+## Folder layout
+```
+alignora/
+  backend/
+    app/
+      main.py            # FastAPI app, CORS, routes
+      schemas.py         # Pydantic models (the contract)
+      preprocess.py      # split sentences, mask contacts
+      pipeline.py        # runs the agents in order
+      agents/
+        extractor.py     # Model A
+        verifier.py      # Model B
+        gaps.py          # checklist of key decisions -> Missing
+        questions.py     # rank questions
+        brief.py         # build brief + deliverables
+      referee.py         # code checks: quote exists, sentence ids valid
+      llm/provider.py    # provider A/B, retry, fallback
+      vague_words.py
+      db.py, models.py, auth.py   # Day 2
+    tests/               # pytest, includes 5 sample requests
+    requirements.txt
+    .env.example
+  frontend/
+    src/
+      pages/Home.tsx      # paste box + 3 sample requests
+      pages/Review.tsx    # split screen: original | tabs
+      components/...      # ItemCard, Brief, Checklist, Questions, Readiness
+      lib/api.ts
+  README.md
+```
+
+## Data contract (schemas.py)
+```
+Sentence     { id: "S1", text }
+Item         { id, label: "confirmed"|"unclear"|"missing", category, title,
+               quote?: str, sentence_ids: [str], note?: str,
+               verified_by_second_model: bool, options?: [str] }
+Question     { rank: int, text, why_it_matters, options?: [str], blocks: [str] }
+Brief        { project_name, summary, sections: {scope, features, content,
+               platform, timeline, budget, style}, deliverables: [str] }
+Review       { sentences, items, questions, brief, readiness: {settled, total, percent},
+               warnings: [str] }
+```
+Categories checked for gaps: deliverable type, platform, pages or screens, features, content owner, style, deadline, budget, payment, users or scale, hosting, definition of done.
+
+## API
+- `POST /api/review` `{ text }` → `Review` (guest, no login needed)
+- `GET /api/health`
+- Day 2: `POST /api/auth/*`, `GET/POST /api/projects`, `GET/PUT /api/projects/{id}`
+
+## Pipeline
+1. **preprocess:** mask contacts, split into numbered sentences.
+2. **extractor (Model A):** returns items as JSON, with quotes.
+3. **referee (code):** each quote must appear in its sentence (case- and space-insensitive). If not, drop the quote and turn the item into Unclear or drop it, and add a warning.
+4. **verifier (Model B):** "Is this item stated in the text, yes or no?" Disagreement turns Confirmed into Unclear.
+5. **rules:** a vague word inside a Confirmed quote makes it Unclear, with tick-box options. `dateparser` handles dates.
+6. **gaps:** any category with no item becomes Missing.
+7. **questions:** one question per Unclear or Missing item, ranked so that deadline, scope, platform and budget come first. Show 5 to 8.
+8. **brief:** fill the sections from Confirmed items; anything else reads "To be confirmed". Build the deliverables list.
+9. **readiness:** settled key decisions out of the total.

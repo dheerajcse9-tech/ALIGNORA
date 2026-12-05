@@ -1,0 +1,44 @@
+# 04 — Test plan: proving accuracy
+
+Accuracy is our main selling point, so we measure it instead of claiming it.
+
+## 1. Gold set (build on Day 1, grow over time)
+- `backend/tests/gold/` holds 15–20 vague requests (start with 10). Each is one JSON file:
+  ```json
+  {"text": "...", "expected": {
+     "confirmed": [{"category": "deliverable", "quote": "website for my café"}],
+     "unclear":   [{"category": "style", "quote": "modern"}],
+     "missing":   ["budget", "pages", "platform"]}}
+  ```
+- Mix: café website, tech-fest app, e-commerce store, portfolio, Hinglish message, very short ("need app"), long and messy, one with a clear deadline and budget (to test we DON'T mark those as missing).
+- Write the expected answers by hand **before** running the model, so the model can't influence them.
+- Use real public posts (paraphrased, no names) or requests we make up and label as made up.
+
+## 2. Metrics (`python -m tests.eval` prints a table)
+| Metric | How | Target |
+|---|---|---|
+| Quote validity | quotes found in source ÷ all quotes | 100% (enforced by referee) |
+| Invented confirmations | Confirmed items with no matching expected item | 0 |
+| Label accuracy | matched items with the right label ÷ matched items | ≥ 85% |
+| Missing recall | expected missing categories found ÷ expected | ≥ 90% |
+| False missing | categories marked missing that were actually stated | 0 |
+
+Save each run to `tests/results/YYYY-MM-DD.md`, so we can show improvement and use it for the Round 3 Accuracy Scorecard.
+
+## 3. Unit tests (pytest, no LLM calls, fast)
+- preprocess: sentence splitting, contact masking (phones, emails), emoji, Hinglish.
+- referee: rejects a fake quote, accepts case/space differences, rejects a wrong sentence id.
+- vague words: "modern website" → Unclear with options.
+- gaps: categories with no item → Missing.
+- brief: unconfirmed section → "To be confirmed".
+- LLM layer: mocked provider returns bad JSON → retry → fallback → clean error.
+
+## 4. End-to-end checks (manual, before each deploy)
+- [ ] Incognito, logged out: sample request → review → edit → copy brief → paste in Notes looks right
+- [ ] Phone width (Chrome dev tools + real phone)
+- [ ] Empty input, 5,000+ chars, emoji-only, non-English
+- [ ] Cold Render server: friendly "waking up" message
+
+## 5. User tests (Day 3)
+- 3–5 people (classmates who freelance, seniors). Give them only the link: "You got this client message, use the app."
+- Note where they get stuck, fix the top 3 issues, and record them in 07-changes-from-plan.md.

@@ -1,0 +1,43 @@
+# 05 — Tasks (tick as you finish; one task = one or more commits)
+
+## Day 0 — setup (5 Dec morning)
+- [ ] Create GitHub repo `alignora` (public), clone, add these docs + CLAUDE.md
+- [ ] `.gitignore` (node_modules, .venv, .env, __pycache__), `.env.example`
+- [ ] Get API keys for two LLM providers; check their current free-tier limits
+- [ ] Backend skeleton: FastAPI + `/api/health`, runs locally
+- [ ] Frontend skeleton: Vite + React + TS + Tailwind, calls `/api/health`
+
+## Day 1 — core runs end to end (5 Dec)
+- [ ] `schemas.py`: the data contract (FR-3, FR-4)
+- [ ] `preprocess.py` + unit tests (FR-2, NFR-4)
+- [ ] `llm/provider.py`: provider A with JSON output, retry (NFR-3)
+- [ ] `agents/extractor.py` (FR-3, FR-4)
+- [ ] `referee.py` + unit tests (FR-4, NFR-1)
+- [ ] `POST /api/review` returns sentences + items
+- [ ] Gold set: first 10 requests written by hand
+- [ ] Frontend: Home (paste box + samples) and Review (numbered original | labelled items) (FR-1, FR-2, FR-11)
+- [ ] Deploy: backend to Render, frontend to Vercel, CORS set, live link works in incognito
+
+## Day 2 — every required capability (6 Dec)
+- [ ] `agents/gaps.py` + vague words (FR-5, FR-14 rules part)
+- [ ] `agents/questions.py`: ranking (FR-7)
+- [ ] `agents/brief.py`: brief + deliverables (FR-6, FR-8)
+- [ ] Frontend tabs: Review | Brief | Checklist | Questions
+- [ ] Inline editing (FR-9) + copy as Markdown (FR-10)
+- [ ] Evidence Lock highlight (FR-12)
+- [ ] Provider B verifier + fallback (FR-13)
+- [ ] Eval script + first results file (04-test-plan.md)
+- [ ] Optional sign-in + Neon projects (FR-16), only after everything above works
+
+## Day 3 — reliable and usable (7 Dec)
+- [ ] Meaning Picker (FR-14) + Readiness Score (FR-15)
+- [ ] Loading, error and cold-start states (NFR-2, NFR-3)
+- [ ] Mobile layout check (NFR-5)
+- [ ] Improve prompts until the gold-set targets are met; save results
+- [ ] 3–5 user tests, fix the top issues
+- [ ] README: what, live link, screenshots, run locally, architecture, accuracy results, AI-use disclosure
+
+## Submission (7 Dec night / 8 Dec before 10:00)
+- [ ] Update the project PDF (screenshots of the real app, changes, Round 3 plan)
+- [ ] Write: completed features, tech details, changes from plan, 3 improvements
+- [ ] Test every link in incognito, then submit
