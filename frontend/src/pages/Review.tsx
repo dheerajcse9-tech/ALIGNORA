@@ -1,0 +1,181 @@
+// The main review screen (deck slide 11): readiness + copy in the header,
+// original request on the left, tabs on the right.
+import { useState } from 'react'
+import type { ProjectType, ReviewState } from '../types'
+import type { Action } from '../state/reviewReducer'
+import { computeReadiness } from '../lib/readiness'
+import { briefToMarkdown, questionsToMarkdown } from '../lib/markdown'
+import { categoryLabel, PROJECT_TYPE_LABEL } from '../lib/categories'
+import { OriginalRequest } from '../components/OriginalRequest'
+import { ReviewTab } from '../components/ReviewTab'
+import { BriefTab } from '../components/BriefTab'
+import { ChecklistTab } from '../components/ChecklistTab'
+import { QuestionsTab } from '../components/QuestionsTab'
+import { Logo, Toast } from '../components/ui'
+import { copyText } from '../lib/clipboard'
+import { ArrowLeftIcon, CopyIcon } from '../components/icons'
+
+type Tab = 'review' | 'brief' | 'checklist' | 'questions'
+
+interface Props {
+  state: ReviewState
+  dispatch: (a: Action) => void
+  onNew: () => void
+}
+
+function Readiness({ state }: { state: ReviewState }) {
+  const r = computeReadiness(state.review.items)
+  const pt = state.review.project_type
+  const color = r.percent >= 80 ? 'bg-ok' : r.percent >= 50 ? 'bg-warn-line' : 'bg-[#c2580e]'
+  return (
+    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
+      <span className="text-sm font-semibold whitespace-nowrap">Readiness {r.percent}%</span>
+      <div
+        className="h-2 w-28 overflow-hidden rounded-full bg-line sm:w-36"
+        role="progressbar"
+        aria-valuenow={r.percent}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-label={`${r.settled} of ${r.total} key decisions confirmed by the client`}
+      >
+        <div className={`h-full rounded-full transition-all ${color}`} style={{ width: `${Math.max(r.percent, 3)}%` }} />
+      </div>
+      <span className="text-sm text-muted">
+        {r.settled} of {r.total} confirmed
+      </span>
+      {r.blocking.length > 0 ? (
+        <span className="text-sm font-medium text-miss" title={r.blocking.map((c) => categoryLabel(c, pt)).join(', ')}>
+          {r.blocking.length} blocking decision{r.blocking.length > 1 ? 's' : ''} missing
+          <span className="hidden xl:inline"> ({r.blocking.map((c) => categoryLabel(c, pt).toLowerCase()).join(', ')})</span>
+          {' · '}don’t quote yet
+        </span>
+      ) : (
+        <span className="text-sm font-medium text-ok">No blocking decisions left · safe to quote</span>
+      )}
+    </div>
+  )
+}
+
+export function Review({ state, dispatch, onNew }: Props) {
+  const [tab, setTab] = useState<Tab>('review')
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [toast, setToast] = useState<string | null>(null)
+
+  const select = (id: string) => {
+    setSelectedId(id)
+    setTab('review')
+  }
+
+  const copy = async (what: 'brief' | 'questions') => {
+    const ok = await copyText(what === 'brief' ? briefToMarkdown(state) : questionsToMarkdown(state))
+    setToast(ok ? `Copied the ${what}. Paste it into WhatsApp, email or Notes.` : 'Copy failed: select the text and copy it manually.')
+    setTimeout(() => setToast(null), 2600)
+  }
+
+  const tabs: { id: Tab; label: string }[] = [
+    { id: 'review', label: 'Review' },
+    { id: 'brief', label: 'Brief' },
+    { id: 'checklist', label: 'Checklist' },
+    { id: 'questions', label: `Questions (${state.review.questions.length})` },
+  ]
+
+  return (
+    <div className="min-h-screen">
+      <header className="sticky top-0 z-20 border-b border-line bg-white/95 backdrop-blur">
+        <div className="mx-auto flex max-w-[90rem] flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3 sm:px-6">
+          <button type="button" onClick={onNew} aria-label="Start a new review" className="rounded-md">
+            <Logo />
+          </button>
+          <Readiness state={state} />
+          <div className="flex w-full gap-2 sm:w-auto">
+            <button
+              type="button"
+              onClick={() => copy('questions')}
+              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-line bg-white px-3 py-2 text-sm font-semibold hover:border-ink sm:flex-none"
+            >
+              <CopyIcon width={14} height={14} /> Copy questions
+            </button>
+            <button
+              type="button"
+              onClick={() => copy('brief')}
+              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-ink px-3 py-2 text-sm font-semibold text-white hover:bg-brand-700 sm:flex-none"
+            >
+              <CopyIcon width={14} height={14} /> Copy brief
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto grid max-w-[90rem] gap-5 px-4 py-5 sm:px-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-0 lg:py-0">
+        <aside className="rounded-xl border border-line bg-white p-5 lg:sticky lg:top-[65px] lg:h-[calc(100vh-65px)] lg:overflow-y-auto lg:rounded-none lg:border-0 lg:border-r lg:bg-transparent lg:py-7 lg:pr-8 lg:pl-2">
+          <button
+            type="button"
+            onClick={onNew}
+            className="mb-5 inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-ink"
+          >
+            <ArrowLeftIcon width={14} height={14} /> New request
+          </button>
+          <OriginalRequest
+            sentences={state.review.sentences}
+            items={state.review.items}
+            selectedId={selectedId}
+            onSelect={select}
+          />
+        </aside>
+
+        <section className="min-w-0 lg:py-6 lg:pl-8">
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-line">
+            <div role="tablist" aria-label="Result views" className="-mb-px flex gap-1 overflow-x-auto">
+              {tabs.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="tab"
+                  id={`tab-${t.id}`}
+                  aria-selected={tab === t.id}
+                  aria-controls={`panel-${t.id}`}
+                  onClick={() => setTab(t.id)}
+                  className={`border-b-2 px-3 py-2.5 text-sm font-semibold whitespace-nowrap transition ${
+                    tab === t.id ? 'border-brand-600 text-brand-600' : 'border-transparent text-muted hover:text-ink'
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+            <label className="mb-2 flex items-center gap-2 text-xs text-muted">
+              Project type
+              <select
+                value={state.review.project_type}
+                onChange={(e) => dispatch({ type: 'set_project_type', projectType: e.target.value as ProjectType })}
+                className="rounded-md border border-line bg-white px-1.5 py-1 text-xs text-ink"
+              >
+                {Object.entries(PROJECT_TYPE_LABEL).map(([v, l]) => (
+                  <option key={v} value={v}>
+                    {l}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="pb-16">
+            {tab === 'review' && (
+              <ReviewTab
+                state={state}
+                dispatch={dispatch}
+                selectedId={selectedId}
+                onSelect={select}
+                onOpenQuestions={() => setTab('questions')}
+              />
+            )}
+            {tab === 'brief' && <BriefTab state={state} dispatch={dispatch} />}
+            {tab === 'checklist' && <ChecklistTab state={state} dispatch={dispatch} />}
+            {tab === 'questions' && <QuestionsTab state={state} dispatch={dispatch} onCopy={() => copy('questions')} />}
+          </div>
+        </section>
+      </main>
+      <Toast message={toast} />
+    </div>
+  )
+}

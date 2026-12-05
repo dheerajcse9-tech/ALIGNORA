@@ -1,0 +1,183 @@
+// The "Review" tab: labelled items with quotes (FR-3, FR-4), second-model badges (FR-13),
+// Meaning Picker (FR-14), Missing decisions (FR-5) and the top question (FR-7).
+import type { Item, Label, ReviewState } from '../types'
+import type { Action } from '../state/reviewReducer'
+import { categoryLabel } from '../lib/categories'
+import { AssumptionTag, EditableText, LabelBadge, VerificationBadge } from './ui'
+import { AlertIcon } from './icons'
+
+interface Props {
+  state: ReviewState
+  dispatch: (a: Action) => void
+  selectedId: string | null
+  onSelect: (id: string) => void
+  onOpenQuestions: () => void
+}
+
+const LABELS: Label[] = ['confirmed', 'unclear', 'missing']
+
+function ItemCard({ item, selected, onSelect, dispatch, projectType }: {
+  item: Item
+  selected: boolean
+  onSelect: () => void
+  dispatch: Props['dispatch']
+  projectType: ReviewState['review']['project_type']
+}) {
+  return (
+    <li
+      onClick={onSelect}
+      className={`animate-rise cursor-pointer rounded-xl border bg-white px-4 py-3.5 transition ${
+        selected ? 'border-brand-600 ring-2 ring-brand-100' : 'border-line hover:border-brand-100'
+      }`}
+    >
+      <div className="flex items-start gap-3">
+        <LabelBadge label={item.label} />
+        <div className="min-w-0 flex-1 font-semibold leading-snug">
+          <EditableText
+            value={item.title}
+            label="item title"
+            onSave={(title) => dispatch({ type: 'edit_item_title', itemId: item.id, title })}
+          />
+        </div>
+        <label
+          className="relative shrink-0 cursor-pointer rounded-md px-1.5 py-0.5 text-xs text-muted hover:bg-canvas hover:text-ink focus-within:ring-2 focus-within:ring-brand-500"
+          onClick={(e) => e.stopPropagation()}
+        >
+          Relabel ▾
+          <select
+            value={item.label}
+            aria-label={`Change label for ${item.title}`}
+            onChange={(e) => dispatch({ type: 'set_label', itemId: item.id, label: e.target.value as Label })}
+            className="absolute inset-0 cursor-pointer opacity-0"
+          >
+            {LABELS.map((l) => (
+              <option key={l} value={l}>
+                {l[0].toUpperCase() + l.slice(1)}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-sm">
+        <span className="text-xs font-medium tracking-wide text-muted uppercase">{categoryLabel(item.category, projectType)}</span>
+        {item.quote && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation()
+              onSelect()
+            }}
+            className="rounded text-left text-muted hover:text-ink"
+            aria-label={`Show “${item.quote}” in the original request`}
+          >
+            · “{item.quote}” <span className="font-mono text-xs">· {item.sentence_ids.join(', ')}</span>
+          </button>
+        )}
+        <VerificationBadge item={item} />
+        {item.source === 'freelancer' && <AssumptionTag />}
+      </div>
+
+      {item.note && <p className="mt-2 text-sm text-muted">{item.note}</p>}
+
+      {item.options.length > 0 && (
+        <fieldset className="mt-2.5" onClick={(e) => e.stopPropagation()}>
+          <legend className="mb-1.5 text-xs text-muted">
+            What could “{item.quote}” mean? Tick what you plan to propose:
+          </legend>
+          <div className="flex flex-wrap gap-2">
+            {item.options.map((opt) => {
+              const on = item.selected_options.includes(opt)
+              return (
+                <label
+                  key={opt}
+                  className={`flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-sm transition ${
+                    on ? 'border-own bg-own-bg text-own' : 'border-line bg-white hover:border-muted/40'
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={on}
+                    onChange={() => dispatch({ type: 'toggle_option', itemId: item.id, option: opt })}
+                    className="accent-[var(--color-own)]"
+                  />
+                  {opt}
+                </label>
+              )
+            })}
+          </div>
+        </fieldset>
+      )}
+    </li>
+  )
+}
+
+export function ReviewTab({ state, dispatch, selectedId, onSelect, onOpenQuestions }: Props) {
+  const { review } = state
+  const stated = review.items.filter((i) => i.label !== 'missing')
+  const missing = review.items.filter((i) => i.label === 'missing')
+  const top = [...review.questions].sort((a, b) => a.rank - b.rank)[0]
+
+  return (
+    <div className="space-y-4">
+      {review.mode === 'partial' && (
+        <div role="status" className="flex gap-2 rounded-xl border border-warn-line bg-warn-bg p-3 text-sm text-warn">
+          <AlertIcon className="mt-0.5 shrink-0" />
+          <div>
+            <p className="font-semibold">Partial analysis</p>
+            {review.warnings.map((w) => (
+              <p key={w}>{w}</p>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {stated.length > 0 && (
+        <ul className="space-y-3" aria-label="Stated requirements">
+          {stated.map((item) => (
+            <ItemCard
+              key={item.id}
+              item={item}
+              selected={item.id === selectedId}
+              onSelect={() => onSelect(item.id)}
+              dispatch={dispatch}
+              projectType={review.project_type}
+            />
+          ))}
+        </ul>
+      )}
+
+      {missing.length > 0 && (
+        <section className="rounded-xl border border-line bg-white p-4" aria-labelledby="missing-heading">
+          <div className="flex items-center gap-3">
+            <LabelBadge label="missing" />
+            <h3 id="missing-heading" className="font-semibold">
+              Not mentioned at all · {missing.length}
+            </h3>
+          </div>
+          <p className="mt-1 text-sm text-muted">Needed to plan and price the work. Each one becomes a question.</p>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {missing.map((m) => (
+              <li key={m.id} className="rounded-lg border border-miss-line bg-miss-bg/60 px-2.5 py-1 text-sm text-miss">
+                {categoryLabel(m.category, review.project_type)}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {top && (
+        <section className="rounded-xl bg-[#eceef5] p-4">
+          <p className="text-xs font-semibold tracking-[0.12em] text-muted uppercase">
+            Top question · ranked 1 of {review.questions.length}
+          </p>
+          <p className="mt-1 font-semibold">“{top.text}”</p>
+          <p className="mt-0.5 text-sm text-muted">{top.why_it_matters}</p>
+          <button type="button" onClick={onOpenQuestions} className="mt-2 text-sm font-semibold text-brand-600 hover:underline">
+            See all {review.questions.length} questions →
+          </button>
+        </section>
+      )}
+    </div>
+  )
+}

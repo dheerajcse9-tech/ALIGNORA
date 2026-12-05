@@ -1,0 +1,65 @@
+// FR-10: copy the brief and the questions as clean Markdown.
+// Kept plain so it stays readable when pasted into Notes, email or WhatsApp.
+import type { ReviewState } from '../types'
+import { buildBrief } from './brief'
+import { computeReadiness } from './readiness'
+import { categoryLabel } from './categories'
+
+export function briefToMarkdown(state: ReviewState): string {
+  const brief = buildBrief(state)
+  const { review } = state
+  const readiness = computeReadiness(review.items)
+  const lines: string[] = []
+
+  lines.push(`# Project brief: ${brief.projectName}`, '')
+  if (brief.summary) lines.push(brief.summary, '')
+  lines.push(
+    `Readiness: ${readiness.settled} of ${readiness.total} key decisions confirmed by the client (${readiness.percent}%).`,
+    '',
+  )
+
+  for (const s of brief.sections) {
+    lines.push(`## ${s.title}`)
+    let value = s.value
+    if (s.status === 'assumption') value += ' _(freelancer assumption, not yet confirmed by the client)_'
+    lines.push(value)
+    for (const e of s.status === 'confirmed' ? s.evidence : []) {
+      lines.push(`> “${e.quote}” (${e.sentenceIds.join(', ')})`)
+    }
+    lines.push('')
+  }
+
+  if (review.deliverables.length > 0) {
+    lines.push('## Deliverables checklist')
+    for (const d of review.deliverables) lines.push(`- [${d.done ? 'x' : ' '}] ${d.text}`)
+    lines.push('')
+  }
+
+  const open = review.items.filter((i) => i.label !== 'confirmed')
+  if (open.length > 0) {
+    lines.push('## Still to confirm')
+    for (const i of open) {
+      const label = categoryLabel(i.category, review.project_type)
+      lines.push(`- ${label}: ${i.label === 'unclear' ? `unclear (“${i.quote}”)` : 'not mentioned'}`)
+    }
+    lines.push('')
+  }
+
+  lines.push('## Original request')
+  for (const s of review.sentences) lines.push(`> ${s.id}: ${s.text}`)
+  lines.push('', '_Prepared with ALIGNORA: every confirmed point quotes the client’s own words._')
+  return lines.join('\n')
+}
+
+export function questionsToMarkdown(state: ReviewState): string {
+  const { review } = state
+  const name = state.edits.projectName ?? review.project_name
+  const lines = [`Hi! A few quick questions about the ${name}, so I can quote and plan it correctly:`, '']
+  const questions = [...review.questions].sort((a, b) => a.rank - b.rank)
+  questions.forEach((q, n) => {
+    lines.push(`${n + 1}. ${q.text}`)
+    if (q.options.length > 0) lines.push(`   Options: ${q.options.join(' / ')}`)
+  })
+  lines.push('', 'Thanks! Short answers are perfect.')
+  return lines.join('\n')
+}

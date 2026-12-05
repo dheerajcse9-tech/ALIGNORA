@@ -4,15 +4,21 @@
 - [x] Create GitHub repo `alignora` (public), clone, add these docs + CLAUDE.md
 - [x] Project plan (00) + deck traceability audit (08)
 - [x] `.gitignore` (node_modules, .venv, .env, __pycache__)
-- [ ] Owner approves the open decisions in 08-traceability.md, then update 02-requirements.md
+- [x] Owner approves the open decisions in 08-traceability.md, then update 02-requirements.md
 - [x] Get the AI API key (Adaption, hackathon credits) and choose models by spike (see docs/spikes/)
 - [ ] Read Adaption's terms of service on training with customer data (owner)
 - [ ] Backend skeleton: FastAPI + `/api/health` + first pytest, `.env.example`, runs locally
-- [ ] Frontend skeleton: Vite + React + TS + Tailwind, calls `/api/health`
-- [ ] CI: GitHub Actions runs pytest + ruff + frontend build on every push
+- [x] Frontend skeleton: Vite + React + TS (strict) + Tailwind v4 + Vitest
+- [ ] Frontend calls `/api/health` (when the backend exists)
+- [x] CI: frontend lint + tests + build on every push
+- [ ] CI: add backend pytest + ruff
 - [ ] **M1 walking skeleton live:** backend on Render, frontend on Vercel, "API: ok" shows in incognito
 
 ## Day 1 — core runs end to end (5 Dec)
+- [x] **Main interface on demo data (contract-first)**: Home (paste box, 3 samples, project type, limits, privacy note) and Review
+      (numbered masked original | tabs Review · Brief · Checklist · Questions), readiness bar with blocking warning, Evidence Lock both ways,
+      Meaning Picker, two-model badges, relabel, inline editing everywhere, Freelancer assumption tags + undo, copy brief/questions as Markdown,
+      edits kept on refresh, phone layout. 18 unit tests + 21 browser checks pass (FR-1, 2, 6–12, 14, 15, 20, 21 UI; NFR-5, NFR-9)
 - [ ] `schemas.py`: the data contract (FR-3, FR-4)
 - [ ] `preprocess.py` + unit tests (FR-2, NFR-4)
 - [ ] `llm/provider.py`: provider A with JSON output, retry (NFR-3)

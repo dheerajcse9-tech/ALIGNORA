@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Inter Variable", ui-sans-serif, sans-serif;
+
+  --color-canvas: #f5f6fa;
+  --color-ink: #10132a;
+  --color-muted: #5b6075;
+  --color-line: #e3e5ee;
+
+  --color-brand-50: #eef0ff;
+  --color-brand-100: #e0e3ff;
+  --color-brand-500: #4b4fe0;
+  --color-brand-600: #3d40d4;
+  --color-brand-700: #3134b0;
+
+  /* Label colours: always paired with a word and an icon (NFR-9) */
+  --color-ok: #167a3a;
+  --color-ok-bg: #e3f6e9;
+  --color-ok-line: #b3e3c2;
+  --color-warn: #87490a;
+  --color-warn-bg: #fdf1cf;
+  --color-warn-line: #f0d68a;
+  --color-miss: #b0123a;
+  --color-miss-bg: #fde4e8;
+  --color-miss-line: #f5b7c3;
+  --color-own: #6b3fc4;
+  --color-own-bg: #f1eafd;
+}
+
+html {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Visible keyboard focus everywhere (NFR-9) */
+:focus-visible {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.animate-rise { animation: rise 0.25s ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise { animation: none; }
+  * { scroll-behavior: auto !important; }
+}

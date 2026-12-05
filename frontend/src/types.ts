@@ -1,0 +1,99 @@
+// The data contract between backend and frontend.
+// Mirrors docs/03-design.md and backend/app/schemas.py. Change them together.
+
+export type Label = 'confirmed' | 'unclear' | 'missing'
+
+export type Category =
+  | 'deliverable'
+  | 'platform'
+  | 'pages'
+  | 'features'
+  | 'content'
+  | 'responsibilities'
+  | 'style'
+  | 'deadline'
+  | 'budget'
+  | 'payment'
+  | 'users'
+  | 'hosting'
+  | 'constraints'
+  | 'done'
+
+/** Who a value came from. "freelancer" = the user's own edit or choice (FR-20). */
+export type Source = 'client' | 'freelancer'
+
+export type ProjectType = 'website' | 'app' | 'design' | 'other'
+
+export interface Sentence {
+  id: string // "S1"
+  text: string // already masked: phone numbers and emails removed
+}
+
+export interface Item {
+  id: string
+  label: Label
+  category: Category
+  title: string
+  quote: string | null // exact words from the client; null for Missing
+  sentence_ids: string[]
+  note: string | null // e.g. why the verifier disagreed
+  verification: 'agreed' | 'disagreed' | 'not_checked'
+  options: string[] // Meaning Picker choices for vague words
+  selected_options: string[]
+  source: Source
+}
+
+export interface Question {
+  id: string
+  rank: number
+  text: string
+  why_it_matters: string
+  options: string[]
+  blocks: Category[]
+  item_id: string | null
+}
+
+export interface ChecklistItem {
+  id: string
+  text: string
+  done: boolean
+  source: Source
+}
+
+export interface Review {
+  project_type: ProjectType
+  project_name: string
+  summary: string
+  sentences: Sentence[]
+  items: Item[]
+  questions: Question[]
+  deliverables: ChecklistItem[]
+  mode: 'full' | 'partial' // partial = AI unavailable, rule-based result only
+  warnings: string[]
+}
+
+/** Brief sections. The brief is a *view* built from the items (see lib/brief.ts). */
+export type SectionKey =
+  | 'scope'
+  | 'features'
+  | 'content'
+  | 'platform'
+  | 'users'
+  | 'style'
+  | 'timeline'
+  | 'budget'
+  | 'constraints'
+  | 'done'
+
+/** What the user has changed on top of the server's Review. */
+export interface UserEdits {
+  projectName: string | null
+  summary: string | null
+  sections: Partial<Record<SectionKey, string>>
+}
+
+/** Everything the Review screen works with; saved in sessionStorage. */
+export interface ReviewState {
+  review: Review
+  edits: UserEdits
+}
