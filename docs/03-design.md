@@ -62,19 +62,42 @@ alignora/
   README.md
 ```
 
-## Data contract (schemas.py)
+## Data contract (schemas.py ⇄ frontend/src/types.ts)
+The backend returns this shape; the frontend mirrors it in `types.ts`. Change both together.
 ```
-Sentence     { id: "S1", text }
+Sentence     { id: "S1", text }                      # text already masked
 Item         { id, label: "confirmed"|"unclear"|"missing", category, title,
-               quote?: str, sentence_ids: [str], note?: str,
-               verified_by_second_model: bool, options?: [str] }
-Question     { rank: int, text, why_it_matters, options?: [str], blocks: [str] }
-Brief        { project_name, summary, sections: {scope, features, content,
-               platform, timeline, budget, style}, deliverables: [str] }
-Review       { sentences, items, questions, brief, readiness: {settled, total, percent},
-               warnings: [str] }
+               quote: str|null, sentence_ids: [str], note: str|null,
+               verification: "agreed"|"disagreed"|"not_checked",
+               options: [str], selected_options: [str],
+               source: "client"|"freelancer" }        # freelancer = user's own edit (FR-20)
+Question     { id, rank, text, why_it_matters, options: [str], blocks: [category], item_id: str|null }
+ChecklistItem{ id, text, done: bool, source }
+Review       { project_type: "website"|"app"|"design"|"other", project_name, summary,
+               sentences, items, questions, deliverables: [ChecklistItem],
+               mode: "full"|"partial", warnings: [str] }
 ```
-Categories checked for gaps: deliverable type, platform, pages or screens, features, content owner, style, deadline, budget, payment, users or scale, hosting, definition of done.
+- **Categories (14):** deliverable, platform, pages (pages or screens), features, content, responsibilities (who provides what),
+  style, deadline, budget, payment (payment terms), users (users or scale), hosting, constraints, done (definition of done).
+- **Key decisions for Readiness (10):** deliverable, platform, pages, features, responsibilities, style, deadline, budget, users, done.
+  **Blocking:** deadline, pages, features, platform, budget. Only `confirmed` items with `source: client` count as settled.
+- **The brief is a view of the items** (deck slide 30: "the brief, SRS and task list are views of the same records").
+  Each brief section is built by code from the items of its categories: confirmed → the value with its quote;
+  unclear → "To be confirmed (client said "…")"; nothing → "To be confirmed". A user's edit overrides the section and is
+  marked "Freelancer assumption". So a Meaning Picker choice or a relabel updates the brief immediately.
+
+| Brief section | Categories |
+|---|---|
+| Scope | deliverable, pages |
+| Features | features |
+| Content and responsibilities | content, responsibilities |
+| Platform and hosting | platform, hosting |
+| Users | users |
+| Style | style |
+| Timeline | deadline |
+| Budget and payment | budget, payment |
+| Constraints | constraints |
+| Definition of done | done |
 
 ## API
 - `POST /api/review` `{ text }` → `Review` (guest, no login needed)
