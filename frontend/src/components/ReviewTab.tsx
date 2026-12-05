@@ -180,6 +180,26 @@ export function ReviewTab({ state, dispatch, selectedId, onSelect, onOpenQuestio
         </div>
       )}
 
+      {review.mode === 'full' && (review.instruction_sentences?.length ?? 0) > 0 && (
+        <div role="status" className="flex gap-2 rounded-xl border border-warn-line bg-warn-bg p-3 text-sm text-warn">
+          <AlertIcon className="mt-0.5 shrink-0" />
+          <div>
+            <p className="font-semibold">This message tries to give orders to the AI</p>
+            {review.sentences
+              .filter((s) => review.instruction_sentences?.includes(s.id))
+              .map((s) => (
+                <p key={s.id} className="italic">
+                  “{s.text}”
+                </p>
+              ))}
+            <p className="mt-1">
+              We treated it as text and did not follow it. To be safe, nothing in this message counts as confirmed until
+              your client confirms it.
+            </p>
+          </div>
+        </div>
+      )}
+
       {showEvidence && review.mode === 'full' && <CheckSummary items={review.items} warnings={review.warnings} />}
 
       {stated.length > 0 && (

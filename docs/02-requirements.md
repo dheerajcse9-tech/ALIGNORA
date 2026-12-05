@@ -41,6 +41,6 @@ Priority: **M** = must (Round 2 scoring), **S** = should (Round 2 if time), **R3
 | NFR-5 | Usability | A first-time user finishes the flow with no help; works on phone width |
 | NFR-6 | Maintainability | Typed schemas, small modules, README, tests run with one command |
 | NFR-7 | Cost and resilience | Identical requests are served from a cache (keyed by a hash of the masked text) |
-| NFR-8 | Security | Request text is treated as data in every prompt; per-IP rate limit; AI output is rendered as plain text only (no raw HTML) |
+| NFR-8 | Security | Request text is treated as data in every prompt; per-IP rate limit; AI output is rendered as plain text only (no raw HTML). A message that gives orders to the AI ("ignore your rules…") shows a warning; the order sentence is never evidence and nothing in that message can be Confirmed (checked by code) |
 | NFR-9 | Accessibility | Labels use words and icons, not colour alone; everything works by keyboard; readable contrast |
 | NFR-10 | Account security | Passwords hashed (bcrypt); session in an httpOnly, Secure, SameSite cookie; every project/team/link endpoint checks who is asking; client and invite tokens are random and unguessable; only masked request text is stored |

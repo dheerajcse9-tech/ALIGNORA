@@ -17,6 +17,8 @@ from .agents.brief import build_deliverables, build_summary
 from .agents.gaps import add_missing, infer_platform
 from .categories import LABEL, PRIORITY
 from .config import Settings
+from .injection import WARNING as INSTRUCTION_WARNING
+from .injection import distrust, instruction_sentences
 from .llm.provider import LLMError, LLMProvider, call_json
 from .preprocess import numbered, preprocess
 from .referee import check_quote
@@ -66,7 +68,8 @@ def _order(items: list[Item], sentences: list[Sentence]) -> list[Item]:
 def partial_review(sentences: list[Sentence], project_type: ProjectType | str, text: str) -> Review:
     ptype = project_type if project_type in VALID_TYPES else guess_project_type(text)
     new_id = IdMaker()
-    items = add_missing(apply_vague_rules([], sentences, new_id), ptype)
+    flagged = instruction_sentences(sentences)
+    items = add_missing(distrust(apply_vague_rules([], sentences, new_id), flagged), ptype)
     return Review(
         project_type=ptype,
         project_name="New project",
@@ -76,7 +79,8 @@ def partial_review(sentences: list[Sentence], project_type: ProjectType | str, t
         questions=clarifier.build_questions(items, []),
         deliverables=[],
         mode="partial",
-        warnings=[PARTIAL_WARNING],
+        warnings=[PARTIAL_WARNING] + ([INSTRUCTION_WARNING] if flagged else []),
+        instruction_sentences=flagged,
     )
 
 
@@ -148,6 +152,7 @@ async def run_review(text: str, project_type: ProjectType | str, provider: LLMPr
         raise ValueError("The request has no words to analyse.")
     num = numbered(sentences)
     new_id = IdMaker()
+    flagged = instruction_sentences(sentences)  # NFR-8: orders aimed at the AI (checked by code)
 
     # 1. Extractor (Model A, falls back to Model B)
     try:
@@ -185,7 +190,7 @@ async def run_review(text: str, project_type: ProjectType | str, provider: LLMPr
     deliverable_quotes = []
     for d in ext.deliverables:
         check = check_quote(str(d.get("quote") or ""), str(d.get("sentence_id", "")), sentences)
-        if d.get("text") and check:
+        if d.get("text") and check and check.sentence_id not in flagged:
             deliverable_names.append(_sentence_case(" ".join(str(d["text"]).split())[:100]))
             deliverable_quotes.append(check)
     # The model sometimes names a deliverable only in its list. Keep the review consistent with the checklist:
@@ -205,6 +210,9 @@ async def run_review(text: str, project_type: ProjectType | str, provider: LLMPr
 
     items = apply_vague_rules(items, sentences, new_id)
     items = infer_platform(items, ptype, new_id)
+    if flagged:
+        items = distrust(items, flagged)
+        warnings.append(INSTRUCTION_WARNING)
     items = add_missing(items, ptype)
 
     # 3. Verifier (Model B, backup C) and Clarifier (Model A) in parallel
@@ -263,6 +271,7 @@ async def run_review(text: str, project_type: ProjectType | str, provider: LLMPr
         deliverables=build_deliverables(deliverable_names, items),
         mode="full",
         warnings=warnings,
+        instruction_sentences=flagged,
     )
     log.info(
         "review done secs=%.1f sentences=%d items=%d rejected=%d",

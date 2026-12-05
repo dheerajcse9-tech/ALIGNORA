@@ -27,7 +27,7 @@ So: the review works in **guest mode**. Sign-in is optional and only adds "save 
 - **Frontend:** React + Vite + TypeScript + Tailwind CSS. Deployed on Vercel.
 - **Backend:** Python 3.11+, FastAPI, Pydantic v2. Deployed on Render.
 - **AI:** the **Adaption API** (hackathon credits), one small interface (`llm/provider.py`). Model A = `gemma-4-31b-it` (Google) extracts and writes questions; Model B = `deepseek-v4-flash` (DeepSeek) verifies and is the extraction backup; Model C = `glm-5.3-flash` (Zhipu) is the backup verifier. The verifier is never Model A. Model names come from env vars (`MODEL_A`, `MODEL_B`, `MODEL_C`). HTTP 429/5xx is retried twice with a short wait. The Responses API has no JSON mode: ask for JSON in the prompt, validate with Pydantic, retry once with the error. Always `temperature=0`, `agentic_memory=False`, and never `store=True` (client text is not kept). See `docs/spikes/`.
-- **Rules tools:** `dateparser` for dates, plus a vague-word list (modern, quickly, simple, professional, ASAP, cheap, etc.).
+- **Rules tools:** a vague-word list (modern, quickly, simple, professional, ASAP, cheap, common Hinglish, etc.) and an "orders to the AI" check (`injection.py`). `dateparser` was planned but not built (see 07).
 - **Database (Day 2):** Neon PostgreSQL + SQLAlchemy 2 + Alembic.
 - **Auth (Day 2):** Google sign-in (OAuth 2.0) + email/password (bcrypt), with secure httpOnly session cookies. Each user sees only their own projects.
 
@@ -105,11 +105,11 @@ Review       { project_type: "website"|"app"|"design"|"other", project_name, sum
 - Day 2: `POST /api/auth/*`, `GET/POST /api/projects`, `GET/PUT /api/projects/{id}`
 
 ## Pipeline
-1. **preprocess:** mask contacts, split into numbered sentences.
+1. **preprocess:** mask contacts, split into numbered sentences. `injection.py` flags sentences that give orders to the AI.
 2. **extractor (Model A):** returns items as JSON, with quotes.
 3. **referee (code):** each quote must appear in its sentence (case- and space-insensitive). If not, drop the quote and turn the item into Unclear or drop it, and add a warning.
 4. **verifier (Model B):** "Is this item stated in the text, yes or no?" Disagreement turns Confirmed into Unclear.
-5. **rules:** a vague word inside a Confirmed quote makes it Unclear, with tick-box options. `dateparser` handles dates.
+5. **rules:** a vague word inside a Confirmed quote makes it Unclear, with tick-box options. If any sentence gives orders to the AI, points quoting it are dropped and every other Confirmed point becomes Unclear (before the gaps step, so nothing is invented).
 6. **gaps:** any category with no item becomes Missing.
 7. **questions:** one question per Unclear or Missing item, ranked so that deadline, scope, platform and budget come first. Show 5 to 8.
 8. **brief:** fill the sections from Confirmed items; anything else reads "To be confirmed". Build the deliverables list.

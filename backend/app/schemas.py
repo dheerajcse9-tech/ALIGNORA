@@ -81,6 +81,7 @@ class Review(BaseModel):
     deliverables: list[ChecklistItem]
     mode: Literal["full", "partial"] = "full"
     warnings: list[str] = Field(default_factory=list)
+    instruction_sentences: list[str] = Field(default_factory=list)  # NFR-8: sentences that try to order the AI
 
 
 class ReviewRequest(BaseModel):

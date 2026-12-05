@@ -24,3 +24,5 @@ running the AI**. `python -m tests.eval` runs the real pipeline on every file an
 |---|---|---|---|
 | 2026-12-05 | g09 | optional content “Bright Future Classes” | The client did give the business name; the key missed it. Not an invention |
 | 2026-12-05 | g12 | optional content “college cultural fest Utsav” | Same: the fest name is real content for the video |
+| 2026-12-05 | g06 | “website for our gym” and “website”: confirmed → unclear | A **rule** change, not an AI result: a message that gives orders to the AI can't make anything Confirmed (NFR-8, `app/injection.py`). Decided before this run |
+| 2026-12-05 | g03 | optional content “saree business” | Same as g09/g12: the client did say what the business is (run 13:32 counted it as invented). Not an invention |

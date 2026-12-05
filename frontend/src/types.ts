@@ -78,6 +78,7 @@ export interface Review {
   deliverables: ChecklistItem[]
   mode: 'full' | 'partial' // partial = AI unavailable, rule-based result only
   warnings: string[]
+  instruction_sentences?: string[] // NFR-8: sentences that try to give orders to the AI
 }
 
 /** Brief sections. The brief is a *view* built from the items (see lib/brief.ts). */

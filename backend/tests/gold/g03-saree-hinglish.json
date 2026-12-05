@@ -38,6 +38,12 @@
     ],
     "ignore_missing": [
       "platform"
+    ],
+    "optional": [
+      {
+        "category": "content",
+        "quote": "saree business"
+      }
     ]
   },
   "notes": "An online store could be a website, app or Instagram shop, so platform is not scored."

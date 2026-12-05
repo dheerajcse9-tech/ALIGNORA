@@ -51,7 +51,7 @@ Audit done on 2026-12-05 against the deck (31 slides) and docs 01–07.
 | Contradictions shown side by side | R3 | FR-18 |
 | **5,000-word** email thread, analysed in parts | 🔀 | FR-1 caps input at **5,000 characters** (≈ 800 words). **Decision needed**, see the list at the end. |
 | Almost empty request → readiness ≈ 0%, full question list | ✅ | Gold-set case "need app" |
-| **Prompt injection** treated as data | ❌ | **Proposed: NFR-8** (security): request wrapped as data in every prompt + gold-set injection case. |
+| **Prompt injection** treated as data | ✅ | NFR-8: data tags in every prompt + `injection.py` code check (warning, nothing Confirmed) + gold case g06 + `test_injection.py` |
 | Client never replies → fields stay "To be confirmed"; freelancer's choices labelled "Freelancer assumption" | ⚠️ | Covered by FR-8 + proposed FR-20 |
 
 ## E. Responsible design (slide 24)
@@ -93,7 +93,7 @@ The first three are the "three major improvements" we name in the submission.
 
 ## Decisions needed from the owner (blocking 02-requirements update)
 1. **Approve the proposed changes** above: FR-12 and FR-13 → M, FR-9 label edit, FR-15 warning, FR-16 delete, new FR-20 (Freelancer assumption), FR-21 (project type), NFR-3 partial result, NFR-7 cache, NFR-8 security, NFR-9 accessibility, the categories `constraints` + `responsibilities`.
-2. **Input size:** keep 5,000 characters (simple, fast, fits the free tiers), or raise it (e.g. 20,000 chars, analysed in parts) to match the deck's "5,000-word thread"?
+2. ~~Input size~~ **Resolved 2026-12-05:** 15,000 characters (about 2,500 words), recorded in 07. Date reader (`dateparser`) not built, recorded in 07.
 3. ~~AI providers vs the "no training" promise~~ **Resolved 2026-12-05:** Adaption API (hackathon credits), Gemma extracts + GLM verifies. Responses are not stored by default. Still to do: read Adaption's terms of service on training (the site was not reachable from the build sandbox).
 
 ## Trace: requirement → task → test (filled in as we build)
@@ -115,3 +115,4 @@ The first three are the "three major improvements" we name in the submission.
 | FR-16, NFR-10 | Accounts + dashboard | `test_auth.py`, `test_projects.py` (planned) |
 | FR-17 | Client form | `test_client_links.py` (7 tests: privacy, expiry, cancel, only offered options, status) + `logic.test.ts` (accept/undo) + 22 browser checks at phone width |
 | FR-22 | Teams | `test_teams.py` (planned) |
+| NFR-8 | Orders-to-the-AI check | `test_injection.py` (13 tests: attacks caught, normal words not flagged, nothing Confirmed) + gold g06 |
