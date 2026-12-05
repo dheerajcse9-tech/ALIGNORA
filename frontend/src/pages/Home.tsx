@@ -24,11 +24,23 @@ interface Props {
 
 function Progress() {
   const [step, setStep] = useState(0)
+  const [slow, setSlow] = useState(false)
   useEffect(() => {
-    const t = setInterval(() => setStep((s) => Math.min(s + 1, STEPS.length - 1)), 700)
-    return () => clearInterval(t)
+    const t = setInterval(() => setStep((s) => Math.min(s + 1, STEPS.length - 1)), 1100)
+    const s = setTimeout(() => setSlow(true), 15000)
+    return () => {
+      clearInterval(t)
+      clearTimeout(s)
+    }
   }, [])
   return (
+    <>
+    {slow && (
+      <p role="status" className="mb-4 rounded-lg bg-warn-bg px-3 py-2 text-sm text-warn">
+        Waking up the server. Free hosting sleeps when nobody uses it, so the first review can take up to a minute.
+        Later reviews take a few seconds.
+      </p>
+    )}
     <ol className="space-y-2.5 py-2" aria-live="polite">
       {STEPS.map((s, n) => (
         <li key={s} className={`flex items-center gap-3 text-sm ${n > step ? 'text-muted/50' : ''}`}>
@@ -42,6 +54,7 @@ function Progress() {
         </li>
       ))}
     </ol>
+    </>
   )
 }
 
@@ -99,7 +112,7 @@ export function Home({ busy, error, onSubmit }: Props) {
           {busy ? (
             <div className="min-h-[22rem]">
               <p className="font-display text-xl font-bold">Reviewing the request…</p>
-              <p className="mb-5 text-sm text-muted">Usually a few seconds.</p>
+              <p className="mb-5 text-sm text-muted">Usually under 10 seconds.</p>
               <Progress />
             </div>
           ) : (

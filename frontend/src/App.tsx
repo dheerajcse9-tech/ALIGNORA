@@ -2,7 +2,7 @@
 // sessionStorage, so a refresh does not lose work (FR-9). Nothing is sent anywhere else.
 import { useEffect, useState } from 'react'
 import type { ProjectType, ReviewState } from './types'
-import { ApiError, reviewRequest } from './lib/api'
+import { ApiError, reviewRequest, warmUp } from './lib/api'
 import { initialState, reviewReducer, type Action } from './state/reviewReducer'
 import { Home } from './pages/Home'
 import { Review } from './pages/Review'
@@ -23,6 +23,8 @@ export default function App() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  useEffect(warmUp, [])
+
   useEffect(() => {
     if (state) sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state))
     else sessionStorage.removeItem(STORAGE_KEY)
@@ -34,7 +36,7 @@ export default function App() {
     setBusy(true)
     setError(null)
     try {
-      const review = await reviewRequest(text)
+      const review = await reviewRequest(text, projectType)
       if (projectType !== 'auto') review.project_type = projectType
       setState(initialState(review))
       window.scrollTo(0, 0)

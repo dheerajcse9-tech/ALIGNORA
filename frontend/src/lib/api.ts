@@ -1,9 +1,17 @@
 // One place for every backend call. The UI never calls fetch() directly.
-import type { Review } from '../types'
+import type { ProjectType, Review } from '../types'
 import { mockReview } from './mockReview'
 
 export const MAX_CHARS = 15000 // FR-1
-const API_URL = import.meta.env.VITE_API_URL as string | undefined
+const API_URL = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '')
+
+/** True when the real AI backend is connected; false = offline demo data. */
+export const LIVE = Boolean(API_URL)
+
+/** Wake the server as soon as the page opens (free hosting sleeps when idle). Errors are ignored. */
+export function warmUp(): void {
+  if (API_URL) fetch(`${API_URL}/api/health`).catch(() => {})
+}
 
 export class ApiError extends Error {}
 
@@ -14,7 +22,7 @@ export function validateRequest(text: string): string | null {
   return null
 }
 
-export async function reviewRequest(text: string): Promise<Review> {
+export async function reviewRequest(text: string, projectType: ProjectType | 'auto' = 'auto'): Promise<Review> {
   const problem = validateRequest(text)
   if (problem) throw new ApiError(problem)
 
@@ -29,10 +37,11 @@ export async function reviewRequest(text: string): Promise<Review> {
     res = await fetch(`${API_URL}/api/review`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text }),
+      body: JSON.stringify({ text, project_type: projectType }),
+      signal: AbortSignal.timeout(120_000),
     })
   } catch {
-    throw new ApiError('Could not reach the server. Check your connection and try again.')
+    throw new ApiError('Could not reach the server. It may be waking up: please try again in a few seconds.')
   }
   if (!res.ok) {
     const detail = await res.json().catch(() => null)
