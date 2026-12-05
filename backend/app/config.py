@@ -14,6 +14,8 @@ class Settings(BaseSettings):
     model_b: str = "deepseek-v4-flash"  # verifies (DeepSeek family), different lab; extractor backup
     model_c: str = "glm-5.3-flash"  # backup verifier (Zhipu family)
     allowed_origins: str = "http://localhost:5173"
+    # Optional regex for extra origins, e.g. Vercel preview URLs: https://alignora-.*\.vercel\.app
+    allowed_origin_regex: str | None = None
     max_chars: int = 15000
     llm_timeout_s: float = 45.0
     rate_limit_per_minute: int = 12

@@ -1,0 +1,25 @@
+# Render Blueprint for the ALIGNORA API (https://render.com/docs/blueprint-spec).
+# Secrets are NOT stored here: Render asks for values marked `sync: false` when you create the service.
+services:
+  - type: web
+    name: alignora-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: ADAPTION_API_KEY
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: ALLOWED_ORIGIN_REGEX
+        value: https://alignora.*\.vercel\.app
+      - key: MODEL_A
+        value: gemma-4-31b-it
+      - key: MODEL_B
+        value: deepseek-v4-flash
+      - key: MODEL_C
+        value: glm-5.3-flash

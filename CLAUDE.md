@@ -12,6 +12,7 @@ Solo builder: M. Dheeraj, a 3rd-year CSE student who is learning while building.
 - @docs/05-tasks.md: the backlog and today's tasks; tick them off as they finish
 - @docs/06-decisions.md: decision log (why we chose X); add an entry for every real choice
 - @docs/07-changes-from-plan.md: every change from the Round 1 plan (needed for the submission)
+- @docs/09-deploy.md: how to deploy (Render + Vercel) and check like a judge
 - @docs/08-traceability.md: every deck promise → requirement → task → test; open gaps and decisions
 
 ## How we work (follow this for EVERY task)

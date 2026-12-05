@@ -31,6 +31,7 @@ app = FastAPI(title="ALIGNORA API", version="0.1.0", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.origins,
+    allow_origin_regex=settings.allowed_origin_regex or None,
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"],
 )

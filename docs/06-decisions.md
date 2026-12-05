@@ -26,3 +26,4 @@ Format: date · decision · why · alternatives considered. Add one entry for ev
 - **2026-12-05 · The summary is built by code from Confirmed items only.** Why: an AI-written summary could slip in an invented fact; this one can't.
 - **2026-12-05 · The verifier and the question-writer run in parallel; questions are ranked by code.** Why: keeps a review under ~10 s; the order (deadline, scope, platform, budget first) is a rule, not the model's choice.
 - **2026-12-05 · In-memory cache (200 reviews) and per-IP rate limit (12/min).** Why: NFR-7/NFR-8 with zero extra services; fine for one server. Partial results are never cached.
+- **2026-12-05 · Render Blueprint (`render.yaml`) + a written deploy guide (docs/09-deploy.md).** Why: deployment is repeatable and reviewable in git; the API key is entered in Render only (`sync: false`). CORS allows the production URL plus Vercel preview URLs by regex; other sites are blocked (checked).
