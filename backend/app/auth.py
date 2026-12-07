@@ -14,10 +14,11 @@ import secrets
 import time
 from collections import defaultdict, deque
 from datetime import UTC, datetime, timedelta
+from typing import Literal
 
 import bcrypt
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
@@ -106,10 +107,19 @@ def _start_session(user: User, db: Session, response: Response, settings: Settin
 
 
 # ---------- API ----------
+class Profile(BaseModel):
+    """FR-27: the welcome answers. Every answer may be skipped (None / empty list)."""
+
+    role: Literal["freelancer", "team", "student", "agency"] | None = None
+    builds: list[Literal["website", "app", "design", "other"]] = Field(default_factory=list, max_length=4)
+    sources: list[Literal["whatsapp", "email", "marketplace", "instagram"]] = Field(default_factory=list, max_length=4)
+
+
 class UserOut(BaseModel):
     id: str
     email: str
     name: str
+    profile: Profile | None = None  # None: the welcome questions were never answered or skipped
 
 
 class MeOut(BaseModel):
@@ -128,13 +138,25 @@ class LoginIn(BaseModel):
 
 
 def _out(u: User) -> UserOut:
-    return UserOut(id=u.id, email=u.email, name=u.name)
+    profile = Profile.model_validate(u.profile) if u.profile is not None else None
+    return UserOut(id=u.id, email=u.email, name=u.name, profile=profile)
 
 
 @router.get("/me")
 def me(user: User | None = Depends(optional_user)) -> MeOut:
     """Always 200: {user: null} when logged out, so a guest's browser shows no error."""
     return MeOut(user=_out(user) if user else None)
+
+
+@router.put("/me/profile")
+def save_profile(body: Profile, user: User = Depends(current_user), db: Session = Depends(get_db)) -> UserOut:
+    """Save (or change) the welcome answers. Saving an empty profile means "skipped": we don't ask again."""
+    # De-duplicate but keep the order the user picked
+    user.profile = body.model_copy(
+        update={"builds": list(dict.fromkeys(body.builds)), "sources": list(dict.fromkeys(body.sources))}
+    ).model_dump()
+    db.commit()
+    return _out(user)
 
 
 @router.post("/signup", status_code=201)

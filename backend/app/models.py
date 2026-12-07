@@ -23,6 +23,8 @@ class User(Base):
     email: Mapped[str] = mapped_column(String(254), unique=True, index=True)  # stored lower-case
     name: Mapped[str] = mapped_column(String(80))
     password_hash: Mapped[str] = mapped_column(String(100))  # bcrypt, never the password itself
+    # FR-27: answers to the welcome questions ({role, builds, sources}); None = not asked yet
+    profile: Mapped[dict | None] = mapped_column(JSON, nullable=True, default=None)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
 
 
