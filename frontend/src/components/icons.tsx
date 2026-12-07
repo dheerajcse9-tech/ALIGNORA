@@ -44,3 +44,21 @@ export const AlertIcon = (p: P) => (
 export const UserIcon = (p: P) => (
   <svg {...base(p)}><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></svg>
 )
+export const SparkIcon = (p: P) => (
+  <svg {...base(p)}><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z" /><path d="M19 16l.7 1.8 1.8.7-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7L19 16z" /></svg>
+)
+export const ScaleIcon = (p: P) => (
+  <svg {...base(p)}><path d="M12 4v16M7 20h10M5 7h14" /><path d="M5 7l-3 6a3 3 0 006 0L5 7zM19 7l-3 6a3 3 0 006 0l-3-6z" /></svg>
+)
+export const PuzzleIcon = (p: P) => (
+  <svg {...base(p)}><path d="M10 4a2 2 0 014 0v2h4v4h-2a2 2 0 000 4h2v4h-4v-2a2 2 0 00-4 0v2H6v-4h2a2 2 0 000-4H6V6h4V4z" /></svg>
+)
+export const SearchIcon = (p: P) => (
+  <svg {...base(p)}><circle cx="11" cy="11" r="6" /><path d="M20 20l-4.5-4.5" /><path d="M8.5 11l1.8 1.8L13.5 9.5" /></svg>
+)
+export const ChatIcon = (p: P) => (
+  <svg {...base(p)}><path d="M5 5h14a1 1 0 011 1v9a1 1 0 01-1 1h-8l-5 4v-4H5a1 1 0 01-1-1V6a1 1 0 011-1z" /><path d="M10.3 9a1.9 1.9 0 013.5.8c0 1.2-1.8 1.4-1.8 2.5M12 14h.01" /></svg>
+)
+export const DocIcon = (p: P) => (
+  <svg {...base(p)}><path d="M7 3h7l5 5v13H7V3z" /><path d="M14 3v5h5M10 13h6M10 17h6" /></svg>
+)

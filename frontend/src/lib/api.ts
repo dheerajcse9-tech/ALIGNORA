@@ -1,5 +1,5 @@
 // One place for every backend call. The UI never calls fetch() directly.
-import type { ProjectType, Review } from '../types'
+import type { ProjectType, Review, Step } from '../types'
 import { mockReview } from './mockReview'
 
 export const MAX_CHARS = 15000 // FR-1
@@ -53,18 +53,77 @@ export function validateRequest(text: string): string | null {
   return null
 }
 
-export async function reviewRequest(text: string, projectType: ProjectType | 'auto' = 'auto'): Promise<Review> {
+/** FR-26: what the live review stream tells the screen while it works. */
+export type ReviewEvent = { type: 'step'; step: Step } | { type: 'cached' }
+
+/** Demo mode: the same seven steps, clearly marked as preview data. */
+async function demoSteps(onEvent: (e: ReviewEvent) => void): Promise<void> {
+  const ids: Step['id'][] = ['privacy', 'extractor', 'referee', 'gaps', 'checker', 'questions', 'brief']
+  for (const id of ids) {
+    onEvent({ type: 'step', step: { id, status: 'working', detail: '', model: null, secs: null } })
+    await new Promise((r) => setTimeout(r, 250))
+    onEvent({ type: 'step', step: { id, status: 'done', detail: 'Preview mode: demo data', model: null, secs: null } })
+  }
+}
+
+/**
+ * Runs a review. With `onEvent`, each real step is reported the moment the server finishes it (FR-26):
+ * the answer is read line by line (one JSON object per line) instead of waiting for the end.
+ */
+export async function reviewRequest(
+  text: string,
+  projectType: ProjectType | 'auto' = 'auto',
+  onEvent: (e: ReviewEvent) => void = () => {},
+): Promise<Review> {
   const problem = validateRequest(text)
   if (problem) throw new ApiError(problem)
 
   if (!LIVE) {
-    // Backend not connected: use demo data, with a short delay so the loading state is visible.
-    await new Promise((r) => setTimeout(r, 1200))
+    await demoSteps(onEvent) // backend not connected: demo data, so the screen can still be tried
     return mockReview(text)
   }
-  return apiCall<Review>(
-    '/api/review',
-    { method: 'POST', body: JSON.stringify({ text, project_type: projectType }) },
-    120_000,
-  )
+
+  let res: Response
+  try {
+    res = await fetch(`${API_URL}/api/review/stream`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, project_type: projectType }),
+      signal: AbortSignal.timeout(120_000),
+    })
+  } catch {
+    throw new ApiError('Could not reach the server. It may be waking up: please try again in a few seconds.')
+  }
+  if (!res.ok) {
+    const detail = await res.json().catch(() => null)
+    throw new ApiError(typeof detail?.detail === 'string' ? detail.detail : 'Something went wrong. Please try again.', res.status)
+  }
+
+  let review: Review | null = null
+  const handle = (line: string) => {
+    if (!line.trim()) return
+    const event = JSON.parse(line)
+    if (event.type === 'step' || event.type === 'cached') onEvent(event)
+    else if (event.type === 'result') review = event.review
+    else if (event.type === 'error') throw new ApiError(event.message)
+  }
+  try {
+    const reader = res.body!.pipeThrough(new TextDecoderStream()).getReader()
+    let buffer = ''
+    for (;;) {
+      const { value, done } = await reader.read()
+      if (done) break
+      buffer += value
+      const lines = buffer.split('\n')
+      buffer = lines.pop() ?? '' // the last piece may be half a line: keep it for the next chunk
+      lines.forEach(handle)
+    }
+    handle(buffer)
+  } catch (e) {
+    if (e instanceof ApiError) throw e
+    throw new ApiError('The connection was interrupted. Please try again.')
+  }
+  if (!review) throw new ApiError('The review did not finish. Please try again.')
+  return review
 }

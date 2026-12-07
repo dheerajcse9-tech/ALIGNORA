@@ -1,8 +1,9 @@
 // FR-1 + FR-11: paste a request (or pick a sample) and start a review. No login.
 // /new?sample=cafe fills the box with a sample (the landing page's "Try an example").
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useSearchParams } from 'react-router'
-import type { ProjectType } from '../types'
+import type { ProjectType, Step } from '../types'
+import { AgentPipeline } from '../components/AgentPipeline'
 import { MAX_CHARS, validateRequest } from '../lib/api'
 import { SAMPLES } from '../lib/samples'
 import { PROJECT_TYPE_LABEL } from '../lib/categories'
@@ -11,58 +12,22 @@ import { SiteFooter, SiteHeader } from '../components/SiteHeader'
 import { useTitle } from '../lib/useTitle'
 import { AlertIcon, ArrowRightIcon, ShieldIcon } from '../components/icons'
 
-const STEPS = [
-  'Masking phone numbers and emails',
-  'Numbering every sentence',
-  'Extracting requirements with quotes',
-  'Checking every quote against the original',
-  'Second model double-checks confirmed points',
-  'Finding missing decisions and ranking questions',
-]
+export interface ReviewRun {
+  events: Step[]
+  finished: boolean
+  cached: boolean
+  startedAt: number
+}
 
 interface Props {
   busy: boolean
+  run: ReviewRun | null // FR-26: the live steps of the review that is running
+  onPlayed: () => void
   error: string | null
   onSubmit: (text: string, projectType: ProjectType | 'auto') => void
 }
 
-function Progress() {
-  const [step, setStep] = useState(0)
-  const [slow, setSlow] = useState(false)
-  useEffect(() => {
-    const t = setInterval(() => setStep((s) => Math.min(s + 1, STEPS.length - 1)), 1100)
-    const s = setTimeout(() => setSlow(true), 15000)
-    return () => {
-      clearInterval(t)
-      clearTimeout(s)
-    }
-  }, [])
-  return (
-    <>
-    {slow && (
-      <p role="status" className="mb-4 rounded-lg bg-warn-bg px-3 py-2 text-sm text-warn">
-        Waking up the server. Free hosting sleeps when nobody uses it, so the first review can take up to a minute.
-        Later reviews take a few seconds.
-      </p>
-    )}
-    <ol className="space-y-2.5 py-2" aria-live="polite">
-      {STEPS.map((s, n) => (
-        <li key={s} className={`flex items-center gap-3 text-sm ${n > step ? 'text-muted/50' : ''}`}>
-          <span
-            className={`size-2.5 shrink-0 rounded-full ${
-              n < step ? 'bg-ok' : n === step ? 'animate-pulse bg-brand-500' : 'bg-line'
-            }`}
-          />
-          {s}
-          {n === step && <span className="sr-only">(in progress)</span>}
-        </li>
-      ))}
-    </ol>
-    </>
-  )
-}
-
-export function NewReview({ busy, error, onSubmit }: Props) {
+export function NewReview({ busy, run, onPlayed, error, onSubmit }: Props) {
   useTitle('New review · ALIGNORA')
   const [params] = useSearchParams()
   const [text, setText] = useState(() => SAMPLES.find((s) => s.id === params.get('sample'))?.text ?? '')
@@ -83,14 +48,11 @@ export function NewReview({ busy, error, onSubmit }: Props) {
       <SiteHeader />
 
       <main className="mx-auto grid max-w-6xl gap-8 px-5 pt-8 pb-16 lg:grid-cols-[1.25fr_1fr] lg:gap-12 lg:pt-12">
+        {busy && run ? (
+          <AgentPipeline {...run} onPlayed={onPlayed} />
+        ) : (
         <section aria-label="Start a review" className="rounded-2xl border border-line bg-white p-5 shadow-[0_8px_30px_-12px_rgba(16,19,42,0.15)] sm:p-6">
-          {busy ? (
-            <div className="min-h-[22rem]">
-              <p className="font-display text-xl font-bold">Reviewing the request…</p>
-              <p className="mb-5 text-sm text-muted">Usually under 10 seconds.</p>
-              <Progress />
-            </div>
-          ) : (
+          {(
             <form
               onSubmit={(e) => {
                 e.preventDefault()
@@ -179,6 +141,7 @@ export function NewReview({ busy, error, onSubmit }: Props) {
             </form>
           )}
         </section>
+        )}
         <aside className="order-first lg:order-last lg:pt-2">
           <h1 className="font-display text-3xl font-bold tracking-tight">New review</h1>
           <p className="mt-2 text-muted">

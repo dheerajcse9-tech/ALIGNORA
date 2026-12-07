@@ -2,14 +2,15 @@
 // /login · /dashboard  My work · /p/:id  a saved project (FR-16).
 // A guest's review and edits are kept in sessionStorage, so a refresh does not lose work (FR-9).
 // When logged in, every new review is saved to My work automatically.
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router'
 import type { ProjectType, ReviewState } from './types'
 import { ApiError, LIVE, reviewRequest, warmUp } from './lib/api'
 import { projects } from './lib/account'
 import { initialState, reviewReducer, type Action } from './state/reviewReducer'
 import { Landing } from './pages/Landing'
-import { NewReview } from './pages/NewReview'
+import { NewReview, type ReviewRun } from './pages/NewReview'
+import { replayEvents } from './lib/steps'
 import { Review } from './pages/Review'
 import { Login } from './pages/Login'
 import { Dashboard } from './pages/Dashboard'
@@ -74,11 +75,28 @@ function Pages() {
 
   const dispatch = (action: Action) => setState((s) => (s ? reviewReducer(s, action) : s))
 
+  // FR-26: the live steps of the running review, and a way to wait until the screen has shown them all.
+  const [run, setRun] = useState<ReviewRun | null>(null)
+  const played = useRef<(() => void) | null>(null)
+  const onPlayed = useCallback(() => played.current?.(), [])
+
   const start = async (text: string, projectType: ProjectType | 'auto') => {
     setBusy(true)
     setError(null)
+    setRun({ events: [], finished: false, cached: false, startedAt: Date.now() })
     try {
-      const review = await reviewRequest(text, projectType)
+      let cached = false
+      const review = await reviewRequest(text, projectType, (e) => {
+        if (e.type === 'cached') cached = true
+        else setRun((r) => r && { ...r, events: [...r.events, e.step] })
+      })
+      // A remembered review: show the steps recorded when it really ran.
+      if (cached) setRun((r) => r && { ...r, cached: true, events: replayEvents(review.steps ?? []) })
+      await new Promise<void>((resolve) => {
+        played.current = resolve
+        setRun((r) => r && { ...r, finished: true })
+        setTimeout(resolve, 8000) // never wait forever for the animation
+      })
       if (projectType !== 'auto') review.project_type = projectType
       const fresh = initialState(review)
       setState(fresh)
@@ -92,6 +110,8 @@ function Pages() {
       setError(e instanceof ApiError ? e.message : 'Something went wrong. Please try again.')
     } finally {
       setBusy(false)
+      setRun(null)
+      played.current = null
     }
   }
 
@@ -151,7 +171,7 @@ function Pages() {
       <ScrollToTop />
       <Routes>
         <Route path="/" element={<Landing hasReview={state !== null} />} />
-        <Route path="/new" element={<NewReview busy={busy} error={error} onSubmit={start} />} />
+        <Route path="/new" element={<NewReview busy={busy} run={run} onPlayed={onPlayed} error={error} onSubmit={start} />} />
         <Route
           path="/review"
           element={

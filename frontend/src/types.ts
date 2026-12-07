@@ -68,6 +68,17 @@ export interface ChecklistItem {
   source: Source
 }
 
+/** FR-26: one real step of the pipeline ("agents at work"). Mirrors backend Step. */
+export type StepId = 'privacy' | 'extractor' | 'referee' | 'gaps' | 'checker' | 'questions' | 'brief'
+export type StepStatus = 'working' | 'done' | 'skipped' | 'failed'
+export interface Step {
+  id: StepId
+  status: StepStatus
+  detail: string
+  model: string | null // AI family, e.g. "Gemma (Google)"; null = plain code
+  secs: number | null
+}
+
 export interface Review {
   project_type: ProjectType
   project_name: string
@@ -79,6 +90,7 @@ export interface Review {
   mode: 'full' | 'partial' // partial = AI unavailable, rule-based result only
   warnings: string[]
   instruction_sentences?: string[] // NFR-8: sentences that try to give orders to the AI
+  steps?: Step[] // FR-26: how this review was made
 }
 
 /** Brief sections. The brief is a *view* built from the items (see lib/brief.ts). */
