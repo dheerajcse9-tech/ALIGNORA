@@ -1,6 +1,8 @@
 """ALIGNORA API: one FastAPI app. Guest mode: no login needed for a review."""
 
+import asyncio
 import hashlib
+import json
 import logging
 import time
 from collections import OrderedDict, defaultdict, deque
@@ -8,6 +10,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
 
 from . import auth, client_links, projects
 from .config import get_settings
@@ -91,8 +94,7 @@ async def health() -> dict:
     return {"status": "ok", "service": "alignora", "version": app.version}
 
 
-@app.post("/api/review", response_model=Review)
-async def review(body: ReviewRequest, request: Request, provider: LLMProvider = Depends(get_provider)) -> Review:
+def _validate(body: ReviewRequest) -> str:
     text = body.text
     if not text.strip():
         raise HTTPException(400, "Paste a client request first, or try one of the samples.")
@@ -102,21 +104,92 @@ async def review(body: ReviewRequest, request: Request, provider: LLMProvider = 
             f"That is {len(text):,} characters. The limit is {settings.max_chars:,}: "
             "paste the most important part of the thread.",
         )
+    return text
 
-    key = hashlib.sha256(f"{body.project_type}\n{mask_contacts(text).strip()}".encode()).hexdigest()
+
+def _cache_key(body: ReviewRequest) -> str:
+    return hashlib.sha256(f"{body.project_type}\n{mask_contacts(body.text).strip()}".encode()).hexdigest()
+
+
+def _from_cache(key: str) -> Review | None:
     if key in _CACHE:
         _CACHE.move_to_end(key)
         log.info("review cache hit")
         return _CACHE[key]
+    return None
 
-    check_rate_limit(client_ip(request))
-    try:
-        result = await run_review(text, body.project_type, provider, settings)
-    except ValueError as e:
-        raise HTTPException(400, "We couldn't find any words to analyse. Paste the client's message as text.") from e
 
+def _remember(key: str, result: Review) -> None:
     if result.mode == "full":  # never cache a partial result: next time the AI may be back
         _CACHE[key] = result
         if len(_CACHE) > CACHE_SIZE:
             _CACHE.popitem(last=False)
+
+
+NO_WORDS = "We couldn't find any words to analyse. Paste the client's message as text."
+
+
+@app.post("/api/review", response_model=Review)
+async def review(body: ReviewRequest, request: Request, provider: LLMProvider = Depends(get_provider)) -> Review:
+    text = _validate(body)
+    key = _cache_key(body)
+    if cached := _from_cache(key):
+        return cached
+    check_rate_limit(client_ip(request))
+    try:
+        result = await run_review(text, body.project_type, provider, settings)
+    except ValueError as e:
+        raise HTTPException(400, NO_WORDS) from e
+    _remember(key, result)
     return result
+
+
+@app.post("/api/review/stream")
+async def review_stream(
+    body: ReviewRequest, request: Request, provider: LLMProvider = Depends(get_provider)
+) -> StreamingResponse:
+    """FR-26: the same review, but each real step is sent the moment it happens, one JSON object per line:
+    {"type": "step", "step": {...}} … then {"type": "result", "review": {...}} or {"type": "error", "message": "..."}.
+    A remembered review sends {"type": "cached"} first; its steps are the ones recorded when it really ran."""
+    text = _validate(body)  # bad input still gets a normal 400 answer
+    key = _cache_key(body)
+    cached = _from_cache(key)
+    if cached is None:
+        check_rate_limit(client_ip(request))
+    queue: asyncio.Queue[dict | None] = asyncio.Queue()
+
+    async def work() -> None:
+        try:
+            if cached is not None:
+                queue.put_nowait({"type": "cached"})
+                result = cached
+            else:
+                result = await run_review(
+                    text,
+                    body.project_type,
+                    provider,
+                    settings,
+                    emit=lambda step: queue.put_nowait({"type": "step", "step": step.model_dump(mode="json")}),
+                )
+                _remember(key, result)
+            queue.put_nowait({"type": "result", "review": result.model_dump(mode="json")})
+        except ValueError:
+            queue.put_nowait({"type": "error", "message": NO_WORDS})
+        except Exception:
+            log.exception("streamed review failed")
+            queue.put_nowait({"type": "error", "message": "Something went wrong on our side. Please try again."})
+        finally:
+            queue.put_nowait(None)
+
+    task = asyncio.create_task(work())
+
+    async def lines():
+        try:
+            while (event := await queue.get()) is not None:
+                yield json.dumps(event, ensure_ascii=False) + "\n"
+        finally:
+            if not task.done():  # the browser went away: stop spending AI calls
+                task.cancel()
+
+    # X-Accel-Buffering: ask proxies to pass each line on at once instead of collecting the whole answer.
+    return StreamingResponse(lines(), media_type="application/x-ndjson", headers={"X-Accel-Buffering": "no"})

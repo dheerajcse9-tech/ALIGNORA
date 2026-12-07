@@ -30,6 +30,8 @@ Priority: **M** = must (Round 2 scoring), **S** = should (Round 2 if time), **R3
 | FR-23 | Looks like a real website: landing page, clear pages, simple view | S | Pages: landing `/`, new review `/new`, dashboard `/dashboard`, project `/p/:id`, client form `/c/:token`, sign-in `/login`. Simple view by default; sentence numbers, model badges and relabel sit behind one "Show evidence" toggle |
 | FR-24 | Real emails: verify the address, reset a password, send team invites and "your client answered" alerts | R3 | — |
 | FR-25 | Signed brief + change requests: the client approves a locked brief version; later changes show their effect on price and time | R3 | — |
+| FR-26 | Agents at work: while a review runs, the screen shows each real step (privacy shield, extractor AI, code referee, gap checker, checker AI, question AI, brief builder) as it happens, with its real result | S | Steps come from the server as they finish (not a timer); each shows a real number (e.g. "0 fake quotes rejected", "4 of 4 agreed"); the same steps stay visible on the finished review as "How this review was made"; works with reduced motion |
+| FR-27 | Welcome questions after sign-up shape the dashboard | S | One question per screen, each skippable: who you are (freelancer / small team / student / agency), what you build, where requests come from. The dashboard greets by role, shows matching samples and tips, sets the default project type, and orders the client-link share buttons. Answers can be changed later. Guests are never asked |
 
 ## Non-functional requirements
 | ID | Requirement | Target |

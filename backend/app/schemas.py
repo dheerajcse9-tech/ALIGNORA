@@ -71,6 +71,20 @@ class ChecklistItem(BaseModel):
     source: Source = "client"
 
 
+StepId = Literal["privacy", "extractor", "referee", "gaps", "checker", "questions", "brief"]
+StepStatus = Literal["working", "done", "skipped", "failed"]
+
+
+class Step(BaseModel):
+    """FR-26: one real step of the pipeline, as shown on screen ("agents at work")."""
+
+    id: StepId
+    status: StepStatus
+    detail: str = ""  # the real result in plain words, e.g. "Found 9 points"
+    model: str | None = None  # the AI family that did it, e.g. "Gemma (Google)"; None = plain code
+    secs: float | None = None
+
+
 class Review(BaseModel):
     project_type: ProjectType
     project_name: str
@@ -82,6 +96,7 @@ class Review(BaseModel):
     mode: Literal["full", "partial"] = "full"
     warnings: list[str] = Field(default_factory=list)
     instruction_sentences: list[str] = Field(default_factory=list)  # NFR-8: sentences that try to order the AI
+    steps: list[Step] = Field(default_factory=list)  # FR-26: how this review was made
 
 
 class ReviewRequest(BaseModel):

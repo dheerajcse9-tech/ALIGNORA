@@ -24,6 +24,7 @@ from .preprocess import numbered, preprocess
 from .referee import check_quote
 from .rules import apply_vague_rules
 from .schemas import Item, ProjectType, Review, Sentence
+from .steps import Emit, Tracker, plural
 
 log = logging.getLogger("alignora.pipeline")
 
@@ -65,22 +66,33 @@ def _order(items: list[Item], sentences: list[Sentence]) -> list[Item]:
     return [*stated, *missing]
 
 
-def partial_review(sentences: list[Sentence], project_type: ProjectType | str, text: str) -> Review:
+def partial_review(
+    sentences: list[Sentence], project_type: ProjectType | str, text: str, track: Tracker | None = None
+) -> Review:
+    track = track or Tracker()
     ptype = project_type if project_type in VALID_TYPES else guess_project_type(text)
     new_id = IdMaker()
     flagged = instruction_sentences(sentences)
+    track.skip("referee", "No AI points to check")
+    track.start("gaps")
     items = add_missing(distrust(apply_vague_rules([], sentences, new_id), flagged), ptype)
+    track.end("gaps", f"{plural(sum(i.label == 'missing' for i in items), 'decision')} not mentioned at all")
+    track.skip("checker", "AI unavailable right now")
+    questions = clarifier.build_questions(items, [])
+    track.end("questions", f"{plural(len(questions), 'question')} from ready-made templates", "skipped")
+    track.end("brief", "Built from the rules only · try again in a minute for the full review")
     return Review(
         project_type=ptype,
         project_name="New project",
         summary=build_summary("New project", items),
         sentences=sentences,
         items=_order(items, sentences),
-        questions=clarifier.build_questions(items, []),
+        questions=questions,
         deliverables=[],
         mode="partial",
         warnings=[PARTIAL_WARNING] + ([INSTRUCTION_WARNING] if flagged else []),
         instruction_sentences=flagged,
+        steps=track.result(),
     )
 
 
@@ -145,16 +157,37 @@ def _apply_checks(items: list[Item], out: verifier.VerifierOut) -> list[Item]:
     return result
 
 
-async def run_review(text: str, project_type: ProjectType | str, provider: LLMProvider, settings: Settings) -> Review:
+async def run_review(
+    text: str,
+    project_type: ProjectType | str,
+    provider: LLMProvider,
+    settings: Settings,
+    emit: Emit | None = None,
+) -> Review:
+    """`emit` receives each step as it starts and ends (FR-26: the live "agents at work" view)."""
     start = time.perf_counter()
+    track = Tracker(emit)
+    track.start("privacy")
     sentences = preprocess(text)
     if not sentences:
         raise ValueError("The request has no words to analyse.")
     num = numbered(sentences)
     new_id = IdMaker()
     flagged = instruction_sentences(sentences)  # NFR-8: orders aimed at the AI (checked by code)
+    masked = " ".join(s.text for s in sentences)
+    hidden = [
+        plural(masked.count(tag) - text.count(tag), word)
+        for tag, word in (("[email]", "email"), ("[phone]", "phone number"))
+        if masked.count(tag) > text.count(tag)
+    ]
+    track.end(
+        "privacy",
+        f"{plural(len(sentences), 'sentence')} · "
+        + (f"hid {' and '.join(hidden)} before any AI sees it" if hidden else "no contact details found"),
+    )
 
     # 1. Extractor (Model A, falls back to Model B)
+    track.start("extractor", settings.model_a)
     try:
         ext, used = await call_json(
             provider,
@@ -166,7 +199,9 @@ async def run_review(text: str, project_type: ProjectType | str, provider: LLMPr
         )
     except LLMError as e:
         log.warning("extractor failed, returning partial result: %s", e)
-        return partial_review(sentences, project_type, num)
+        track.end("extractor", "AI unavailable right now · switched to a rule-based partial result", "failed")
+        return partial_review(sentences, project_type, num, track)
+    track.end("extractor", f"Found {plural(len(ext.items), 'point')} with the client's words", model=used)
 
     warnings: list[str] = []
     if used != settings.model_a:
@@ -180,6 +215,7 @@ async def run_review(text: str, project_type: ProjectType | str, provider: LLMPr
     )
 
     # 2. Code Referee + rules + gaps (deterministic)
+    track.start("referee")
     items, rejected = _referee(ext.items, sentences, new_id)
     if rejected:
         warnings.append(
@@ -213,7 +249,13 @@ async def run_review(text: str, project_type: ProjectType | str, provider: LLMPr
     if flagged:
         items = distrust(items, flagged)
         warnings.append(INSTRUCTION_WARNING)
+    checked = f"Checked {plural(len(ext.items), 'quote')} · " + (
+        f"rejected {rejected} not found in the message" if rejected else "all found in the message"
+    )
+    track.end("referee", checked + (f" · blocked {plural(len(flagged), 'order')} to the AI" if flagged else ""))
+    track.start("gaps")
     items = add_missing(items, ptype)
+    track.end("gaps", f"{plural(sum(i.label == 'missing' for i in items), 'decision')} not mentioned at all")
 
     # 3. Verifier (Model B, backup C) and Clarifier (Model A) in parallel
     claims = [
@@ -226,30 +268,50 @@ async def run_review(text: str, project_type: ProjectType | str, provider: LLMPr
     async def nothing():
         return None
 
-    verify_task = (
-        call_json(
-            provider,
-            [settings.model_b, settings.model_c],  # never Model A: a model can't check itself
-            verifier.INSTRUCTIONS,
-            verifier.build_input(num, claims),
-            verifier.VerifierOut,
-            max_tokens=6000,  # reasoning models need room, or they return nothing
-        )
-        if claims
-        else nothing()
-    )
-    clarify_task = (
-        call_json(
-            provider,
-            [settings.model_a, settings.model_b],
-            clarifier.INSTRUCTIONS,
-            clarifier.build_input(num, ptype, open_now),
-            clarifier.ClarifierOut,
-            max_tokens=4000,
-        )
-        if open_now
-        else nothing()
-    )
+    async def check_claims():
+        track.start("checker", settings.model_b)
+        try:
+            out = await call_json(
+                provider,
+                [settings.model_b, settings.model_c],  # never Model A: a model can't check itself
+                verifier.INSTRUCTIONS,
+                verifier.build_input(num, claims),
+                verifier.VerifierOut,
+                max_tokens=6000,  # reasoning models need room, or they return nothing
+            )
+        except LLMError:
+            track.end("checker", "Unavailable right now · confirmed points were checked by code only", "failed")
+            raise
+        ids = {c["id"] for c in claims}
+        agreed = sum(c.verdict == "stated" and c.id in ids for c in out[0].checks)
+        doubted = sum(c.verdict == "assumed" and c.id in ids for c in out[0].checks)
+        detail = f"Agreed on {agreed} of {plural(len(claims), 'confirmed point')}"
+        track.end("checker", detail + (f" · moved {doubted} to Unclear" if doubted else ""), model=out[1])
+        return out
+
+    async def write_questions():
+        track.start("questions", settings.model_a)
+        try:
+            out = await call_json(
+                provider,
+                [settings.model_a, settings.model_b],
+                clarifier.INSTRUCTIONS,
+                clarifier.build_input(num, ptype, open_now),
+                clarifier.ClarifierOut,
+                max_tokens=4000,
+            )
+        except LLMError:
+            track.end("questions", "AI unavailable · ready-made questions used instead", "failed")
+            raise
+        track.end("questions", f"Wrote {plural(len(out[0].questions), 'question')} in plain words", model=out[1])
+        return out
+
+    if not claims:
+        track.skip("checker", "Nothing is Confirmed, so there is nothing to double-check")
+    if not open_now:
+        track.skip("questions", "Nothing is open, so no questions are needed")
+    verify_task = check_claims() if claims else nothing()
+    clarify_task = write_questions() if open_now else nothing()
     verified, clarified = await asyncio.gather(verify_task, clarify_task, return_exceptions=True)
 
     if isinstance(verified, tuple):
@@ -259,19 +321,27 @@ async def run_review(text: str, project_type: ProjectType | str, provider: LLMPr
     drafted = clarified[0].questions if isinstance(clarified, tuple) else []
 
     # 4. Questions (code ranks) and brief (code)
+    track.start("brief")
     name = " ".join(ext.project_name.split())[:60] or "New project"
     items = _order(items, sentences)
+    questions = clarifier.build_questions(items, drafted)
+    deliverables = build_deliverables(deliverable_names, items)
+    track.end(
+        "brief",
+        f"Built from Confirmed points only · {plural(len(questions), 'question')} ranked by what they block",
+    )
     review = Review(
         project_type=ptype,
         project_name=name,
         summary=build_summary(name, items),
         sentences=sentences,
         items=items,
-        questions=clarifier.build_questions(items, drafted),
-        deliverables=build_deliverables(deliverable_names, items),
+        questions=questions,
+        deliverables=deliverables,
         mode="full",
         warnings=warnings,
         instruction_sentences=flagged,
+        steps=track.result(),
     )
     log.info(
         "review done secs=%.1f sentences=%d items=%d rejected=%d",
