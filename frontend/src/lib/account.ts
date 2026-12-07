@@ -3,10 +3,22 @@ import type { ReviewState } from '../types'
 import { apiCall } from './api'
 import { computeReadiness } from './readiness'
 
+export type Role = 'freelancer' | 'team' | 'student' | 'agency'
+export type Build = 'website' | 'app' | 'design' | 'other'
+export type Source = 'whatsapp' | 'email' | 'marketplace' | 'instagram'
+
+/** FR-27: the welcome answers. null on the user = never answered or skipped yet. */
+export interface Profile {
+  role: Role | null
+  builds: Build[]
+  sources: Source[]
+}
+
 export interface User {
   id: string
   email: string
   name: string
+  profile?: Profile | null
 }
 
 export type ProjectStatus = 'draft' | 'questions_sent' | 'client_answered' | 'ready'
@@ -48,6 +60,7 @@ export const account = {
   login: (email: string, password: string) =>
     apiCall<User>('/api/auth/login', { method: 'POST', body: json({ email, password }) }),
   logout: () => apiCall<void>('/api/auth/logout', { method: 'POST' }),
+  saveProfile: (profile: Profile) => apiCall<User>('/api/auth/me/profile', { method: 'PUT', body: json(profile) }),
 }
 
 const readiness = (state: ReviewState) => computeReadiness(state.review.items).percent

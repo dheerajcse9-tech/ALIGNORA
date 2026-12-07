@@ -12,7 +12,7 @@ import { AlertIcon } from '../components/icons'
 const input =
   'mt-1 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-100'
 
-export function Login({ onDone }: { onDone: (next: string | null) => Promise<void> }) {
+export function Login({ onDone }: { onDone: (next: string | null, isNew: boolean) => Promise<void> }) {
   const [params, setParams] = useSearchParams()
   const signup = params.get('mode') === 'signup'
   const next = params.get('next')
@@ -39,7 +39,7 @@ export function Login({ onDone }: { onDone: (next: string | null) => Promise<voi
     try {
       const user = signup ? await account.signup(name, email, password) : await account.login(email, password)
       setUser(user)
-      await onDone(next)
+      await onDone(next, signup)
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Something went wrong. Please try again.')
       setBusy(false)

@@ -5,6 +5,8 @@ import { clientLinks, clientUrl, type ClientLink } from '../lib/clientForm'
 import { ApiError } from '../lib/api'
 import { shortDate } from '../lib/brief'
 import { copyText } from '../lib/clipboard'
+import { shareOrder } from '../lib/profile'
+import { useAuth } from '../state/auth'
 import { CheckIcon, CopyIcon } from './icons'
 
 interface Props {
@@ -16,6 +18,7 @@ interface Props {
 }
 
 export function ClientLinkPanel({ projectId, projectName, questions, links, onChange }: Props) {
+  const { user } = useAuth()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
@@ -81,7 +84,7 @@ export function ClientLinkPanel({ projectId, projectName, questions, links, onCh
           onFocus={(e) => e.target.select()}
           className="min-w-0 flex-1 rounded-lg border border-line bg-white px-3 py-2 font-mono text-xs"
         />
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button
             type="button"
             onClick={async () => {
@@ -92,14 +95,27 @@ export function ClientLinkPanel({ projectId, projectName, questions, links, onCh
           >
             <CopyIcon width={14} height={14} /> {copied ? 'Copied' : 'Copy link'}
           </button>
-          <a
-            href={`https://wa.me/?text=${encodeURIComponent(message)}`}
-            target="_blank"
-            rel="noreferrer"
-            className="rounded-lg bg-[#1f8a4c] px-3 py-2 text-sm font-semibold text-white hover:opacity-90"
-          >
-            Share on WhatsApp
-          </a>
+          {shareOrder(user?.profile).map((how, n) =>
+            how === 'whatsapp' ? (
+              <a
+                key={how}
+                href={`https://wa.me/?text=${encodeURIComponent(message)}`}
+                target="_blank"
+                rel="noreferrer"
+                className={`rounded-lg px-3 py-2 text-sm font-semibold ${n === 0 ? 'bg-[#1f8a4c] text-white hover:opacity-90' : 'border border-line bg-white hover:border-ink'}`}
+              >
+                Share on WhatsApp
+              </a>
+            ) : (
+              <a
+                key={how}
+                href={`mailto:?subject=${encodeURIComponent('A few questions about your project')}&body=${encodeURIComponent(message)}`}
+                className={`rounded-lg px-3 py-2 text-sm font-semibold ${n === 0 ? 'bg-ink text-white hover:bg-brand-700' : 'border border-line bg-white hover:border-ink'}`}
+              >
+                Email it
+              </a>
+            ),
+          )}
         </div>
       </div>
       <p className="mt-2 text-xs text-muted">

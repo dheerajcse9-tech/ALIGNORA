@@ -47,6 +47,9 @@
 - [x] 4. Client question form `/c/:token`; answers flow into the brief (FR-17). 77 backend tests, 21 unit tests, 22 + 35 browser checks (client on a phone, accept/undo, cancelled link)
 - [ ] 5. Teams: invite link + email match, shared projects (FR-22); cut line → Round 3
 - [ ] 6. Deploy: Neon + Render + Vercel, checked in incognito
+- [x] 7. Live “AI agents at work” view from real step reports (FR-26). 96 backend tests, browser check of the live panel
+- [x] 8. Review screen redesign: overview tiles, “Ask this first”, grouped lists, “How this review was made” (FR-23). 35 demo + 22 + 22 browser checks
+- [x] 9. Welcome questions after sign-up shape the dashboard: greeting, tips, samples, default project type, share-button order (FR-27). 101 backend tests, 26 unit tests, 27 browser checks
 
 ## Day 3 — reliable and usable (7 Dec)
 - [ ] Meaning Picker (FR-14) + Readiness Score (FR-15)

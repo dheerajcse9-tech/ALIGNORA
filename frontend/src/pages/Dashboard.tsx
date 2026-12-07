@@ -4,10 +4,11 @@ import { Link, Navigate } from 'react-router'
 import { projects, STATUS_LABEL, STATUS_STYLE, timeAgo, type ProjectSummary } from '../lib/account'
 import { ApiError } from '../lib/api'
 import { PROJECT_TYPE_LABEL } from '../lib/categories'
+import { orderedSamples, roleLine, tipsFor } from '../lib/profile'
 import { useTitle } from '../lib/useTitle'
 import { useAuth } from '../state/auth'
 import { SiteFooter, SiteHeader } from '../components/SiteHeader'
-import { ArrowRightIcon } from '../components/icons'
+import { ArrowRightIcon, SparkIcon } from '../components/icons'
 
 function ProjectCard({ p, onDelete }: { p: ProjectSummary; onDelete: () => Promise<void> }) {
   const [confirming, setConfirming] = useState(false)
@@ -88,6 +89,8 @@ export function Dashboard() {
   }, [user])
 
   if (ready && !user) return <Navigate to="/login?next=/dashboard" replace />
+  const profile = user?.profile ?? null
+  const tips = tipsFor(profile)
 
   const remove = async (id: string) => {
     try {
@@ -106,6 +109,14 @@ export function Dashboard() {
           <div>
             <p className="text-sm text-muted">Hi {user?.name.split(' ')[0]} 👋</p>
             <h1 className="font-display text-3xl font-bold tracking-tight">My work</h1>
+            <p className="mt-1 text-muted">
+              {roleLine(profile)}{' '}
+              {profile && (
+                <Link to="/welcome?next=/dashboard" className="text-sm font-medium whitespace-nowrap text-brand-600 hover:underline">
+                  Change my answers
+                </Link>
+              )}
+            </p>
           </div>
           <Link
             to="/new"
@@ -114,6 +125,33 @@ export function Dashboard() {
             New review <ArrowRightIcon />
           </Link>
         </div>
+
+        {user && profile === null && (
+          <Link
+            to="/welcome?next=/dashboard"
+            className="mt-6 flex items-center gap-4 rounded-2xl border border-brand-100 bg-gradient-to-r from-brand-50 to-white p-4 hover:border-brand-500"
+          >
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-brand-600 shadow-sm">
+              <SparkIcon width={20} height={20} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-semibold">Make this dashboard yours</span>
+              <span className="block text-sm text-muted">3 quick questions: who you are, what you build, where requests come from.</span>
+            </span>
+            <ArrowRightIcon className="shrink-0 text-brand-600" />
+          </Link>
+        )}
+
+        {tips.length > 0 && (
+          <section aria-label="Tips for you" className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {tips.map((t) => (
+              <div key={t.title} className="rounded-2xl border border-line bg-white p-4">
+                <p className="text-xs font-semibold tracking-wide text-brand-600 uppercase">Tip · {t.title}</p>
+                <p className="mt-1 text-sm">{t.text}</p>
+              </div>
+            ))}
+          </section>
+        )}
 
         {error && (
           <p role="alert" className="mt-6 rounded-xl bg-miss-bg px-4 py-3 text-sm text-miss">
@@ -132,6 +170,19 @@ export function Dashboard() {
             <Link to="/new" className="mt-5 inline-block rounded-xl bg-ink px-5 py-3 font-semibold text-white hover:bg-brand-700">
               Start your first review
             </Link>
+            <p className="mt-8 text-sm font-medium">Or see how it works with a sample:</p>
+            <div className="mx-auto mt-2 grid max-w-2xl gap-2 sm:grid-cols-3">
+              {orderedSamples(profile).map((s) => (
+                <Link
+                  key={s.id}
+                  to={`/new?sample=${s.id}`}
+                  className="rounded-xl border border-line px-3 py-2 text-left transition hover:border-brand-500 hover:bg-brand-50"
+                >
+                  <span className="block text-sm font-semibold">{s.title}</span>
+                  <span className="block text-xs text-muted">{s.hint}</span>
+                </Link>
+              ))}
+            </div>
           </div>
         )}
 

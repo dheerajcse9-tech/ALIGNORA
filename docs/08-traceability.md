@@ -88,6 +88,8 @@ The first three are the "three major improvements" we name in the submission.
 | "Make a Google Form" from the questions, easy for the client | FR-17 | Our own phone-friendly form; answers flow back into the brief |
 | Look like a real website, hide unnecessary details | FR-23 | Landing, dashboard, project pages; "Show evidence" toggle |
 | Real emails later | FR-24 (R3) | Verification, reset, invites, alerts |
+| Show the AI models working, moving from agent to agent | FR-26 | Live “AI agents at work” panel fed by the server's real step reports (`/api/review/stream`); “How this review was made” strip on the finished review. Tests: `test_steps.py`, browser checks |
+| Ask questions after sign-up so each person gets their own dashboard | FR-27 | `/welcome`: who you are, what you build, where requests come from (one per screen, skippable). Tests: `test_profile.py`, `profile.test.ts`, 27 browser checks |
 
 ---
 

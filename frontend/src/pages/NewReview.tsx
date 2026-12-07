@@ -6,6 +6,8 @@ import type { ProjectType, Step } from '../types'
 import { AgentPipeline } from '../components/AgentPipeline'
 import { MAX_CHARS, validateRequest } from '../lib/api'
 import { SAMPLES } from '../lib/samples'
+import { defaultProjectType, orderedSamples } from '../lib/profile'
+import { useAuth } from '../state/auth'
 import { PROJECT_TYPE_LABEL } from '../lib/categories'
 import { LabelBadge } from '../components/ui'
 import { SiteFooter, SiteHeader } from '../components/SiteHeader'
@@ -31,7 +33,11 @@ export function NewReview({ busy, run, onPlayed, error, onSubmit }: Props) {
   useTitle('New review · ALIGNORA')
   const [params] = useSearchParams()
   const [text, setText] = useState(() => SAMPLES.find((s) => s.id === params.get('sample'))?.text ?? '')
-  const [projectType, setProjectType] = useState<ProjectType | 'auto'>('auto')
+  const { user } = useAuth()
+  // FR-27: until the user picks one, the type follows their welcome answers (worked out on every render, because
+  // after a full page load the account arrives from the server a moment after this page first draws)
+  const [picked, setProjectType] = useState<ProjectType | 'auto' | null>(null)
+  const projectType = picked ?? defaultProjectType(user?.profile)
   const [touched, setTouched] = useState(false)
 
   const problem = touched ? validateRequest(text) : null
@@ -91,7 +97,7 @@ export function NewReview({ busy, run, onPlayed, error, onSubmit }: Props) {
               <div className="mt-4">
                 <p className="mb-2 text-sm font-medium">No request handy? Try a sample:</p>
                 <div className="grid gap-2 sm:grid-cols-3">
-                  {SAMPLES.map((s) => (
+                  {orderedSamples(user?.profile).map((s) => (
                     <button
                       key={s.id}
                       type="button"

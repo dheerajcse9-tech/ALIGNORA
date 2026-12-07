@@ -16,6 +16,7 @@ import { Login } from './pages/Login'
 import { Dashboard } from './pages/Dashboard'
 import { ProjectPage } from './pages/ProjectPage'
 import { ClientForm } from './pages/ClientForm'
+import { Welcome } from './pages/Welcome'
 import { AuthProvider } from './components/AuthProvider'
 import { useAuth } from './state/auth'
 import { SiteFooter, SiteHeader } from './components/SiteHeader'
@@ -115,14 +116,15 @@ function Pages() {
     }
   }
 
-  /** Guest → "Save to my work". */
-  const saveGuestReview = async () => {
+  /** Guest → "Save to my work". A brand-new account answers the welcome questions first (FR-27). */
+  const saveGuestReview = async (welcome = false) => {
     if (!state) return
     setSaveError(null)
     try {
       const saved = await projects.create(state)
       setState(null) // it lives in My work now
-      navigate(`/p/${saved.id}`, { replace: true })
+      const to = `/p/${saved.id}`
+      navigate(welcome ? `/welcome?next=${encodeURIComponent(to)}` : to, { replace: true })
     } catch (e) {
       setSaveError(e instanceof ApiError ? e.message : 'Could not save. Please try again.')
       navigate('/review', { replace: true })
@@ -130,9 +132,10 @@ function Pages() {
   }
 
   /** After logging in: finish what the user was doing. */
-  const afterLogin = async (next: string | null) => {
-    if (next === 'save' && state) return saveGuestReview()
-    navigate(next && next.startsWith('/') && !next.startsWith('//') ? next : '/dashboard', { replace: true })
+  const afterLogin = async (next: string | null, isNew: boolean) => {
+    if (next === 'save' && state) return saveGuestReview(isNew)
+    const to = next && next.startsWith('/') && !next.startsWith('//') ? next : '/dashboard'
+    navigate(isNew ? `/welcome?next=${encodeURIComponent(to)}` : to, { replace: true })
   }
 
   const guestToolbar = LIVE ? (
@@ -189,6 +192,7 @@ function Pages() {
           }
         />
         <Route path="/login" element={<Login onDone={afterLogin} />} />
+        <Route path="/welcome" element={<Welcome />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/p/:id" element={<ProjectPage />} />
         <Route path="/c/:token" element={<ClientForm />} />
