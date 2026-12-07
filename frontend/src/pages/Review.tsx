@@ -36,7 +36,7 @@ function Readiness({ state }: { state: ReviewState }) {
   const pt = state.review.project_type
   const color = r.percent >= 80 ? 'bg-ok' : r.percent >= 50 ? 'bg-warn-line' : 'bg-[#c2580e]'
   return (
-    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
+    <div className="order-3 flex min-w-0 basis-full flex-wrap items-center gap-x-3 gap-y-1 lg:order-none lg:flex-1 lg:basis-auto">
       <span className="text-sm font-semibold whitespace-nowrap">Readiness {r.percent}%</span>
       <div
         className="h-2 w-28 overflow-hidden rounded-full bg-line sm:w-36"
@@ -74,7 +74,7 @@ function EvidenceSwitch({ on, onChange }: { on: boolean; onChange: (on: boolean)
       role="switch"
       aria-checked={on}
       onClick={() => onChange(!on)}
-      className="mb-2 inline-flex items-center gap-2 rounded-md text-xs font-medium text-muted hover:text-ink"
+      className="inline-flex items-center gap-2 rounded-md text-xs font-medium text-muted hover:text-ink"
       title="Show sentence numbers and how each point was checked"
     >
       <span className={`relative h-4 w-7 rounded-full transition ${on ? 'bg-brand-600' : 'bg-line'}`}>
@@ -119,8 +119,8 @@ export function Review({ state, dispatch, onNew, toolbar, questionsExtra, initia
             <Logo />
           </Link>
           <Readiness state={state} />
-          {toolbar && <div className="flex flex-wrap items-center gap-2 text-sm">{toolbar}</div>}
-          <div className="flex w-full gap-2 sm:w-auto">
+          {toolbar && <div className="ml-auto flex flex-wrap items-center gap-2 text-sm lg:ml-0">{toolbar}</div>}
+          <div className="order-4 flex w-full gap-2 sm:w-auto lg:order-none">
             <button
               type="button"
               onClick={() => copy('questions')}
@@ -158,8 +158,12 @@ export function Review({ state, dispatch, onNew, toolbar, questionsExtra, initia
         </aside>
 
         <section className="min-w-0 lg:py-6 lg:pl-8">
-          <div className="mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-line">
-            <div role="tablist" aria-label="Result views" className="-mb-px flex gap-1 overflow-x-auto">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <div
+              role="tablist"
+              aria-label="Result views"
+              className="flex gap-1 overflow-x-auto rounded-xl border border-line bg-white p-1 shadow-[0_1px_2px_rgba(16,19,42,0.04)]"
+            >
               {tabs.map((t) => (
                 <button
                   key={t.id}
@@ -169,8 +173,8 @@ export function Review({ state, dispatch, onNew, toolbar, questionsExtra, initia
                   aria-selected={tab === t.id}
                   aria-controls={`panel-${t.id}`}
                   onClick={() => setTab(t.id)}
-                  className={`border-b-2 px-3 py-2.5 text-sm font-semibold whitespace-nowrap transition ${
-                    tab === t.id ? 'border-brand-600 text-brand-600' : 'border-transparent text-muted hover:text-ink'
+                  className={`rounded-lg px-3.5 py-1.5 text-sm font-semibold whitespace-nowrap transition ${
+                    tab === t.id ? 'bg-ink text-white shadow-sm' : 'text-muted hover:bg-canvas hover:text-ink'
                   }`}
                 >
                   {t.label}
@@ -179,7 +183,7 @@ export function Review({ state, dispatch, onNew, toolbar, questionsExtra, initia
             </div>
             <div className="flex items-center gap-4">
             <EvidenceSwitch on={showEvidence} onChange={setShowEvidence} />
-            <label className="mb-2 flex items-center gap-2 text-xs text-muted">
+            <label className="flex items-center gap-2 text-xs text-muted">
               Project type
               <select
                 value={state.review.project_type}
