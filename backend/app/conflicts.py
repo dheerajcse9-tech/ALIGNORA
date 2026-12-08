@@ -79,7 +79,9 @@ DEADLINE_WORDS = re.compile(
 )
 TIMELINE_NOT = re.compile(
     r"\b(first version|phase|demo|mvp|prototype|beta|milestone|draft|testing|each|per|every|maintenance|support|"
-    r"warranty|after|ago|old|since|for the last)\b",
+    r"warranty|after|ago|old|since|for the last)\b"
+    # the client handing something over ("I will send the photos by 5 January") is not the project deadline
+    r"|\b(i|we)\s*(?:'ll|’ll|will|can|shall)?\s+(?:send|share|give|provide|hand over|email|upload)\b",
     re.I,
 )
 

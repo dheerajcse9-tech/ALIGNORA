@@ -176,3 +176,12 @@ def test_up_to_a_budget_and_only_needs_to_work_on_are_caught_by_code():
     # "Actually…" in the later sentence: a change of plan, not just a clash
     assert got["scope_change"] == ("verified", ["budget is 40,000", "go up to 60,000"])
     assert kinds("The app only needs to work on Android. Most of our users are on Android.") == []
+
+
+def test_a_date_the_client_hands_something_over_is_not_a_second_deadline():
+    text = "It must be live by 20 January 2027. I will send all the text and photos by 5 January."
+    plain = [item("a", "live by 20 January 2027", "deadline", "S1")]
+    assert found(text, plain) == []
+    # a real second deadline is still caught
+    text2 = "It must be live by 20 January. Actually we need it ready by 5 January."
+    assert [c.type for c in found(text2, plain)] == ["scope_change"]  # "actually" = a change of plan
