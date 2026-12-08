@@ -138,6 +138,7 @@ export function Review({ state, dispatch, onNew, toolbar, questionsExtra, initia
             onSelect={select}
             showEvidence={showEvidence}
             onNew={onNew}
+            conflicts={state.review.conflicts}
           />
         </aside>
 

@@ -9,6 +9,7 @@ import { shortDate } from '../lib/brief'
 import { computeReadiness } from '../lib/readiness'
 import { AssumptionTag, EditableText, ReadinessRing, VerificationBadge } from './ui'
 import { PipelineStrip } from './PipelineStrip'
+import { ConflictsPanel } from './ConflictsPanel'
 import { AlertIcon, ArrowRightIcon, CheckIcon } from './icons'
 
 interface Props {
@@ -71,12 +72,14 @@ function Summary({ review, counts, onOpenQuestions }: { review: Review; counts: 
   const r = computeReadiness(review.items)
   const missing = r.blocking.map((c) => categoryLabel(c, review.project_type).toLowerCase())
   const top = [...review.questions].sort((a, b) => a.rank - b.rank)[0]
+  const clashes = (review.conflicts ?? []).filter((c) => c.status === 'open').length
+  const hold = missing.length > 0 || clashes > 0
   return (
     <section aria-label="Summary" className="overflow-hidden rounded-2xl border border-line bg-white shadow-[0_1px_3px_rgba(16,19,42,0.05)]">
       <div className="flex items-center gap-4 p-5">
         <ReadinessRing percent={r.percent} size={64} label={`${r.settled} of ${r.total} key decisions confirmed by the client`} />
         <div className="min-w-0">
-          <h2 className="font-display text-xl leading-tight font-bold">{missing.length ? 'Don’t quote yet' : 'Ready to quote'}</h2>
+          <h2 className="font-display text-xl leading-tight font-bold">{hold ? 'Don’t quote yet' : 'Ready to quote'}</h2>
           <p className="mt-1 text-[15px] leading-snug text-muted">
             {missing.length ? (
               <>
@@ -86,6 +89,17 @@ function Summary({ review, counts, onOpenQuestions }: { review: Review; counts: 
               </>
             ) : (
               'No must-know decision is missing. '
+            )}
+            {clashes > 0 && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => document.getElementById('group-conflicts')?.scrollIntoView({ behavior: 'smooth' })}
+                  className="font-medium text-miss hover:underline"
+                >
+                  {clashes} pair{clashes > 1 ? 's' : ''} of statements contradict each other.
+                </button>{' '}
+              </>
             )}
             The client has settled {r.settled} of {r.total} key decisions.
           </p>
@@ -351,6 +365,8 @@ export function ReviewTab({ state, dispatch, selectedId, onSelect, onOpenQuestio
       <Summary review={review} counts={counts} onOpenQuestions={onOpenQuestions} />
 
       {showEvidence && review.mode === 'full' && <CheckSummary items={review.items} warnings={review.warnings} />}
+
+      <ConflictsPanel review={review} selectedId={selectedId} onSelect={onSelect} dispatch={dispatch} />
 
       {(['confirmed', 'unclear'] as const).map((l) => (
         <section key={l} id={`group-${l}`} aria-labelledby={`heading-${l}`} className="scroll-mt-24">

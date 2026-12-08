@@ -74,6 +74,7 @@ export interface Question {
   blocks: Category[]
   item_id: string | null
   priority?: Priority // older saved projects have none
+  conflict_id?: string | null // M1c: this question settles a conflict
 }
 
 export interface ChecklistItem {
@@ -94,6 +95,47 @@ export interface Step {
   secs: number | null
 }
 
+/** M1c: exact words from one sentence of the request. */
+export interface Evidence {
+  quote: string
+  sentence_id: string
+}
+
+export type ConflictType =
+  | 'functional'
+  | 'scope'
+  | 'platform'
+  | 'budget'
+  | 'timeline'
+  | 'quality'
+  | 'stakeholder'
+  | 'scope_change'
+
+export interface ConflictEvent {
+  at: string
+  action: 'found' | 'resolved' | 'dismissed' | 'reopened'
+  by: 'code' | 'ai' | 'freelancer' | 'client'
+  note: string
+}
+
+/** M1c: two statements that can't both be true. Mirrors backend Conflict. Nothing picks a winner by itself. */
+export interface Conflict {
+  id: string
+  type: ConflictType
+  status: 'open' | 'resolved' | 'dismissed'
+  certainty: 'verified' | 'potential' // proven by code from the words · noticed by the AI
+  found_by: 'code' | 'ai'
+  item_ids: string[]
+  evidence: Evidence[]
+  explanation: string
+  question: string
+  options: string[]
+  resolution: string | null
+  resolved_by: 'client' | 'freelancer' | null
+  resolved_at: string | null
+  history: ConflictEvent[]
+}
+
 export interface Review {
   project_type: ProjectType
   project_name: string
@@ -106,6 +148,7 @@ export interface Review {
   warnings: string[]
   instruction_sentences?: string[] // NFR-8: sentences that try to give orders to the AI
   steps?: Step[] // FR-26: how this review was made
+  conflicts?: Conflict[] // M1c: older saved projects have none
 }
 
 /** Brief sections. The brief is a *view* built from the items (see lib/brief.ts). */

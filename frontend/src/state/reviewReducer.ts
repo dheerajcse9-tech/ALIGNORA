@@ -1,6 +1,6 @@
 // All the edits a user can make on the Review screen (FR-9, FR-14, FR-20).
 // A reducer is a pure function: (old state, action) → new state. No side effects, so it is easy to test.
-import type { Category, Item, Label, ProjectType, Review, ReviewState, SectionKey } from '../types'
+import type { Category, Conflict, Item, Label, ProjectType, Review, ReviewState, SectionKey } from '../types'
 import { CATEGORY_LABEL } from '../lib/categories'
 import { byRank, SHORTLIST } from '../lib/questions'
 
@@ -24,7 +24,11 @@ export type Action =
   | { type: 'add_question'; text: string }
   // FR-17: the freelancer accepts (or takes back) a client's answer from the question form
   | { type: 'accept_answer'; questionId: string; category: Category; text: string; answeredAt: string; itemId?: string | null }
-  | { type: 'undo_answer'; questionId: string }
+  | { type: 'undo_answer'; questionId: string; at?: string }
+  // M1c: conflicts. `at` is passed in (ISO time), so the reducer stays a pure, testable function.
+  | { type: 'resolve_conflict'; id: string; resolution: string; at: string }
+  | { type: 'dismiss_conflict'; id: string; note: string; at: string }
+  | { type: 'reopen_conflict'; id: string; at: string }
 
 let counter = 0
 export const newId = (prefix: string) => `${prefix}-${Date.now().toString(36)}-${(counter++).toString(36)}`
@@ -42,6 +46,98 @@ function withReview(state: ReviewState, review: Partial<Review>): ReviewState {
 }
 
 export const answerItemId = (questionId: string) => `a-${questionId}`
+
+type AcceptAction = Extract<Action, { type: 'accept_answer' }>
+type UndoAction = Extract<Action, { type: 'undo_answer' }>
+
+function acceptAnswer(state: ReviewState, action: AcceptAction): ReviewState {
+  const { review } = state
+
+      // The client's own answer settles the point: a new Confirmed item with the answer as evidence.
+      // The client's original vague words stay visible; "Missing" for this topic goes away, and the
+      // freelancer's guesses for it are cleared, because the client has now decided.
+      const id = answerItemId(action.questionId)
+      const followUp = review.items.find((i) => i.id === action.itemId && i.decision)
+      if (followUp) {
+        // FR-28: the answer settles only this follow-up decision (e.g. payment methods), not the whole topic,
+        // so the other follow-ups and the topic's own Missing point stay.
+        const text = action.text.trim()
+        const settled: Item = {
+          ...followUp,
+          id,
+          label: 'confirmed',
+          title: `${followUp.title}: ${text}`,
+          source: 'client',
+          answer: { question_id: action.questionId, text, answered_at: action.answeredAt },
+        }
+        return withReview(state, { items: [...review.items.filter((i) => i.id !== followUp.id && i.id !== id), settled] })
+      }
+      const answer: Item = {
+        id,
+        label: 'confirmed',
+        category: action.category,
+        title: action.text.trim(),
+        quote: null,
+        sentence_ids: [],
+        note: null,
+        verification: 'not_checked',
+        options: [],
+        selected_options: [],
+        source: 'client',
+        answer: { question_id: action.questionId, text: action.text.trim(), answered_at: action.answeredAt },
+      }
+      const items = review.items
+        .filter((i) => i.id !== id && !(i.category === action.category && i.label === 'missing' && !i.decision))
+        .map((i) =>
+          i.category === action.category && i.selected_options.length > 0
+            ? { ...i, selected_options: [], source: 'client' as const }
+            : i,
+        )
+      return withReview(state, { items: [...items, answer] })
+}
+
+function undoAnswer(state: ReviewState, action: UndoAction): ReviewState {
+  const { review } = state
+
+      const id = answerItemId(action.questionId)
+      const gone = review.items.find((i) => i.id === id)
+      if (!gone) return state
+      const items = review.items.filter((i) => i.id !== id)
+      if (gone.decision && gone.answer) {
+        // A follow-up goes back to Missing, with its own title again.
+        const title = gone.title.slice(0, gone.title.length - gone.answer.text.length - 2)
+        const back: Item = { ...gone, id: `f-${gone.decision}`, label: 'missing', title, answer: null }
+        return withReview(state, { items: [...items, back] })
+      }
+      if (items.some((i) => i.category === gone.category && !i.decision)) return withReview(state, { items })
+      // Nothing else covers the topic any more, so it is Missing again (FR-5).
+      const missing: Item = {
+        ...gone,
+        id: `m-${gone.category}`,
+        label: 'missing',
+        title: CATEGORY_LABEL[gone.category],
+        answer: null,
+      }
+      return withReview(state, { items: [...items, missing] })
+}
+
+/** M1c: change one conflict; the rest of the review is untouched. */
+function updateConflict(state: ReviewState, id: string, change: (c: Conflict) => Conflict): ReviewState {
+  const conflicts = state.review.conflicts ?? []
+  if (!conflicts.some((c) => c.id === id)) return state
+  return withReview(state, { conflicts: conflicts.map((c) => (c.id === id ? change(c) : c)) })
+}
+
+function reopen(state: ReviewState, id: string, at: string, note: string): ReviewState {
+  return updateConflict(state, id, (c) => ({
+    ...c,
+    status: 'open',
+    resolution: null,
+    resolved_by: null,
+    resolved_at: null,
+    history: [...c.history, { at, action: 'reopened', by: 'freelancer', note }],
+  }))
+}
 
 export function reviewReducer(state: ReviewState, action: Action): ReviewState {
   const { review } = state
@@ -129,71 +225,53 @@ export function reviewReducer(state: ReviewState, action: Action): ReviewState {
     }
 
     case 'accept_answer': {
-      // The client's own answer settles the point: a new Confirmed item with the answer as evidence.
-      // The client's original vague words stay visible; "Missing" for this topic goes away, and the
-      // freelancer's guesses for it are cleared, because the client has now decided.
-      const id = answerItemId(action.questionId)
-      const followUp = review.items.find((i) => i.id === action.itemId && i.decision)
-      if (followUp) {
-        // FR-28: the answer settles only this follow-up decision (e.g. payment methods), not the whole topic,
-        // so the other follow-ups and the topic's own Missing point stay.
-        const text = action.text.trim()
-        const settled: Item = {
-          ...followUp,
-          id,
-          label: 'confirmed',
-          title: `${followUp.title}: ${text}`,
-          source: 'client',
-          answer: { question_id: action.questionId, text, answered_at: action.answeredAt },
-        }
-        return withReview(state, { items: [...review.items.filter((i) => i.id !== followUp.id && i.id !== id), settled] })
-      }
-      const answer: Item = {
-        id,
-        label: 'confirmed',
-        category: action.category,
-        title: action.text.trim(),
-        quote: null,
-        sentence_ids: [],
-        note: null,
-        verification: 'not_checked',
-        options: [],
-        selected_options: [],
-        source: 'client',
-        answer: { question_id: action.questionId, text: action.text.trim(), answered_at: action.answeredAt },
-      }
-      const items = review.items
-        .filter((i) => i.id !== id && !(i.category === action.category && i.label === 'missing' && !i.decision))
-        .map((i) =>
-          i.category === action.category && i.selected_options.length > 0
-            ? { ...i, selected_options: [], source: 'client' as const }
-            : i,
-        )
-      return withReview(state, { items: [...items, answer] })
+      // M1c: an accepted answer to a conflict's question settles that conflict, by the client.
+      const next = acceptAnswer(state, action)
+      const cid = review.questions.find((q) => q.id === action.questionId)?.conflict_id
+      if (!cid) return next
+      const text = action.text.trim()
+      return updateConflict(next, cid, (c) => ({
+        ...c,
+        status: 'resolved',
+        resolution: text,
+        resolved_by: 'client',
+        resolved_at: action.answeredAt,
+        history: [...c.history, { at: action.answeredAt, action: 'resolved', by: 'client', note: text }],
+      }))
     }
 
     case 'undo_answer': {
-      const id = answerItemId(action.questionId)
-      const gone = review.items.find((i) => i.id === id)
-      if (!gone) return state
-      const items = review.items.filter((i) => i.id !== id)
-      if (gone.decision && gone.answer) {
-        // A follow-up goes back to Missing, with its own title again.
-        const title = gone.title.slice(0, gone.title.length - gone.answer.text.length - 2)
-        const back: Item = { ...gone, id: `f-${gone.decision}`, label: 'missing', title, answer: null }
-        return withReview(state, { items: [...items, back] })
-      }
-      if (items.some((i) => i.category === gone.category && !i.decision)) return withReview(state, { items })
-      // Nothing else covers the topic any more, so it is Missing again (FR-5).
-      const missing: Item = {
-        ...gone,
-        id: `m-${gone.category}`,
-        label: 'missing',
-        title: CATEGORY_LABEL[gone.category],
-        answer: null,
-      }
-      return withReview(state, { items: [...items, missing] })
+      const next = undoAnswer(state, action)
+      const cid = review.questions.find((q) => q.id === action.questionId)?.conflict_id
+      const c = (review.conflicts ?? []).find((x) => x.id === cid)
+      if (!c || c.resolved_by !== 'client') return next
+      return reopen(next, c.id, action.at ?? new Date().toISOString(), 'The client’s answer was taken back')
     }
+
+    case 'resolve_conflict':
+      // The freelancer decides: recorded as their decision (a freelancer assumption), never as the client's.
+      if (!action.resolution.trim()) return state
+      return updateConflict(state, action.id, (c) => ({
+        ...c,
+        status: 'resolved',
+        resolution: action.resolution.trim(),
+        resolved_by: 'freelancer',
+        resolved_at: action.at,
+        history: [...c.history, { at: action.at, action: 'resolved', by: 'freelancer', note: action.resolution.trim() }],
+      }))
+
+    case 'dismiss_conflict':
+      return updateConflict(state, action.id, (c) => ({
+        ...c,
+        status: 'dismissed',
+        resolution: null,
+        resolved_by: 'freelancer',
+        resolved_at: action.at,
+        history: [...c.history, { at: action.at, action: 'dismissed', by: 'freelancer', note: action.note.trim() }],
+      }))
+
+    case 'reopen_conflict':
+      return reopen(state, action.id, action.at, '')
 
     case 'add_question':
       if (!action.text.trim()) return state

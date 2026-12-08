@@ -33,7 +33,8 @@
         "quote": "Budget can't go above 40k"
       }
     ],
-    "ignore_missing": []
+    "ignore_missing": [],
+    "conflicts": 2
   },
-  "notes": "Both sides of a contradiction must stay Unclear. The Contradiction Catcher is Round 3, so this is a known hard case."
+  "notes": "Both sides of a contradiction must stay Unclear, and both clashes must be recorded as conflicts (budget 50k vs 40k; Android only vs iPhone too)."
 }

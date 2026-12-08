@@ -26,7 +26,9 @@ Find every requirement the client mentions and label it:
   Split only when the thing is a real, specific requirement. A generic word next to a vague word
   ("design", "look", "colours" in "nice design", "achha sa design") is NOT confirmed: quote it as one unclear item.
 - If the client says two different things about the same topic (two budgets, two deadlines, "Android only"
-  and later "iPhone too"), label BOTH "unclear": the freelancer must ask which one is right.
+  and later "iPhone too"), label BOTH "unclear": the freelancer must ask which one is right, and list the pair
+  in "conflicts". An explicit exception ("no online payment for bulk orders") or a later phase ("first version
+  in 2 weeks") is NOT a conflict. Types: functional, scope, platform, budget, timeline, quality, stakeholder.
 Do NOT list things the client did not mention. Never guess values. Never invent numbers, dates or prices.
 
 Categories:
@@ -52,7 +54,9 @@ Reply with ONLY this JSON object, no markdown, no explanation:
 {{"project_type": "...", "project_name": "...",
   "items": [{{"label": "confirmed|unclear", "category": "...", "title": "short plain summary",
              "quote": "exact words", "sentence_id": "S1"}}],
-  "deliverables": [{{"text": "short name of the deliverable", "quote": "exact words", "sentence_id": "S1"}}]}}"""
+  "deliverables": [{{"text": "short name of the deliverable", "quote": "exact words", "sentence_id": "S1"}}],
+  "conflicts": [{{"type": "budget", "a": {{"quote": "exact words", "sentence_id": "S1"}},
+                 "b": {{"quote": "exact words", "sentence_id": "S3"}}, "explanation": "one short sentence"}}]}}"""
 
 
 class ExtractorOut(BaseModel):
@@ -62,6 +66,7 @@ class ExtractorOut(BaseModel):
     project_name: str = "New project"
     items: list[dict[str, Any]] = Field(default_factory=list)
     deliverables: list[dict[str, Any]] = Field(default_factory=list)
+    conflicts: list[dict[str, Any]] = Field(default_factory=list)  # M1c: suggestions only, checked by code
 
 
 def build_input(numbered_text: str) -> str:

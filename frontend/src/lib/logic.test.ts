@@ -8,7 +8,7 @@ import { validateRequest, MAX_CHARS } from './api'
 import { SAMPLES } from './samples'
 import { initialState, reviewReducer } from '../state/reviewReducer'
 import { byRank, splitQuestions, SHORTLIST } from './questions'
-import type { Item } from '../types'
+import type { Conflict, Item } from '../types'
 
 const cafe = () => initialState(mockReview(SAMPLES[0].text))
 const fest = () => initialState(mockReview(SAMPLES[1].text))
@@ -280,5 +280,77 @@ describe('Follow-up decisions and the question shortlist (FR-28, FR-29)', () => 
       answeredAt: '2026-12-08T10:00:00Z',
     })
     expect(s.review.items.filter((i) => i.decision).map((i) => i.id)).toEqual(['f-payment-methods', 'f-refunds'])
+  })
+})
+
+describe('Conflict records (M1c)', () => {
+  const at = '2026-12-08T10:00:00Z'
+  const withConflict = () => {
+    const s = cafe()
+    const conflict: Conflict = {
+      id: 'k1',
+      type: 'budget',
+      status: 'open',
+      certainty: 'verified',
+      found_by: 'code',
+      item_ids: [],
+      evidence: [
+        { quote: 'Budget around 50k', sentence_id: 'S1' },
+        { quote: "can't go above 40k", sentence_id: 'S2' },
+      ],
+      explanation: 'Two different budgets.',
+      question: 'Which budget should I plan for?',
+      options: ['Budget around 50k', "can't go above 40k"],
+      resolution: null,
+      resolved_by: null,
+      resolved_at: null,
+      history: [{ at, action: 'found', by: 'code', note: '' }],
+    }
+    const q = { id: 'qk', rank: 0, text: conflict.question, why_it_matters: '', options: [], blocks: ['budget' as const], item_id: null, conflict_id: 'k1' }
+    return { ...s, review: { ...s.review, conflicts: [conflict], questions: [q, ...s.review.questions] } }
+  }
+
+  it("the freelancer's decision is recorded as theirs, with history; reopen keeps the history", () => {
+    let s = reviewReducer(withConflict(), { type: 'resolve_conflict', id: 'k1', resolution: '45k', at })
+    let c = s.review.conflicts![0]
+    expect(c).toMatchObject({ status: 'resolved', resolution: '45k', resolved_by: 'freelancer', resolved_at: at })
+    expect(computeReadiness(s.review.items)).toEqual(computeReadiness(cafe().review.items)) // not the client's word
+    expect(briefToMarkdown(s)).toContain('freelancer decision, not confirmed by the client: 45k')
+    s = reviewReducer(s, { type: 'reopen_conflict', id: 'k1', at })
+    c = s.review.conflicts![0]
+    expect(c).toMatchObject({ status: 'open', resolution: null, resolved_by: null })
+    expect(c.history.map((h) => h.action)).toEqual(['found', 'resolved', 'reopened'])
+  })
+
+  it('an empty decision is ignored; "not a conflict" keeps both statements and the reason', () => {
+    const s0 = withConflict()
+    expect(reviewReducer(s0, { type: 'resolve_conflict', id: 'k1', resolution: '  ', at })).toBe(s0)
+    const s = reviewReducer(s0, { type: 'dismiss_conflict', id: 'k1', note: 'Different products', at })
+    const c = s.review.conflicts![0]
+    expect(c.status).toBe('dismissed')
+    expect(c.evidence).toHaveLength(2)
+    expect(c.history.at(-1)).toMatchObject({ action: 'dismissed', by: 'freelancer', note: 'Different products' })
+  })
+
+  it("the client's accepted answer settles the conflict as the client's; undo reopens it", () => {
+    let s = reviewReducer(withConflict(), {
+      type: 'accept_answer',
+      questionId: 'qk',
+      category: 'budget',
+      text: '45k',
+      answeredAt: at,
+    })
+    expect(s.review.conflicts![0]).toMatchObject({ status: 'resolved', resolved_by: 'client', resolution: '45k' })
+    expect(briefToMarkdown(s)).toContain('settled by the client: 45k')
+    s = reviewReducer(s, { type: 'undo_answer', questionId: 'qk', at })
+    expect(s.review.conflicts![0].status).toBe('open')
+    expect(s.review.conflicts![0].history.at(-1)?.note).toContain('taken back')
+  })
+
+  it('an old saved project without conflicts still works', () => {
+    const s = cafe()
+    expect(s.review.conflicts).toBeUndefined()
+    expect(reviewReducer(s, { type: 'reopen_conflict', id: 'k1', at })).toBe(s)
+    expect(briefToMarkdown(s)).not.toContain('Conflicting statements')
   })
 })

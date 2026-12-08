@@ -54,6 +54,25 @@ export function briefToMarkdown(state: ReviewState): string {
     lines.push('')
   }
 
+  // M1c: statements that can't both be true, and who settled them
+  const conflicts = review.conflicts ?? []
+  if (conflicts.length > 0) {
+    lines.push('## Conflicting statements')
+    for (const c of conflicts) {
+      const pair = c.evidence.map((e) => `“${e.quote}” (${e.sentence_id})`).join(' vs ')
+      const state =
+        c.status === 'open'
+          ? 'not settled yet: ask the client'
+          : c.status === 'dismissed'
+            ? 'marked as not a conflict'
+            : c.resolved_by === 'client'
+              ? `settled by the client: ${c.resolution}`
+              : `freelancer decision, not confirmed by the client: ${c.resolution}`
+      lines.push(`- ${pair}: ${state}`)
+    }
+    lines.push('')
+  }
+
   lines.push('## Original request')
   for (const s of review.sentences) lines.push(`> ${s.id}: ${s.text}`)
   lines.push('', '_Prepared with ALIGNORA: every confirmed point quotes the client’s own words._')

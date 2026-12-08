@@ -18,6 +18,7 @@ from .agents.gaps import add_missing, infer_platform
 from .atomic import split_compound
 from .categories import LABEL, PRIORITY
 from .config import Settings
+from .conflicts import find_conflicts, mark_items
 from .followups import add_followups
 from .injection import WARNING as INSTRUCTION_WARNING
 from .injection import distrust, instruction_sentences
@@ -25,7 +26,7 @@ from .llm.provider import LLMError, LLMProvider, call_json
 from .preprocess import numbered, preprocess
 from .referee import check_quote
 from .rules import apply_vague_rules
-from .schemas import Item, ProjectType, Review, Sentence
+from .schemas import Conflict, Item, ProjectType, Review, Sentence
 from .steps import Emit, Tracker, plural
 
 log = logging.getLogger("alignora.pipeline")
@@ -57,11 +58,12 @@ def guess_project_type(text: str) -> ProjectType:
     return "other"
 
 
-def gaps_detail(items: list[Item]) -> str:
+def gaps_detail(items: list[Item], conflicts: list[Conflict] = ()) -> str:
     gaps = sum(i.label == "missing" and not i.decision for i in items)
     follow = sum(bool(i.decision) for i in items)
     detail = f"{plural(gaps, 'decision')} not mentioned at all"
-    return detail + (f" · {plural(follow, 'follow-up decision')} for what the client asked" if follow else "")
+    detail += f" · {plural(follow, 'follow-up decision')} for what the client asked" if follow else ""
+    return detail + (f" · {plural(len(conflicts), 'conflicting statement')}" if conflicts else "")
 
 
 def _order(items: list[Item], sentences: list[Sentence]) -> list[Item]:
@@ -86,21 +88,23 @@ def partial_review(
     flagged = instruction_sentences(sentences)
     track.skip("referee", "No AI points to check")
     track.start("gaps")
+    conflicts = find_conflicts(sentences, [], skip=set(flagged))  # code rules still work without the AI
     items = add_missing(distrust(apply_vague_rules([], sentences, new_id), flagged), ptype)
     items = add_followups(items, sentences, set(flagged))
-    track.end("gaps", gaps_detail(items))
+    track.end("gaps", gaps_detail(items, conflicts))
     track.skip("checker", "AI unavailable right now")
-    questions = clarifier.build_questions(items, [])
+    questions = clarifier.build_questions(items, [], conflicts)
     track.end("questions", f"{plural(len(questions), 'question')} from ready-made templates", "skipped")
     track.end("brief", "Built from the rules only · try again in a minute for the full review")
     return Review(
         project_type=ptype,
         project_name="New project",
-        summary=build_summary("New project", items),
+        summary=build_summary("New project", items, conflicts),
         sentences=sentences,
         items=_order(items, sentences),
         questions=questions,
         deliverables=[],
+        conflicts=conflicts,
         mode="partial",
         warnings=[PARTIAL_WARNING] + ([INSTRUCTION_WARNING] if flagged else []),
         instruction_sentences=flagged,
@@ -262,6 +266,9 @@ async def run_review(
     if flagged:
         items = distrust(items, flagged)
         warnings.append(INSTRUCTION_WARNING)
+    # M1c: statements that can't both be true. Their points can't stay Confirmed (before the second check).
+    conflicts = find_conflicts(sentences, items, ext.conflicts, skip=set(flagged))
+    items = mark_items(items, conflicts)
     checked = f"Checked {plural(len(ext.items), 'quote')} · " + (
         f"rejected {rejected} not found in the message" if rejected else "all found in the message"
     )
@@ -269,7 +276,7 @@ async def run_review(
     track.start("gaps")
     items = add_missing(items, ptype)
     items = add_followups(items, sentences, set(flagged))
-    track.end("gaps", gaps_detail(items))
+    track.end("gaps", gaps_detail(items, conflicts))
 
     # 3. Verifier (Model B, backup C) and Clarifier (Model A) in parallel
     claims = [
@@ -277,7 +284,7 @@ async def run_review(
         for i in items
         if i.label == "confirmed"
     ]
-    open_now = clarifier.to_draft(items)
+    open_now = clarifier.to_draft(items, conflicts)
 
     async def nothing():
         return None
@@ -338,7 +345,7 @@ async def run_review(
     track.start("brief")
     name = " ".join(ext.project_name.split())[:60] or "New project"
     items = _order(items, sentences)
-    questions = clarifier.build_questions(items, drafted)
+    questions = clarifier.build_questions(items, drafted, conflicts)
     deliverables = build_deliverables(deliverable_names, items)
     track.end(
         "brief",
@@ -347,11 +354,12 @@ async def run_review(
     review = Review(
         project_type=ptype,
         project_name=name,
-        summary=build_summary(name, items),
+        summary=build_summary(name, items, conflicts),
         sentences=sentences,
         items=items,
         questions=questions,
         deliverables=deliverables,
+        conflicts=conflicts,
         mode="full",
         warnings=warnings,
         instruction_sentences=flagged,

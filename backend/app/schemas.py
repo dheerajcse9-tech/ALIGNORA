@@ -64,6 +64,52 @@ class Item(BaseModel):
     part_of: str | None = None  # M1b: the client's whole phrase this point was split from (e.g. a list of features)
 
 
+ConflictType = Literal[
+    "functional", "scope", "platform", "budget", "timeline", "quality", "stakeholder", "scope_change"
+]  # fmt: skip
+
+
+class Evidence(BaseModel):
+    """M1c: exact words from one sentence of the request."""
+
+    quote: str
+    sentence_id: str
+
+
+class ConflictEvent(BaseModel):
+    """M1c: one step in a conflict's history (never deleted)."""
+
+    at: str  # ISO date-time
+    action: Literal["found", "resolved", "dismissed", "reopened"]
+    by: Literal["code", "ai", "freelancer", "client"]
+    note: str = ""
+
+
+class Conflict(BaseModel):
+    """M1c: two statements that can't both be true. Separate from the labels; nothing picks a winner by itself.
+
+    certainty: "verified" = proven by code from the words (two amounts, "Android only" + "iPhone too");
+               "potential" = noticed by the AI, both quotes checked by code, the clash itself not proven.
+    status: open → resolved (by the client's accepted answer, or the freelancer's decision) or dismissed
+            ("not a conflict"); it can be reopened. Every change is added to `history`.
+    """
+
+    id: str
+    type: ConflictType
+    status: Literal["open", "resolved", "dismissed"] = "open"
+    certainty: Literal["verified", "potential"]
+    found_by: Literal["code", "ai"]
+    item_ids: list[str] = Field(default_factory=list)  # the points on each side
+    evidence: list[Evidence]  # both statements, in reading order
+    explanation: str
+    question: str  # the one question that settles it
+    options: list[str] = Field(default_factory=list)
+    resolution: str | None = None
+    resolved_by: Literal["client", "freelancer"] | None = None
+    resolved_at: str | None = None
+    history: list[ConflictEvent] = Field(default_factory=list)
+
+
 class Question(BaseModel):
     id: str
     rank: int
@@ -73,6 +119,7 @@ class Question(BaseModel):
     blocks: list[Category] = Field(default_factory=list)
     item_id: str | None = None
     priority: Literal["essential", "important", "refinement"] = "important"  # FR-29
+    conflict_id: str | None = None  # M1c: this question settles a conflict
 
 
 class ChecklistItem(BaseModel):
@@ -108,6 +155,7 @@ class Review(BaseModel):
     warnings: list[str] = Field(default_factory=list)
     instruction_sentences: list[str] = Field(default_factory=list)  # NFR-8: sentences that try to order the AI
     steps: list[Step] = Field(default_factory=list)  # FR-26: how this review was made
+    conflicts: list[Conflict] = Field(default_factory=list)  # M1c: statements that can't both be true
 
 
 class ReviewRequest(BaseModel):

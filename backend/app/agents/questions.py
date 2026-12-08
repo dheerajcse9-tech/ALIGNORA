@@ -7,14 +7,17 @@ Follow-up decisions (FR-28) use their own plain, ready-made questions.
 """
 
 import json
+from collections.abc import Sequence
 
 from pydantic import BaseModel, Field
 
 from ..categories import PRIORITY, WHY
+from ..conflicts import TOPIC
 from ..followups import DECISIONS, Priority
-from ..schemas import Item, ProjectType, Question
+from ..schemas import Conflict, Item, ProjectType, Question
 from ..vague_words import BUDGET, DEADLINE
 
+CONFLICT_WHY = "These two statements can’t both be true, so the price and plan depend on the answer."
 SHORTLIST = 8  # FR-7: 5–8 questions are sent first
 
 # What blocks scope, price and schedule is essential; what shapes delivery is important; the rest refines.
@@ -100,23 +103,30 @@ def open_items(items: list[Item]) -> list[Item]:
     return sorted(chosen, key=lambda i: PRIORITY.index(i.category))
 
 
-def priority_of(item: Item) -> Priority:
+def priority_of(item: Item | Conflict) -> Priority:
+    if isinstance(item, Conflict):
+        return "important" if item.type in ("quality", "stakeholder") else "essential"
     if item.decision and item.decision in DECISIONS:
         return DECISIONS[item.decision].priority
     return LEVEL[item.category]
 
 
-def ranked_open(items: list[Item]) -> list[Item]:
-    """Every open decision, by level; within a level, category questions (in PRIORITY order) come before
-    follow-ups, so deadline, scope, platform and budget stay on top."""
+def ranked_open(items: list[Item], conflicts: Sequence[Conflict] = ()) -> list[Item | Conflict]:
+    """Every open decision, by level. Within a level: conflicts first (they block quoting), then category
+    questions in PRIORITY order, then follow-ups, so deadline, scope, platform and budget stay on top.
+    A point that is one side of an open conflict is asked about through the conflict's question, not twice."""
+    open_conflicts = [c for c in conflicts if c.status == "open"]
+    in_conflict = {i for c in open_conflicts for i in c.item_ids}
     followups = [i for i in items if i.decision and i.label != "confirmed"]
-    both = open_items(items) + followups
-    return [i for level in LEVELS for i in both if priority_of(i) == level]
+    plain = [i for i in open_items(items) if i.id not in in_conflict]
+    both: list[Item | Conflict] = [*open_conflicts, *plain, *followups]
+    return [e for level in LEVELS for e in both if priority_of(e) == level]
 
 
-def to_draft(items: list[Item]) -> list[Item]:
-    """The category questions in the shortlist: the AI rewords only these (follow-ups have ready wording)."""
-    return [i for i in ranked_open(items)[:SHORTLIST] if not i.decision]
+def to_draft(items: list[Item], conflicts: Sequence[Conflict] = ()) -> list[Item]:
+    """The category questions in the shortlist: the AI rewords only these (follow-ups and conflicts have ready,
+    code-built wording)."""
+    return [e for e in ranked_open(items, conflicts)[:SHORTLIST] if isinstance(e, Item) and not e.decision]
 
 
 def build_input(numbered_text: str, project_type: ProjectType, items: list[Item]) -> str:
@@ -151,10 +161,26 @@ def _clean(d: Drafted) -> tuple[str, list[str]] | None:
     return text, options
 
 
-def build_questions(items: list[Item], drafted: list[Drafted]) -> list[Question]:
+def build_questions(items: list[Item], drafted: list[Drafted], conflicts: Sequence[Conflict] = ()) -> list[Question]:
     by_id = {d.item_id: d for d in drafted}
     questions: list[Question] = []
-    for rank, item in enumerate(ranked_open(items), start=1):
+    for rank, entry in enumerate(ranked_open(items, conflicts), start=1):
+        if isinstance(entry, Conflict):
+            questions.append(
+                Question(
+                    id=f"q{rank}",
+                    rank=rank,
+                    text=entry.question,
+                    why_it_matters=CONFLICT_WHY,
+                    options=list(entry.options),
+                    blocks=TOPIC.get(entry.type, ["features"])[:1],
+                    item_id=entry.item_ids[0] if entry.item_ids else None,
+                    priority=priority_of(entry),
+                    conflict_id=entry.id,
+                )
+            )
+            continue
+        item = entry
         if item.decision and item.decision in DECISIONS:
             d = DECISIONS[item.decision]
             text, options, why = d.question, list(d.options), d.why

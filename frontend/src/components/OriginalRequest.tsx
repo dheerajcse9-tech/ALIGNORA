@@ -1,7 +1,7 @@
 // FR-2 + FR-12: the original request, numbered S1..Sn, always visible.
 // Quotes are highlighted; the selected item's words get a strong outline (Evidence Lock).
 import { useEffect, useRef } from 'react'
-import type { Item, Sentence } from '../types'
+import type { Conflict, Item, Sentence } from '../types'
 import { segmentSentence } from '../lib/evidence'
 import { ArrowLeftIcon, ShieldIcon } from './icons'
 
@@ -18,9 +18,10 @@ interface Props {
   onSelect: (id: string) => void
   showEvidence: boolean
   onNew?: () => void
+  conflicts?: Conflict[]
 }
 
-export function OriginalRequest({ sentences, items, selectedId, onSelect, showEvidence, onNew }: Props) {
+export function OriginalRequest({ sentences, items, selectedId, onSelect, showEvidence, onNew, conflicts = [] }: Props) {
   const selectedRef = useRef<HTMLElement | null>(null)
 
   useEffect(() => {
@@ -29,8 +30,14 @@ export function OriginalRequest({ sentences, items, selectedId, onSelect, showEv
 
   const selected = items.find((i) => i.id === selectedId)
   // FR-28: a follow-up decision has no quote of its own; show the sentence that made it relevant.
-  const sourceIds = selected?.sentence_ids.length ? selected.sentence_ids : (selected?.because?.sentence_ids ?? [])
-  const byBecause = !!selected && selected.sentence_ids.length === 0 && sourceIds.length > 0
+  // M1c: a conflict shows both of its sentences.
+  const conflict = conflicts.find((c) => c.id === selectedId)
+  const sourceIds = conflict
+    ? conflict.evidence.map((e) => e.sentence_id)
+    : selected?.sentence_ids.length
+      ? selected.sentence_ids
+      : (selected?.because?.sentence_ids ?? [])
+  const byBecause = (!!conflict || (!!selected && selected.sentence_ids.length === 0)) && sourceIds.length > 0
 
   return (
     <section aria-labelledby="original-heading" className="flex h-full flex-col">

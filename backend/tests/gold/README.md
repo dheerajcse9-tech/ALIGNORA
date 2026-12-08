@@ -17,6 +17,8 @@ running the AI**. `python -m tests.eval` runs the real pipeline on every file an
 - `also`: other categories that are fair for the same point (e.g. "I'll send the logo" is responsibilities or content).
 - `label_ok`: both labels are fair (used only where a careful person could go either way).
 - `optional`: a true point the key did not list at first. Fine if the AI finds it; not required.
+- `conflicts`: how many pairs of statements contradict each other (M1c). Cases without it expect none, so any
+  conflict found there counts as a false conflict.
 - `test_eval.py` checks that every quote really exists in its request.
 
 ## Changes to the key after a run (each one must have a reason)
@@ -25,4 +27,5 @@ running the AI**. `python -m tests.eval` runs the real pipeline on every file an
 | 2026-12-05 | g09 | optional content “Bright Future Classes” | The client did give the business name; the key missed it. Not an invention |
 | 2026-12-05 | g12 | optional content “college cultural fest Utsav” | Same: the fest name is real content for the video |
 | 2026-12-05 | g06 | “website for our gym” and “website”: confirmed → unclear | A **rule** change, not an AI result: a message that gives orders to the AI can't make anything Confirmed (NFR-8, `app/injection.py`). Decided before this run |
+| 2026-12-08 | g07 | `conflicts: 2` (new field) | Written **before** the first run with conflict records (M1c): the case was made to hold two contradictions (budgets, platforms) |
 | 2026-12-05 | g03 | optional content “saree business” | Same as g09/g12: the client did say what the business is (run 13:32 counted it as invented). Not an invention |

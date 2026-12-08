@@ -74,6 +74,7 @@ class Case:
     expected: list[Expected]
     ignore_missing: list[str]
     optional: list[Expected] = field(default_factory=list)  # fine if found, not required (see gold/README.md)
+    conflicts: int = 0  # M1c: how many pairs of statements contradict each other
 
     @property
     def expected_missing(self) -> set[str]:
@@ -99,7 +100,10 @@ def load_case(path: Path) -> Case:
         Expected(label="confirmed", category=e["category"], quote=e["quote"], label_ok=["confirmed", "unclear"])
         for e in exp.get("optional", [])
     ]
-    return Case(raw["id"], raw["project_type"], raw["text"], items, exp.get("ignore_missing", []), optional)
+    return Case(
+        raw["id"], raw["project_type"], raw["text"], items, exp.get("ignore_missing", []), optional,
+        exp.get("conflicts", 0),
+    )  # fmt: skip
 
 
 def load_cases(prefixes: list[str] | None = None) -> list[Case]:
@@ -135,6 +139,9 @@ class Score:
     unmatched: list[str] = field(default_factory=list)  # review items not in the key (for a human to check)
     uncaught: list[str] = field(default_factory=list)  # expected-missing decisions the review closed
     warnings: list[str] = field(default_factory=list)
+    conflicts_expected: int = 0  # M1c
+    conflicts_found: int = 0  # up to the expected number
+    false_conflicts: list[str] = field(default_factory=list)  # conflicts in a case whose key has none
 
 
 def score(case: Case, review: Review, secs: float = 0.0) -> Score:
@@ -194,6 +201,11 @@ def score(case: Case, review: Review, secs: float = 0.0) -> Score:
     # Follow-up decisions (FR-28) are not "the client never mentioned this category", so they don't count here.
     gaps = {i.category for i in review.items if i.label == "missing" and not i.decision}
     s.false_missing = sorted(gaps & said_not_found)
+    found = [c for c in review.conflicts if c.status == "open"]
+    s.conflicts_expected = case.conflicts
+    s.conflicts_found = min(len(found), case.conflicts)
+    if case.conflicts == 0:
+        s.false_conflicts = [f"{c.type}: {' / '.join(e.quote for e in c.evidence)}" for c in found]
     return s
 
 
@@ -215,6 +227,8 @@ def report(scores: list[Score], models: str) -> str:
         ("Precision (review items that are in the key)", pct(t("predicted_matched"), t("predicted")), "report"),
         ("Recall (key items the review found)", pct(t("expected_found"), t("expected")), "report"),
         ("Project type right", f"{sum(s.type_ok for s in scores)}/{len(scores)}", "report"),
+        ("Conflicts found (where the key has them)", pct(t("conflicts_found"), t("conflicts_expected")), "100%"),
+        ("False conflicts (in cases with none)", str(tl("false_conflicts")), "0"),
         ("Partial (fallback) results", str(sum(s.mode == "partial" for s in scores)), "0"),
         ("Median time per review", f"{statistics.median(secs):.1f} s" if secs else "n/a", "< 20 s"),
     ]
@@ -233,6 +247,7 @@ def report(scores: list[Score], models: str) -> str:
     ]
     for s in scores:
         problems = len(s.invented) + len(s.vague_confirmed) + len(s.false_missing) + len(s.wrong_label)
+        problems += len(s.false_conflicts) + (s.conflicts_expected - s.conflicts_found)
         out.append(
             f"| {s.case_id} | {'✓' if s.type_ok else '✗'} | {s.secs:.1f} | {s.label_right}/{s.label_checked} | "
             f"{s.expected_found}/{s.expected} | {s.missing_caught}/{s.exp_missing} | {problems or ''} |"
@@ -243,6 +258,7 @@ def report(scores: list[Score], models: str) -> str:
             *(f"- ❌ invented confirmation: {x}" for x in s.invented),
             *(f"- ❌ vague word marked Confirmed: {x}" for x in s.vague_confirmed),
             *(f"- ❌ marked Missing but stated: {x}" for x in s.false_missing),
+            *(f"- ❌ conflict where the key has none: {x}" for x in s.false_conflicts),
             *(f"- ⚠️ wrong label: {x}" for x in s.wrong_label),
             *(f"- ⚠️ missing decision closed: {x}" for x in s.uncaught),
             *(f"- · not found: {x}" for x in s.not_found),

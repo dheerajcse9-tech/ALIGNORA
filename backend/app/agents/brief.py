@@ -5,10 +5,12 @@ so user edits update them instantly. The summary is built by code from confirmed
 so it cannot contain an invented fact.
 """
 
-from ..schemas import ChecklistItem, Item
+from collections.abc import Sequence
+
+from ..schemas import ChecklistItem, Conflict, Item
 
 
-def build_summary(project_name: str, items: list[Item]) -> str:
+def build_summary(project_name: str, items: list[Item], conflicts: Sequence[Conflict] = ()) -> str:
     confirmed = [i.title for i in items if i.label == "confirmed"]
     unclear = sum(1 for i in items if i.label == "unclear")
     missing = sum(1 for i in items if i.label == "missing" and not i.decision)
@@ -19,6 +21,9 @@ def build_summary(project_name: str, items: list[Item]) -> str:
     if follow:
         still += f", plus {follow} follow-up decision{'s' * (follow != 1)} for what the client asked"
     parts.append(still + ".")
+    clash = sum(c.status == "open" for c in conflicts)
+    if clash:
+        parts.append(f"{clash} pair{'s' * (clash != 1)} of statements contradict each other: ask before quoting.")
     return " ".join(parts)
 
 
