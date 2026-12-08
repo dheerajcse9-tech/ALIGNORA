@@ -4,7 +4,7 @@ import type { ReviewState } from '../types'
 import { buildBrief, shortDate } from './brief'
 import { computeReadiness } from './readiness'
 import { categoryLabel } from './categories'
-import { splitQuestions } from './questions'
+import { splitForReview } from './questions'
 
 export function briefToMarkdown(state: ReviewState): string {
   const brief = buildBrief(state)
@@ -83,7 +83,7 @@ export function questionsToMarkdown(state: ReviewState): string {
   const { review } = state
   const name = state.edits.projectName ?? review.project_name
   const lines = [`Hi! A few quick questions about the ${name}, so I can quote and plan it correctly:`, '']
-  const questions = splitQuestions(review.questions).shortlist // FR-29: send the shortlist; the rest can wait
+  const questions = splitForReview(review).shortlist // FR-29: the shortlist; M2: answered questions aren't sent again
   questions.forEach((q, n) => {
     lines.push(`${n + 1}. ${q.text}`)
     if (q.options.length > 0) lines.push(`   Options: ${q.options.join(' / ')}`)

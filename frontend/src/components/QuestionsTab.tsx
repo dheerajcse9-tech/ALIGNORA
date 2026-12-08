@@ -1,14 +1,15 @@
 // FR-7: ranked questions for the client. Edit, reorder, remove, add, copy.
 // FR-29: every open decision has a question. The first 8 are the shortlist (copied and sent to the client);
 // the rest sit under "Other decisions to clarify", still editable, and can be moved into the shortlist.
-// FR-17: on a saved project, the client's answers from the question form show under each question.
+// FR-17 + M2: on a saved project, each question shows the client's answers, their status and the actions.
+// Answered questions leave the shortlist (they are not sent again) and are listed under "Answered".
 import { useState, type ReactNode } from 'react'
-import type { Category, Priority, Question, ReviewState } from '../types'
-import { answerItemId, type Action } from '../state/reviewReducer'
-import { answerText, type ClientAnswer } from '../lib/clientForm'
-import { shortDate } from '../lib/brief'
+import type { Priority, Question, ReviewState } from '../types'
+import type { Action } from '../state/reviewReducer'
+import type { Thread } from '../lib/answers'
 import { categoryLabel } from '../lib/categories'
-import { splitQuestions } from '../lib/questions'
+import { splitForReview } from '../lib/questions'
+import { AnswerThread } from './AnswerThread'
 import { EditableText } from './ui'
 import { CopyIcon, DownIcon, PlusIcon, TrashIcon, UpIcon } from './icons'
 
@@ -16,60 +17,10 @@ interface Props {
   state: ReviewState
   dispatch: (a: Action) => void
   onCopy: () => void
-  /** Saved projects: the "send to client" panel, and the client's answers by question id. */
-  client?: { panel: ReactNode; answers: Record<string, { answer: ClientAnswer; answeredAt: string }> }
+  /** Saved projects: the "send to client" panel, and each question's answer thread (M2). */
+  client?: { panel: ReactNode; projectId: string; thread: (questionId: string) => Thread | null; onChange: () => void }
   /** Guests: a hint that this needs a saved project. */
   hint?: ReactNode
-}
-
-/** Which topic an answer settles: the question's item, else the first decision it blocks. */
-function topicOf(q: Question, state: ReviewState): Category | null {
-  return state.review.items.find((i) => i.id === q.item_id)?.category ?? q.blocks[0] ?? null
-}
-
-function AnswerBox({ q, state, dispatch, answer, answeredAt }: {
-  q: Question
-  state: ReviewState
-  dispatch: (a: Action) => void
-  answer: ClientAnswer
-  answeredAt: string
-}) {
-  const text = answerText(answer)
-  const accepted = state.review.items.some((i) => i.id === answerItemId(q.id))
-  const topic = topicOf(q, state)
-  return (
-    <div className="mt-2.5 rounded-lg border border-ok/30 bg-ok-bg/50 px-3 py-2 text-sm">
-      <p className="text-xs font-semibold tracking-wide text-ok uppercase">Client answered · {shortDate(answeredAt)}</p>
-      <p className="mt-0.5 font-medium">{answer.not_sure && !text ? 'Not sure yet' : `“${text}”`}</p>
-      {text && topic && (
-        <div className="mt-1.5 flex items-center gap-2">
-          {accepted ? (
-            <>
-              <span className="text-ok">✓ Added to the brief as confirmed by the client</span>
-              <button
-                type="button"
-                onClick={() => dispatch({ type: 'undo_answer', questionId: q.id })}
-                className="font-medium text-brand-600 hover:underline"
-              >
-                Undo
-              </button>
-            </>
-          ) : (
-            <button
-              type="button"
-              onClick={() =>
-                dispatch({ type: 'accept_answer', questionId: q.id, category: topic, text, answeredAt, itemId: q.item_id })
-              }
-              className="rounded-lg bg-ok px-3 py-1 text-sm font-semibold text-white hover:opacity-90"
-            >
-              Accept into the brief
-            </button>
-          )}
-        </div>
-      )}
-      {answer.not_sure && <p className="mt-1 text-xs text-muted">The client isn’t sure yet: this point stays open.</p>}
-    </div>
-  )
 }
 
 const PRIORITY: Record<Priority, { label: string; className: string }> = {
@@ -86,9 +37,10 @@ interface CardProps {
   dispatch: (a: Action) => void
   client?: Props['client']
   inShortlist: boolean
+  answered?: boolean
 }
 
-function QuestionCard({ q, n, total, state, dispatch, client, inShortlist }: CardProps) {
+function QuestionCard({ q, n, total, state, dispatch, client, inShortlist, answered }: CardProps) {
   const item = state.review.items.find((i) => i.id === q.item_id)
   const because = item?.decision ? item.because : null
   const level = q.priority ? PRIORITY[q.priority] : null
@@ -96,10 +48,10 @@ function QuestionCard({ q, n, total, state, dispatch, client, inShortlist }: Car
     <li className="animate-rise flex gap-3 rounded-xl border border-line bg-white p-4">
       <span
         className={`flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
-          inShortlist ? 'bg-brand-600 text-white' : 'bg-canvas text-muted'
+          answered ? 'bg-ok-bg text-ok' : inShortlist ? 'bg-brand-600 text-white' : 'bg-canvas text-muted'
         }`}
       >
-        {n + 1}
+        {answered ? '✓' : n + 1}
       </span>
       <div className="min-w-0 flex-1">
         <div className="font-semibold">
@@ -128,7 +80,7 @@ function QuestionCard({ q, n, total, state, dispatch, client, inShortlist }: Car
               ))}
           </div>
         )}
-        {!inShortlist && (
+        {!inShortlist && !answered && (
           <button
             type="button"
             onClick={() => dispatch({ type: 'to_shortlist', id: q.id })}
@@ -137,16 +89,18 @@ function QuestionCard({ q, n, total, state, dispatch, client, inShortlist }: Car
             Move to the shortlist
           </button>
         )}
-        {client?.answers[q.id] && (
-          <AnswerBox
+        {client && (
+          <AnswerThread
             q={q}
+            thread={client.thread(q.id)}
             state={state}
             dispatch={dispatch}
-            answer={client.answers[q.id].answer}
-            answeredAt={client.answers[q.id].answeredAt}
+            projectId={client.projectId}
+            onChange={client.onChange}
           />
         )}
       </div>
+      {!answered && (
       <div className="flex shrink-0 flex-col items-center gap-0.5 text-muted">
         <button
           type="button"
@@ -175,24 +129,26 @@ function QuestionCard({ q, n, total, state, dispatch, client, inShortlist }: Car
           <TrashIcon />
         </button>
       </div>
+      )}
     </li>
   )
 }
 
 export function QuestionsTab({ state, dispatch, onCopy, client, hint }: Props) {
   const [draft, setDraft] = useState('')
-  const { shortlist, others } = splitQuestions(state.review.questions)
+  const { shortlist, others, answered } = splitForReview(state.review)
   const total = shortlist.length + others.length
-  const card = (inShortlist: boolean, offset: number) => (q: Question, n: number) => (
+  const card = (inShortlist: boolean, offset: number, done = false) => (q: Question, n: number) => (
     <QuestionCard
       key={q.id}
       q={q}
       n={n + offset}
-      total={total}
+      total={done ? answered.length : total}
       state={state}
       dispatch={dispatch}
       client={client}
       inShortlist={inShortlist}
+      answered={done}
     />
   )
 
@@ -233,6 +189,23 @@ export function QuestionsTab({ state, dispatch, onCopy, client, hint }: Props) {
           </summary>
           <ol className="mt-3 space-y-3" aria-label="Other decisions to clarify">
             {others.map(card(false, shortlist.length))}
+          </ol>
+        </details>
+      )}
+
+      {answered.length > 0 && (
+        <details open className="group rounded-2xl border border-line bg-white/60 p-4">
+          <summary className="cursor-pointer list-none font-semibold marker:hidden">
+            <span className="mr-1 inline-block transition group-open:rotate-90" aria-hidden>
+              ›
+            </span>
+            Answered ({answered.length})
+            <span className="mt-0.5 block text-sm font-normal text-muted">
+              Settled by the client’s answer or your decision. Not sent again; open one to see its history or undo it.
+            </span>
+          </summary>
+          <ol className="mt-3 space-y-3" aria-label="Answered questions">
+            {answered.map(card(false, 0, true))}
           </ol>
         </details>
       )}

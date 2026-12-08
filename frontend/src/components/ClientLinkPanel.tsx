@@ -8,18 +8,18 @@ import { copyText } from '../lib/clipboard'
 import { shareOrder } from '../lib/profile'
 import { useAuth } from '../state/auth'
 import { CheckIcon, CopyIcon } from './icons'
-import { splitQuestions } from '../lib/questions'
 
 interface Props {
   projectId: string
   projectName: string
-  questions: Question[]
+  /** The questions a new link sends: the open shortlist (answered ones are not sent again). */
+  toSend: Question[]
   links: ClientLink[]
   onChange: () => void // reload links (and status) after a change
 }
 
-export function ClientLinkPanel({ projectId, projectName, questions, links, onChange }: Props) {
-  const sendCount = splitQuestions(questions).shortlist.length // FR-29: the client gets the shortlist only
+export function ClientLinkPanel({ projectId, projectName, toSend, links, onChange }: Props) {
+  const sendCount = toSend.length // FR-29: the client gets the shortlist only
   const { user } = useAuth()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -39,8 +39,7 @@ export function ClientLinkPanel({ projectId, projectName, questions, links, onCh
     }
   }
 
-  const create = () =>
-    run(() => clientLinks.create(projectId, splitQuestions(questions).shortlist))
+  const create = () => run(() => clientLinks.create(projectId, toSend))
 
   if (!live)
     return (
@@ -121,7 +120,8 @@ export function ClientLinkPanel({ projectId, projectName, questions, links, onCh
         </div>
       </div>
       <p className="mt-2 text-xs text-muted">
-        {live.questions.length} questions · works until {shortDate(live.expires_at)} ·{' '}
+        {live.questions.filter((q) => !q.closed).length} questions
+        {(live.version ?? 1) > 1 && <> · version {live.version} (you added follow-ups)</>} · works until {shortDate(live.expires_at)} ·{' '}
         <button
           type="button"
           disabled={busy}

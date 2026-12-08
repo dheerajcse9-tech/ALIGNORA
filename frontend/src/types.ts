@@ -40,6 +40,7 @@ export interface ClientAnswerEvidence {
 export interface Because {
   quote: string
   sentence_ids: string[]
+  question_id?: string | null // M2: the follow-up came from the client's answer to this question
 }
 
 export interface Item {

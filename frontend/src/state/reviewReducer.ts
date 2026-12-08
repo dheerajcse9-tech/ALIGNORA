@@ -1,8 +1,8 @@
 // All the edits a user can make on the Review screen (FR-9, FR-14, FR-20).
 // A reducer is a pure function: (old state, action) → new state. No side effects, so it is easy to test.
-import type { Category, Conflict, Item, Label, ProjectType, Review, ReviewState, SectionKey } from '../types'
+import type { Category, Conflict, Item, Label, ProjectType, Question, Review, ReviewState, SectionKey } from '../types'
 import { CATEGORY_LABEL } from '../lib/categories'
-import { byRank, SHORTLIST } from '../lib/questions'
+import { answerItemId, byRank, isSettled, SHORTLIST } from '../lib/questions'
 
 export type Action =
   | { type: 'set_project_type'; projectType: ProjectType }
@@ -25,6 +25,9 @@ export type Action =
   // FR-17: the freelancer accepts (or takes back) a client's answer from the question form
   | { type: 'accept_answer'; questionId: string; category: Category; text: string; answeredAt: string; itemId?: string | null }
   | { type: 'undo_answer'; questionId: string; at?: string }
+  // M2: recalculation after an accepted answer: the follow-up decisions that answer brings (from the server's
+  // code rules), each with its question placed right after the answered one. Nothing here is confirmed.
+  | { type: 'add_followups'; questionId: string; items: Item[]; questions: Question[] }
   // M1c: conflicts. `at` is passed in (ISO time), so the reducer stays a pure, testable function.
   | { type: 'resolve_conflict'; id: string; resolution: string; at: string }
   | { type: 'dismiss_conflict'; id: string; note: string; at: string }
@@ -45,7 +48,7 @@ function withReview(state: ReviewState, review: Partial<Review>): ReviewState {
   return { ...state, review: { ...state.review, ...review } }
 }
 
-export const answerItemId = (questionId: string) => `a-${questionId}`
+export { answerItemId }
 
 type AcceptAction = Extract<Action, { type: 'accept_answer' }>
 type UndoAction = Extract<Action, { type: 'undo_answer' }>
@@ -53,72 +56,80 @@ type UndoAction = Extract<Action, { type: 'undo_answer' }>
 function acceptAnswer(state: ReviewState, action: AcceptAction): ReviewState {
   const { review } = state
 
-      // The client's own answer settles the point: a new Confirmed item with the answer as evidence.
-      // The client's original vague words stay visible; "Missing" for this topic goes away, and the
-      // freelancer's guesses for it are cleared, because the client has now decided.
-      const id = answerItemId(action.questionId)
-      const followUp = review.items.find((i) => i.id === action.itemId && i.decision)
-      if (followUp) {
-        // FR-28: the answer settles only this follow-up decision (e.g. payment methods), not the whole topic,
-        // so the other follow-ups and the topic's own Missing point stay.
-        const text = action.text.trim()
-        const settled: Item = {
-          ...followUp,
-          id,
-          label: 'confirmed',
-          title: `${followUp.title}: ${text}`,
-          source: 'client',
-          answer: { question_id: action.questionId, text, answered_at: action.answeredAt },
-        }
-        return withReview(state, { items: [...review.items.filter((i) => i.id !== followUp.id && i.id !== id), settled] })
-      }
-      const answer: Item = {
-        id,
-        label: 'confirmed',
-        category: action.category,
-        title: action.text.trim(),
-        quote: null,
-        sentence_ids: [],
-        note: null,
-        verification: 'not_checked',
-        options: [],
-        selected_options: [],
-        source: 'client',
-        answer: { question_id: action.questionId, text: action.text.trim(), answered_at: action.answeredAt },
-      }
-      const items = review.items
-        .filter((i) => i.id !== id && !(i.category === action.category && i.label === 'missing' && !i.decision))
-        .map((i) =>
-          i.category === action.category && i.selected_options.length > 0
-            ? { ...i, selected_options: [], source: 'client' as const }
-            : i,
-        )
-      return withReview(state, { items: [...items, answer] })
+  // The client's own answer settles the point: a new Confirmed item with the answer as evidence.
+  // The client's original vague words stay visible; "Missing" for this topic goes away, and the
+  // freelancer's guesses for it are cleared, because the client has now decided.
+  const id = answerItemId(action.questionId)
+  const followUp = review.items.find((i) => i.id === action.itemId && i.decision)
+  if (followUp) {
+    // FR-28: the answer settles only this follow-up decision (e.g. payment methods), not the whole topic,
+    // so the other follow-ups and the topic's own Missing point stay.
+    const text = action.text.trim()
+    const settled: Item = {
+      ...followUp,
+      id,
+      label: 'confirmed',
+      title: `${followUp.title}: ${text}`,
+      source: 'client',
+      answer: { question_id: action.questionId, text, answered_at: action.answeredAt },
+    }
+    return withReview(state, { items: [...review.items.filter((i) => i.id !== followUp.id && i.id !== id), settled] })
+  }
+  const answer: Item = {
+    id,
+    label: 'confirmed',
+    category: action.category,
+    title: action.text.trim(),
+    quote: null,
+    sentence_ids: [],
+    note: null,
+    verification: 'not_checked',
+    options: [],
+    selected_options: [],
+    source: 'client',
+    answer: { question_id: action.questionId, text: action.text.trim(), answered_at: action.answeredAt },
+  }
+  const items = review.items
+    .filter((i) => i.id !== id && !(i.category === action.category && i.label === 'missing' && !i.decision))
+    .map((i) =>
+      i.category === action.category && i.selected_options.length > 0
+        ? { ...i, selected_options: [], source: 'client' as const }
+        : i,
+    )
+  return withReview(state, { items: [...items, answer] })
 }
 
 function undoAnswer(state: ReviewState, action: UndoAction): ReviewState {
   const { review } = state
 
-      const id = answerItemId(action.questionId)
-      const gone = review.items.find((i) => i.id === id)
-      if (!gone) return state
-      const items = review.items.filter((i) => i.id !== id)
-      if (gone.decision && gone.answer) {
-        // A follow-up goes back to Missing, with its own title again.
-        const title = gone.title.slice(0, gone.title.length - gone.answer.text.length - 2)
-        const back: Item = { ...gone, id: `f-${gone.decision}`, label: 'missing', title, answer: null }
-        return withReview(state, { items: [...items, back] })
-      }
-      if (items.some((i) => i.category === gone.category && !i.decision)) return withReview(state, { items })
-      // Nothing else covers the topic any more, so it is Missing again (FR-5).
-      const missing: Item = {
-        ...gone,
-        id: `m-${gone.category}`,
-        label: 'missing',
-        title: CATEGORY_LABEL[gone.category],
-        answer: null,
-      }
-      return withReview(state, { items: [...items, missing] })
+  const id = answerItemId(action.questionId)
+  const gone = review.items.find((i) => i.id === id)
+  if (!gone) return state
+  // M2: follow-up decisions this answer brought go too, unless the client already answered them.
+  const fromAnswer = new Set(
+    review.items.filter((i) => i.because?.question_id === action.questionId && i.label === 'missing').map((i) => i.id),
+  )
+  if (fromAnswer.size > 0) {
+    const questions = byRank(review.questions.filter((q) => !q.item_id || !fromAnswer.has(q.item_id)))
+    state = withReview(state, { questions: questions.map((q, n) => ({ ...q, rank: n + 1 })) })
+  }
+  const items = review.items.filter((i) => i.id !== id && !fromAnswer.has(i.id))
+  if (gone.decision && gone.answer) {
+    // A follow-up goes back to Missing, with its own title again.
+    const title = gone.title.slice(0, gone.title.length - gone.answer.text.length - 2)
+    const back: Item = { ...gone, id: `f-${gone.decision}`, label: 'missing', title, answer: null }
+    return withReview(state, { items: [...items, back] })
+  }
+  if (items.some((i) => i.category === gone.category && !i.decision)) return withReview(state, { items })
+  // Nothing else covers the topic any more, so it is Missing again (FR-5).
+  const missing: Item = {
+    ...gone,
+    id: `m-${gone.category}`,
+    label: 'missing',
+    title: CATEGORY_LABEL[gone.category],
+    answer: null,
+  }
+  return withReview(state, { items: [...items, missing] })
 }
 
 /** M1c: change one conflict; the rest of the review is untouched. */
@@ -211,12 +222,32 @@ export function reviewReducer(state: ReviewState, action: Action): ReviewState {
     }
 
     case 'to_shortlist': {
+      // The shortlist is the first 8 OPEN questions: answered ones don't take a place (M2).
       const sorted = byRank(review.questions)
-      const from = sorted.findIndex((q) => q.id === action.id)
+      const open = sorted.filter((q) => !isSettled(q, review))
+      const from = open.findIndex((q) => q.id === action.id)
       if (from < SHORTLIST) return state
-      const [q] = sorted.splice(from, 1)
-      sorted.splice(SHORTLIST - 1, 0, q)
+      const last = open[SHORTLIST - 1] // it becomes the 8th; the old 8th moves to "Other decisions"
+      const [q] = sorted.splice(sorted.indexOf(open[from]), 1)
+      sorted.splice(sorted.indexOf(last), 0, q)
       return withReview(state, { questions: sorted.map((x, n) => ({ ...x, rank: n + 1 })) })
+    }
+
+    case 'add_followups': {
+      // Never a duplicate: a decision the review already has (open or answered) is not added again.
+      const have = new Set(review.items.map((i) => i.decision).filter(Boolean))
+      const items = action.items.filter((i) => i.decision && !have.has(i.decision) && i.label !== 'confirmed')
+      const ids = new Set(items.map((i) => i.id))
+      const asked = new Set(review.questions.map((q) => q.id))
+      const added = action.questions.filter((q) => q.item_id && ids.has(q.item_id) && !asked.has(q.id))
+      if (items.length === 0) return state
+      const sorted = byRank(review.questions)
+      const at = sorted.findIndex((q) => q.id === action.questionId) + 1 || sorted.length
+      sorted.splice(at, 0, ...added)
+      return withReview(state, {
+        items: [...review.items, ...items],
+        questions: sorted.map((x, n) => ({ ...x, rank: n + 1 })),
+      })
     }
 
     case 'remove_question': {

@@ -11,7 +11,9 @@ import { useAuth } from '../state/auth'
 import { SiteFooter, SiteHeader } from '../components/SiteHeader'
 import { Review } from './Review'
 import { ClientLinkPanel } from '../components/ClientLinkPanel'
-import { clientLinks, latestAnswers, type ClientLink } from '../lib/clientForm'
+import { clientLinks, type ClientLink } from '../lib/clientForm'
+import { threadFor } from '../lib/answers'
+import { splitForReview } from '../lib/questions'
 
 type SaveState = 'saved' | 'saving' | 'error'
 const SAVE_DELAY_MS = 800 // wait until the user pauses typing, then save once
@@ -151,15 +153,16 @@ export function ProjectPage() {
     </>
   )
 
-  const answers = latestAnswers(links)
   const questionsExtra = {
     client: {
-      answers,
+      projectId: id,
+      thread: (questionId: string) => threadFor(links, questionId),
+      onChange: loadLinks,
       panel: (
         <ClientLinkPanel
           projectId={id}
           projectName={state.edits.projectName ?? state.review.project_name}
-          questions={state.review.questions}
+          toSend={splitForReview(state.review).shortlist}
           links={links}
           onChange={loadLinks}
         />

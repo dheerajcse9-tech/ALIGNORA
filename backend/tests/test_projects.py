@@ -86,3 +86,24 @@ def test_bad_or_huge_projects_are_refused(client):
     state = review_state(client)
     state["edits"]["summary"] = "x" * 1_100_000
     assert client.post("/api/projects", json={"state": state}).status_code == 413
+
+
+def test_project_saved_before_m1b_m1c_m2_still_opens(client):
+    """Data integrity: a project saved by an older version (no conflicts, part_of, priority, conflict_id,
+    because.question_id) still saves and opens, and keeps what it had."""
+    as_user(client, "old@example.com")
+    state = review_state(client)
+    review = state["review"]
+    review.pop("conflicts", None)
+    for item in review["items"]:
+        for key in ("part_of", "decision", "because"):
+            item.pop(key, None)
+    for q in review["questions"]:
+        q.pop("priority", None)
+        q.pop("conflict_id", None)
+    created = client.post("/api/projects", json={"state": state, "readiness": 30})
+    assert created.status_code == 201
+    opened = client.get(f"/api/projects/{created.json()['id']}").json()["state"]["review"]
+    assert opened["conflicts"] == []  # filled in with a safe default
+    assert [i["id"] for i in opened["items"]] == [i["id"] for i in review["items"]]
+    assert [q["text"] for q in opened["questions"]] == [q["text"] for q in review["questions"]]

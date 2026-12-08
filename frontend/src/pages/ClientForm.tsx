@@ -1,5 +1,8 @@
 // FR-17: the page the CLIENT opens from a link (WhatsApp etc.). No account, phone first, one question at a time.
 // The client sees only the questions: never the request, the brief or the freelancer's notes.
+// M2: questions already accepted are not asked again; a follow-up shows the earlier answer it follows up;
+// the page sends the question version it shows, and if the freelancer changed the questions meanwhile, the
+// answers are NOT saved: the client is asked to reload, so an answer never lands on a different question.
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router'
 import { clientForm, type ClientAnswer, type ClientFormData } from '../lib/clientForm'
@@ -33,6 +36,7 @@ export function ClientForm() {
   const [step, setStep] = useState<Step>('intro')
   const [sending, setSending] = useState(false)
   const [sendError, setSendError] = useState<string | null>(null)
+  const [stale, setStale] = useState(false)
   useTitle(form ? `Questions from ${form.freelancer}` : 'Questions from your freelancer')
 
   useEffect(() => {
@@ -64,7 +68,8 @@ export function ClientForm() {
       </Shell>
     )
 
-  const total = form.questions.length
+  const todo = form.questions.filter((q) => !q.done) // already accepted: nothing to do
+  const total = todo.length
   const get = (id: string) => answers[id] ?? blank(id)
   const set = (a: ClientAnswer) => setAnswers((all) => ({ ...all, [a.question_id]: a }))
 
@@ -72,14 +77,33 @@ export function ClientForm() {
     setSending(true)
     setSendError(null)
     try {
-      await clientForm.send(token, Object.values(answers).filter(hasAnswer))
+      const open = new Set(todo.map((q) => q.id))
+      await clientForm.send(
+        token,
+        Object.values(answers).filter((a) => open.has(a.question_id) && hasAnswer(a)),
+        form.version,
+      )
       setStep('done')
     } catch (e) {
+      if (e instanceof ApiError && e.status === 409) setStale(true)
       setSendError(e instanceof ApiError ? e.message : 'Could not send. Please try again.')
     } finally {
       setSending(false)
     }
   }
+
+  if (total === 0)
+    return (
+      <Shell>
+        <div className="mt-10 text-center">
+          <span className="mx-auto flex size-16 items-center justify-center rounded-full bg-ok-bg text-ok">
+            <CheckIcon width={32} height={32} strokeWidth={3} />
+          </span>
+          <h1 className="mt-5 font-display text-3xl font-bold">All done</h1>
+          <p className="mt-2 text-lg text-muted">{form.freelancer} has everything needed from these questions. Thank you!</p>
+        </div>
+      </Shell>
+    )
 
   if (step === 'intro')
     return (
@@ -91,6 +115,11 @@ export function ClientForm() {
           <h1 className="mt-3 font-display text-3xl leading-tight font-bold">
             {form.freelancer} has {total} quick question{total > 1 ? 's' : ''} about your {form.project_name}
           </h1>
+          {form.updated && (
+            <p className="mt-3 rounded-xl border border-brand-100 bg-brand-50 px-3 py-2 text-[15px]">
+              {form.freelancer} added a follow-up to one of your answers.
+            </p>
+          )}
           <p className="mt-3 text-lg text-muted">
             Your answers help {form.freelancer} plan the work and give you an accurate price. It takes about a minute.
             No sign-up.
@@ -140,7 +169,7 @@ export function ClientForm() {
       </Shell>
     )
 
-  const q = form.questions[step]
+  const q = todo[step]
   const a = get(q.id)
   const last = step === total - 1
   const next = () => (last ? send() : setStep(step + 1))
@@ -167,7 +196,19 @@ export function ClientForm() {
           <div className="h-full rounded-full bg-brand-600 transition-all" style={{ width: `${((step + 1) / total) * 100}%` }} />
         </div>
 
-        <h1 className="mt-8 font-display text-2xl leading-snug font-bold">{q.text}</h1>
+        {q.follow_up_to && (
+          <div className="mt-6 rounded-xl border border-line bg-white px-3 py-2 text-sm text-muted">
+            <p>
+              Follow-up to: <span className="text-ink">{q.follow_up_to.question}</span>
+            </p>
+            {q.follow_up_to.your_answer && (
+              <p>
+                You said: <span className="text-ink">“{q.follow_up_to.your_answer}”</span>
+              </p>
+            )}
+          </div>
+        )}
+        <h1 className={`${q.follow_up_to ? 'mt-4' : 'mt-8'} font-display text-2xl leading-snug font-bold`}>{q.text}</h1>
         {q.options.length > 0 && <p className="mt-1 text-sm text-muted">Tap one or more.</p>}
       </div>
 
@@ -228,9 +269,18 @@ export function ClientForm() {
       </div>
 
       {sendError && (
-        <p role="alert" className="mt-4 text-sm text-miss">
-          {sendError}
-        </p>
+        <div role="alert" className="mt-4 text-sm text-miss">
+          <p>{sendError}</p>
+          {stale && (
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="mt-2 rounded-xl border border-line bg-white px-4 py-2 font-semibold text-ink hover:border-ink"
+            >
+              Reload the questions
+            </button>
+          )}
+        </div>
       )}
 
       <button
