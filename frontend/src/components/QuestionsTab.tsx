@@ -4,7 +4,7 @@
 // FR-17 + M2: on a saved project, each question shows the client's answers, their status and the actions.
 // Answered questions leave the shortlist (they are not sent again) and are listed under "Answered".
 import { useState, type ReactNode } from 'react'
-import type { Priority, Question, ReviewState } from '../types'
+import type { Priority, Question, QuestionKind, ReviewState } from '../types'
 import type { Action } from '../state/reviewReducer'
 import type { Thread } from '../lib/answers'
 import { categoryLabel } from '../lib/categories'
@@ -27,6 +27,14 @@ const PRIORITY: Record<Priority, { label: string; className: string }> = {
   essential: { label: 'Essential', className: 'border-miss-line text-miss' },
   important: { label: 'Important', className: 'border-line text-ink/80' },
   refinement: { label: 'Can wait', className: 'border-line text-muted' },
+}
+
+/** FR-33: the four kinds of client question, in plain words. */
+const KIND_LABEL: Record<QuestionKind, string> = {
+  functional: 'Functional clarification',
+  technical: 'Technical dependency',
+  content: 'Content & resources',
+  planning: 'Project planning',
 }
 
 interface CardProps {
@@ -63,10 +71,15 @@ function QuestionCard({ q, n, total, state, dispatch, client, inShortlist, answe
           />
         </div>
         <p className="mt-0.5 text-sm text-muted">{q.why_it_matters}</p>
-        {because && <p className="mt-0.5 text-sm text-muted italic">Asked because the client wrote “{because.quote}”.</p>}
-        {(q.options.length > 0 || q.blocks.length > 0 || level) && (
+        {q.trace && q.basis !== 'freelancer' ? (
+          <p className="mt-0.5 text-sm text-muted italic">Why I’m asking: {q.trace}</p>
+        ) : (
+          because && <p className="mt-0.5 text-sm text-muted italic">Asked because the client wrote “{because.quote}”.</p>
+        )}
+        {(q.options.length > 0 || q.blocks.length > 0 || level || q.kind) && (
           <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
             {level && <span className={`rounded-md border px-2 py-0.5 font-medium ${level.className}`}>{level.label}</span>}
+            {q.kind && <span className="rounded-md bg-canvas px-2 py-0.5 text-ink/80">{KIND_LABEL[q.kind]}</span>}
             {q.options.map((o) => (
               <span key={o} className="rounded-md border border-line px-2 py-0.5">
                 ☐ {o}

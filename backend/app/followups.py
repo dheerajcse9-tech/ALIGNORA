@@ -8,6 +8,9 @@ Plain code, no AI: free, fast, testable, and it works in a partial result too.
 - A trigger only counts in a sentence that doesn't rule the feature out ("no online payment")
   and isn't a maybe ("might need an app in the future").
 - A decision the message already answers is skipped ("UPI" answers "payment methods").
+- A decision outside what the client agreed is skipped (FR-33): "cash on delivery only" needs no payment provider,
+  "pickup from the shop only" needs no shipping.
+- When two decisions overlap, only the broader one is asked ("where and how do you ship?" covers "who delivers?").
 - Sentences that give orders to the AI (NFR-8) never trigger anything.
 """
 
@@ -18,6 +21,7 @@ from typing import Literal
 from .schemas import Because, Category, Item, Sentence
 
 Priority = Literal["essential", "important", "refinement"]
+Kind = Literal["functional", "technical", "content", "planning"]  # FR-33
 
 
 @dataclass(frozen=True)
@@ -30,6 +34,9 @@ class Decision:
     priority: Priority
     answered_by: str | None = None  # regex: if the message matches, the client already answered it
     options: tuple[str, ...] = ()
+    kind: Kind = "functional"  # FR-33
+    ruled_out: str | None = None  # regex: the message puts this outside the agreed scope, so it isn't asked
+    covers: tuple[str, ...] = ()  # narrower decisions this one already asks about
 
 
 @dataclass(frozen=True)
@@ -38,6 +45,17 @@ class Trigger:
     pattern: str  # regex over one sentence
     decisions: tuple[Decision, ...]
 
+
+# The client pays only in person: no online payment set-up is needed (FR-33).
+OFFLINE_ONLY = (
+    r"\b(cash on delivery only|only cash on delivery|cod only|only cod|no online payments?|"
+    r"pay(ment)? (only )?(on|at) (delivery|pick ?up|the (shop|store|counter))|pay(ment)? in person)\b"
+)
+# Nothing is shipped: customers collect, or the products are digital (FR-33).
+NO_SHIPPING = (
+    r"\b(pick ?up only|only pick ?up|self[- ]pick ?up|no (home )?delivery|we don'?t deliver|"
+    r"collect (it |them |orders? )?from (the|our|my) (shop|store)|digital (products?|downloads?)|downloads? only)\b"
+)
 
 PAYMENT_METHODS = Decision(
     "payment-methods",
@@ -48,16 +66,19 @@ PAYMENT_METHODS = Decision(
     "essential",
     r"\b(upi|cards?|credit card|debit card|net ?banking|cod|cash on delivery|wallets?|gpay|google pay)\b",
     ("UPI", "Cards", "Net banking", "Cash on delivery"),
+    kind="functional",
 )
 PAYMENT_PROVIDER = Decision(
     "payment-provider",
     "Payment provider and account",
     "responsibilities",
     "Do you already have a payment provider (like Razorpay or PayU), or should I set one up?",
-    "The provider decides fees, set-up time and whose account receives the money",
-    "important",
+    "The provider decides fees, set-up time, security checks and whose account receives the money",
+    "essential",
     r"\b(razorpay|stripe|payu|paytm|cashfree|phonepe|ccavenue|paypal|instamojo|merchant account)\b",
     ("I have one", "Please set one up", "Not sure yet"),
+    kind="technical",
+    ruled_out=OFFLINE_ONLY,
 )
 REFUNDS = Decision(
     "refunds",
@@ -67,6 +88,8 @@ REFUNDS = Decision(
     "Refund rules are often forgotten and cause disputes later",
     "refinement",
     r"\brefunds?\b",
+    kind="functional",
+    ruled_out=OFFLINE_ONLY,
 )
 LOGIN_METHOD = Decision(
     "login-method",
@@ -77,6 +100,7 @@ LOGIN_METHOD = Decision(
     "important",
     r"\b(otp|google (log ?in|sign ?in)|password)\b",
     ("Phone OTP", "Email and password", "Google account"),
+    kind="technical",
 )
 ROLES = Decision(
     "roles",
@@ -86,6 +110,7 @@ ROLES = Decision(
     "Every role with different access is extra screens and checks",
     "important",
     r"\b(admin|roles?|permissions?)\b",
+    kind="functional",
 )
 ACCOUNT_RECOVERY = Decision(
     "account-recovery",
@@ -95,6 +120,7 @@ ACCOUNT_RECOVERY = Decision(
     "Without it, every lost login becomes a support request to you",
     "refinement",
     r"\b(forgot|forgotten|reset|recover)\b",
+    kind="technical",
 )
 DELIVERY_PARTNER = Decision(
     "delivery-partner",
@@ -103,8 +129,11 @@ DELIVERY_PARTNER = Decision(
     "Who will deliver the orders: your own staff, or a courier service?",
     "A courier service needs its own set-up and changes how tracking works",
     "important",
-    r"\b(shiprocket|delhivery|blue ?dart|dtdc|ekart|india post|courier|own (staff|delivery|delivery boys))\b",
+    r"\b(shiprocket|delhivery|blue ?dart|dtdc|ekart|india post|courier|own (staff|delivery|delivery boys)|"
+    r"we (will |'ll |ll )?(do|handle|manage) (the )?(home )?deliver(y|ies))\b",
     ("Own staff", "A courier service", "Not sure yet"),
+    kind="technical",
+    ruled_out=NO_SHIPPING,
 )
 TRACKING_DETAIL = Decision(
     "tracking-detail",
@@ -115,6 +144,8 @@ TRACKING_DETAIL = Decision(
     "refinement",
     r"\b(live (location|tracking)|status updates?)\b",
     ("Status updates", "Live location"),
+    kind="functional",
+    ruled_out=NO_SHIPPING,
 )
 CATALOGUE = Decision(
     "catalogue",
@@ -125,6 +156,7 @@ CATALOGUE = Decision(
     "essential",
     r"\b(\d[\d,]*\s+(products|items|designs|sarees)|sizes?|colou?rs? (options|variants)|variants?)\b",
     ("Under 50", "50–500", "Over 500"),
+    kind="content",
 )
 STOCK = Decision(
     "stock",
@@ -135,6 +167,7 @@ STOCK = Decision(
     "important",
     r"\b(stock|inventory)\b",
     ("I will", "You (the freelancer)", "Not sure yet"),
+    kind="content",
 )
 NOTIFY_CHANNEL = Decision(
     "notify-channel",
@@ -145,6 +178,7 @@ NOTIFY_CHANNEL = Decision(
     "important",
     r"\b(sms|whatsapp|e-?mails?|push notifications?)\b",
     ("App notification", "SMS", "WhatsApp", "Email"),
+    kind="technical",
 )
 BOOKING_RULES = Decision(
     "booking-rules",
@@ -154,6 +188,7 @@ BOOKING_RULES = Decision(
     "Booking rules decide the screens and the checks needed",
     "important",
     r"\b(cancel|cancellation|in advance|days ahead)\b",
+    kind="functional",
 )
 APP_STORES = Decision(
     "app-stores",
@@ -164,6 +199,7 @@ APP_STORES = Decision(
     "important",
     r"\b(play ?store|app ?store|developer account)\b",
     ("Your account", "My account", "Not sure yet"),
+    kind="technical",
 )
 DESIGN_FILES = Decision(
     "design-files",
@@ -174,6 +210,7 @@ DESIGN_FILES = Decision(
     "important",
     r"\b(png|svg|pdf|jpe?g|ai file|psd|figma|source files?|print[- ]ready|vector)\b",
     ("PNG / JPG", "SVG / vector", "Print-ready PDF", "Editable source files"),
+    kind="planning",
 )
 USAGE_RIGHTS = Decision(
     "usage-rights",
@@ -183,6 +220,7 @@ USAGE_RIGHTS = Decision(
     "Ownership and usage rights must be agreed before the work is handed over",
     "refinement",
     r"\b(rights|ownership|copyright|own the)\b",
+    kind="planning",
 )
 VIDEO_LENGTH = Decision(
     "video-length",
@@ -193,6 +231,7 @@ VIDEO_LENGTH = Decision(
     "essential",
     r"\b(\d+\s*(sec|second|min|minute)s?|instagram|youtube|reels?|shorts)\b",
     ("Under 30 seconds", "1–3 minutes", "Longer"),
+    kind="functional",
 )
 FOOTAGE = Decision(
     "footage",
@@ -203,6 +242,7 @@ FOOTAGE = Decision(
     "important",
     r"\b(footage|stock video|voice ?over|music)\b",
     ("I will", "You (the freelancer)", "Not sure yet"),
+    kind="content",
 )
 SUBTITLES = Decision(
     "subtitles",
@@ -213,16 +253,18 @@ SUBTITLES = Decision(
     "refinement",
     r"\b(subtitles?|captions?)\b",
     ("No subtitles", "English", "Hindi", "Other"),
+    kind="functional",
 )
 DATA_SOURCE = Decision(
     "data-source",
     "Where the data comes from",
     "content",
-    "Where does the data come from (Excel, Google Sheets, an existing system), and who gives access?",
+    "Where will the numbers come from, and who can give me access to them?",
     "Getting access to the data is often the slowest part of a dashboard",
     "essential",
     r"\b(excel|google sheets?|spreadsheet|database|api|tally)\b",
-    ("Excel / Google Sheets", "An existing system", "Not sure yet"),
+    ("A file you share", "Software you already use", "Not sure yet"),
+    kind="technical",
 )
 DATA_REFRESH = Decision(
     "data-refresh",
@@ -233,6 +275,46 @@ DATA_REFRESH = Decision(
     "refinement",
     r"\b(real[- ]time|live data|daily|weekly|monthly|every (day|hour|week))\b",
     ("Live", "Daily", "Weekly"),
+    kind="technical",
+)
+
+SHIPPING = Decision(
+    "shipping",
+    "Shipping: where, and by whom",
+    "features",
+    "Where will you deliver (your city or all of India), and through a courier or your own staff?",
+    "Delivery areas and the courier decide shipping charges, set-up work and how tracking works",
+    "important",
+    r"\b(pan[- ]india|all over india|across india|anywhere in india|only in [A-Z]\w+|(in|within) (the|our|my) city|"
+    r"shiprocket|delhivery|blue ?dart|dtdc|ekart|india post|free shipping|shipping charges?|delivery charges?)\b",
+    ("My city only", "All of India", "A courier service", "Own staff"),
+    kind="functional",
+    ruled_out=NO_SHIPPING,
+    covers=("delivery-partner",),
+)
+RETURNS = Decision(
+    "returns",
+    "Cancellations, returns and exchanges",
+    "features",
+    "Can customers cancel, return or exchange an order? If yes, within how many days?",
+    "Return rules change the order flow and cause disputes when they are left unclear",
+    "important",
+    r"\b(returns?|exchanges?|cancell?(ations?|ed|ing)?|refunds?)\b",
+    ("No returns", "Exchange only", "Returns within 7 days"),
+    kind="functional",
+    covers=("refunds",),
+)
+CHECKOUT = Decision(
+    "checkout",
+    "Checkout: account or guest",
+    "features",
+    "Should customers be able to order without creating an account?",
+    "Guest checkout is quicker for buyers; accounts need login screens and password resets",
+    "important",
+    r"\b(guest checkout|without (an |creating an |making an )?account|(log ?in|sign ?up|account) (to|before) "
+    r"(buy|order|check ?out))\b",
+    ("Yes, guest checkout", "Account needed", "Not sure yet"),
+    kind="functional",
 )
 
 # Patterns are matched case-insensitively against one sentence at a time.
@@ -240,7 +322,8 @@ TRIGGERS: tuple[Trigger, ...] = (
     Trigger(
         "online payments",
         r"\b(online|upi|card|net ?banking)\s+payments?\b|\bpayments?\s+(online|gateway|through|via|by|se)\b"
-        r"|\bpay\s+online\b|\bcheckout\b|\bupi\b|\baccept(ing)?\s+payments?\b"
+        r"|\bpay\s+online\b|\bcheckout\b|\bupi\b|\baccept(ing)?\s+payments?\b|\bmake\s+(online\s+)?payments?\b"
+        r"|\bpayment\s+(gateway|options?)\b"
         r"|\b(students|customers|users|buyers|people|members|clients|parents|guests)\s+"
         r"(can\s+|should\s+|will\s+|must\s+|to\s+)?(pay|paying|make\s+payments?)\b",
         (PAYMENT_METHODS, PAYMENT_PROVIDER, REFUNDS),
@@ -266,8 +349,10 @@ TRIGGERS: tuple[Trigger, ...] = (
     Trigger(
         "an online store",
         r"\bonline\s+(store|shop|dukaan)\b|\be-?commerce\b|\bsell\s+(my\s+|our\s+)?(products|online|items)\b"
-        r"|\bbuy\s+products\b|\bproduct catalog(ue)?\b",
-        (CATALOGUE, STOCK, PAYMENT_METHODS, DELIVERY_PARTNER),
+        r"|\bbuy\s+(our\s+|my\s+|the\s+)?products\b|\bproduct catalog(ue)?\b|\badd to cart\b|\bshopping cart\b"
+        r"|\b(like|similar to)\s+(myntra|amazon|flipkart|meesho|nykaa|ajio)\b"
+        r"|\b(order|buy|shop)\w*\s+(\w+\s+){0,2}online\b",
+        (CATALOGUE, STOCK, PAYMENT_METHODS, PAYMENT_PROVIDER, SHIPPING, RETURNS, CHECKOUT),
     ),
     Trigger("notifications", r"\bnotifications?\b|\bnotify\b|\breminders?\b|\balerts?\b", (NOTIFY_CHANNEL,)),
     Trigger(
@@ -340,23 +425,34 @@ def add_followups(
     """Append one Missing follow-up item per open decision (de-duplicated, already-answered ones skipped)."""
     text = PLACEHOLDER.sub(" ", " ".join(s.text for s in sentences if s.id not in skip))
     have = {i.decision for i in items if i.decision}
-    out = list(items)
+    chosen: list[tuple[Found, Decision]] = []
     for f in find_triggers(sentences, skip):
         for d in f.trigger.decisions:
             if d.id in have or (d.answered_by and re.search(d.answered_by, text, re.I)):
                 continue
+            if d.ruled_out and re.search(d.ruled_out, text, re.I):
+                continue  # outside what the client agreed (FR-33)
             have.add(d.id)
-            out.append(
-                Item(
-                    id=f"f-{d.id}",
-                    label="missing",
-                    category=d.category,
-                    title=d.title,
-                    note=f"Needed because the client asked for {f.trigger.name}. Not stated in the message.",
-                    decision=d.id,
-                    because=Because(quote=f.quote, sentence_ids=[f.sentence_id]),
-                )
+            chosen.append((f, d))
+    # A broader decision already asks about a narrower one (and one the review already has counts too).
+    covered = {c for _, d in chosen for c in d.covers} | {
+        c for i in items if i.decision in DECISIONS for c in DECISIONS[i.decision].covers
+    }
+    out = list(items)
+    for f, d in chosen:
+        if d.id in covered:
+            continue
+        out.append(
+            Item(
+                id=f"f-{d.id}",
+                label="missing",
+                category=d.category,
+                title=d.title,
+                note=f"Needed because the client asked for {f.trigger.name}. Not stated in the message.",
+                decision=d.id,
+                because=Because(quote=f.quote, sentence_ids=[f.sentence_id], feature=f.trigger.name),
             )
+        )
     return out
 
 

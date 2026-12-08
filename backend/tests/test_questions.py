@@ -27,21 +27,22 @@ ITEMS = [
 
 def test_ranked_deadline_scope_platform_budget_first_and_none_dropped():
     qs = build_questions(ITEMS, [])
-    # FR-7: the shortlist (first 8) is unchanged: what blocks scope, price and schedule comes first
+    # FR-7 / FR-33: what blocks scope, price and schedule comes first (deadline, platform, pages, budget),
+    # then the other functional decisions, then content, then planning. A generic "who are the users" question
+    # is a refinement for a plain website (it changes little); it is kept, not dropped (FR-29).
     assert [q.blocks[0] for q in qs[:8]] == [
         "deadline",
         "platform",
         "pages",
-        "features",
         "budget",
-        "content",
-        "users",
+        "features",
         "style",
+        "content",
+        "payment",
     ]
-    # FR-29: the other open decisions still get a question instead of being dropped
-    assert [q.blocks[0] for q in qs[8:]] == ["payment", "done", "hosting"]
+    assert [q.blocks[0] for q in qs[8:]] == ["done", "users", "hosting"]
     assert [q.rank for q in qs] == list(range(1, len(qs) + 1))
-    assert [q.priority for q in qs] == ["essential"] * 5 + ["important"] * 5 + ["refinement"]
+    assert [q.priority for q in qs] == ["essential"] * 5 + ["important"] * 4 + ["refinement"] * 2
 
 
 def test_templates_quote_the_clients_vague_words_and_keep_options():
@@ -51,13 +52,15 @@ def test_templates_quote_the_clients_vague_words_and_keep_options():
     assert qs["b"].options == ["Minimal", "Dark mode"]
 
 
-def test_ai_wording_is_used_when_valid():
+def test_ai_wording_is_used_only_for_the_clients_own_words():
     drafted = [
+        Drafted(item_id="b", text="Modern like which site you like?", options=[]),
         Drafted(item_id="m-budget", text="Roughly how much can you spend?", options=["< ₹10k", "₹10k+"]),
-        Drafted(item_id="b", text="Modern like which site?", options=[]),
         Drafted(item_id="c", text="?", options=[]),
     ]  # too short: template kept
     qs = {q.item_id: q for q in build_questions(ITEMS, drafted)}
-    assert qs["m-budget"].text == "Roughly how much can you spend?" and qs["m-budget"].options == ["< ₹10k", "₹10k+"]
+    assert qs["b"].text == "Modern like which site you like?"
     assert qs["b"].options == ["Minimal", "Dark mode"]  # AI gave none: code options kept
+    # FR-33: a standard decision keeps the code's plain question, so the AI can't drift (e.g. into tools)
+    assert qs["m-budget"].text == "What budget range works for you?"
     assert qs["c"].text.startswith("You said “quickly”")

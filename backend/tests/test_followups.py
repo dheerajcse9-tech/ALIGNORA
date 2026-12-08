@@ -49,7 +49,9 @@ def test_common_false_alarms_are_avoided():
 def test_one_decision_is_listed_once_even_if_two_features_need_it():
     found = decisions("I want an online store for my sarees.", "Customers pay online.")
     assert found.count("payment-methods") == 1
-    assert {"catalogue", "stock", "delivery-partner", "payment-provider", "refunds"} <= set(found)
+    assert {"catalogue", "stock", "shipping", "payment-provider", "returns", "checkout"} <= set(found)
+    # FR-33: a broader decision covers a narrower one, so the narrower one isn't asked as well
+    assert "delivery-partner" not in found and "refunds" not in found
 
 
 def test_sentences_that_order_the_ai_trigger_nothing():
@@ -63,7 +65,14 @@ def test_sentences_that_order_the_ai_trigger_nothing():
 
 
 def test_delivery_alone_does_not_suggest_tracking():
-    assert decisions("We will do home delivery in the city.") == ["delivery-partner"]
+    assert decisions("Customers get home delivery in the city.") == ["delivery-partner"]
+    assert decisions("We will do home delivery in the city.") == []  # FR-33: the client already says who delivers
+
+
+def test_buying_or_ordering_something_online_is_a_store():
+    for text in ["Customers can order cakes online.", "People should buy our sarees online.", "Shop online for toys."]:
+        assert "catalogue" in decisions(text), text
+    assert "catalogue" not in decisions("I saw your work online and want a portfolio.")
     assert decisions("Customers should be able to track their order.") == ["delivery-partner", "tracking-detail"]
 
 
@@ -81,7 +90,8 @@ def test_every_open_decision_gets_a_question_with_its_priority():
     )
     qs = build_questions(items, [])
     assert [q.item_id for q in qs] == ["m-deadline", "f-payment-methods", "f-payment-provider", "f-refunds"]
-    assert [q.priority for q in qs] == ["essential", "essential", "important", "refinement"]
+    # FR-33: the payment provider affects cost, set-up time and security, so it is essential too
+    assert [q.priority for q in qs] == ["essential", "essential", "essential", "refinement"]
     assert qs[1].text == "Which ways should customers be able to pay?" and "UPI" in qs[1].options
     # Once the freelancer marks a follow-up as settled, its question goes away
     settled = [i.model_copy(update={"label": "confirmed"}) if i.decision == "refunds" else i for i in items]

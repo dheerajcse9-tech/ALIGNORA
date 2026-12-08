@@ -72,11 +72,14 @@ Item         { id, label: "confirmed"|"unclear"|"missing", category, title,
                options: [str], selected_options: [str],
                source: "client"|"freelancer",         # freelancer = user's own edit (FR-20)
                decision: str|null,                    # FR-28: id of a follow-up decision (inferred by code)
-               because: { quote, sentence_ids, question_id }|null, # FR-28; question_id (M2): came from a client answer
+               because: { quote, sentence_ids, question_id, feature }|null, # FR-28; question_id (M2): from a client answer; feature (FR-33): what was asked for
                part_of: str|null }                    # FR-30: the whole phrase this point was split from
 Question     { id, rank, text, why_it_matters, options: [str], blocks: [category], item_id: str|null,
                priority: "essential"|"important"|"refinement",    # FR-29
-               conflict_id: str|null }                            # FR-31: this question settles a conflict
+               conflict_id: str|null,                             # FR-31: this question settles a conflict
+               kind: functional|technical|content|planning|null,  # FR-33
+               basis: client_words|conflict|feature|project|freelancer|null,
+               evidence: [{ quote, sentence_id }], trace: str }   # FR-33: the client's words + "why I'm asking"
 Conflict     { id, type: functional|scope|platform|budget|timeline|quality|stakeholder|scope_change,
                status: open|resolved|dismissed, certainty: verified|potential, found_by: code|ai,
                item_ids, evidence: [{ quote, sentence_id }] (both statements), explanation, question, options,
@@ -149,6 +152,16 @@ Every new field has a default, so a project saved by an older version still open
 7. **questions:** one question per open decision, none dropped, each with a priority (essential / important / refinement);
    deadline, scope, platform and budget come first. The first 8 are the shortlist (copied and sent in the client link);
    the rest show as "Other decisions to clarify" (FR-29).
+   FR-33: each question gets a kind, a basis, the client's words as evidence and a "why I'm asking" line, all by code.
+   Order inside a priority: conflicts, then deadline / deliverable / pages / platform / budget, then functional and
+   technical decisions, then content, then planning; the client's own words before a generic gap. A generic
+   "who are the users" question is a refinement unless the request has a store, accounts or an app. Vague words on one
+   topic are merged into one question (and the same words filed under two topics are asked once). Follow-up decisions
+   know their scope: `ruled_out` (cash on delivery only, pickup only) skips them, `covers` lets a broader one replace a
+   narrower one (shipping covers the courier, returns covers refunds). Only questions about the client's own words go
+   to the AI for rewording; code rejects AI wording that brings up tools the client never named (`_unraised`), repeats
+   another question (`_repeats`) or drops one of the words a merged question asks about. Design jobs get design wording
+   ("Where will the design be used?", "How many designs or versions?") instead of pages and platforms.
 8. **brief:** fill the sections from Confirmed items; anything else reads "To be confirmed". Build the deliverables list.
 9. **readiness:** settled key decisions out of the total.
 

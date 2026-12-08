@@ -41,6 +41,7 @@ export interface Because {
   quote: string
   sentence_ids: string[]
   question_id?: string | null // M2: the follow-up came from the client's answer to this question
+  feature?: string | null // FR-33: what the client asked for that made this decision relevant
 }
 
 export interface Item {
@@ -76,7 +77,15 @@ export interface Question {
   item_id: string | null
   priority?: Priority // older saved projects have none
   conflict_id?: string | null // M1c: this question settles a conflict
+  // FR-33 (older saved projects have none of these)
+  kind?: QuestionKind | null
+  basis?: QuestionBasis | null // what the question rests on
+  evidence?: Evidence[] // the client's words it comes from
+  trace?: string // "why I'm asking", in plain words
 }
+
+export type QuestionKind = 'functional' | 'technical' | 'content' | 'planning'
+export type QuestionBasis = 'client_words' | 'conflict' | 'feature' | 'project' | 'freelancer'
 
 export interface ChecklistItem {
   id: string

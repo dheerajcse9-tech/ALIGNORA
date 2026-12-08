@@ -413,7 +413,9 @@ def followups_from_answer(
             update={
                 "id": f"f-{i.decision}",
                 "note": f"Needed because of the client’s answer “{said.text[:80]}”. Not stated by the client.",
-                "because": Because(quote=i.because.quote, sentence_ids=[], question_id=body.question_id),
+                "because": Because(
+                    quote=i.because.quote, sentence_ids=[], question_id=body.question_id, feature=i.because.feature
+                ),
             }
         )
         for i in new

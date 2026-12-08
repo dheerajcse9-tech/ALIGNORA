@@ -317,6 +317,8 @@ export function reviewReducer(state: ReviewState, action: Action): ReviewState {
             options: [],
             blocks: [],
             item_id: null,
+            basis: 'freelancer',
+            trace: 'Added by you',
           },
         ],
       })

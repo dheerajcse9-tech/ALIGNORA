@@ -93,7 +93,7 @@ def partial_review(
     items = add_followups(items, sentences, set(flagged))
     track.end("gaps", gaps_detail(items, conflicts))
     track.skip("checker", "AI unavailable right now")
-    questions = clarifier.build_questions(items, [], conflicts)
+    questions = clarifier.build_questions(items, [], conflicts, ptype, sentences)
     track.end("questions", f"{plural(len(questions), 'question')} from ready-made templates", "skipped")
     track.end("brief", "Built from the rules only · try again in a minute for the full review")
     return Review(
@@ -284,7 +284,7 @@ async def run_review(
         for i in items
         if i.label == "confirmed"
     ]
-    open_now = clarifier.to_draft(items, conflicts)
+    open_now = clarifier.to_draft(items, conflicts, ptype, sentences)
 
     async def nothing():
         return None
@@ -345,7 +345,7 @@ async def run_review(
     track.start("brief")
     name = " ".join(ext.project_name.split())[:60] or "New project"
     items = _order(items, sentences)
-    questions = clarifier.build_questions(items, drafted, conflicts)
+    questions = clarifier.build_questions(items, drafted, conflicts, ptype, sentences)
     deliverables = build_deliverables(deliverable_names, items)
     track.end(
         "brief",

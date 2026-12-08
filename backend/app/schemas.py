@@ -45,6 +45,7 @@ class Because(BaseModel):
     quote: str
     sentence_ids: list[str] = Field(default_factory=list)
     question_id: str | None = None  # M2: set when a client's answer (to this question) made it relevant
+    feature: str | None = None  # what the client asked for, in plain words ("online payments")
 
 
 class Item(BaseModel):
@@ -111,6 +112,13 @@ class Conflict(BaseModel):
     history: list[ConflictEvent] = Field(default_factory=list)
 
 
+# FR-33: what kind of question it is
+QuestionKind = Literal["functional", "technical", "content", "planning"]
+# FR-33: where it comes from: the client's own (vague) words, two statements that disagree, a feature the client
+# asked for (a dependency of it), a decision every project of this type needs, or the freelancer
+QuestionBasis = Literal["client_words", "conflict", "feature", "project", "freelancer"]
+
+
 class Question(BaseModel):
     id: str
     rank: int
@@ -121,6 +129,11 @@ class Question(BaseModel):
     item_id: str | None = None
     priority: Literal["essential", "important", "refinement"] = "important"  # FR-29
     conflict_id: str | None = None  # M1c: this question settles a conflict
+    # FR-33: why this question exists, traceable to the request. Older saved projects have none of these.
+    kind: QuestionKind | None = None
+    basis: QuestionBasis | None = None
+    evidence: list[Evidence] = Field(default_factory=list)  # the client's exact words it comes from
+    trace: str = ""  # one plain line: "You wrote “quickly”" / "Needed because you asked for online payments…"
 
 
 class ChecklistItem(BaseModel):

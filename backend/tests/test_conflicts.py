@@ -125,7 +125,12 @@ def test_one_question_per_conflict_on_top_and_no_duplicate_for_its_points():
     assert qs[0].options == ["Budget around 50k", "Budget can't go above 40k"]
     # A resolved conflict asks nothing, and its points get their own questions back if still unclear
     done = [conflicts[0].model_copy(update={"status": "resolved"})]
-    assert {q.item_id for q in build_questions([*items, missing], [], done)} == {"a", "b", "m-deadline"}
+    # FR-33: two vague budget statements are one budget decision, so one question quotes both
+    back = build_questions([*items, missing], [], done)
+    assert [q.item_id for q in back] == ["a", "m-deadline"]  # the client's own words before a generic gap
+    budget = back[0]
+    assert budget.text == "You said “Budget around 50k” and “can't go above 40k”. What budget range works for you?"
+    assert [e.quote for e in budget.evidence] == ["Budget around 50k", "can't go above 40k"]
 
 
 async def test_full_and_partial_reviews_carry_the_conflicts(settings):

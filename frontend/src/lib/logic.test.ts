@@ -88,6 +88,8 @@ describe('Editing (FR-9)', () => {
     expect([...s.review.questions].sort((a, b) => a.rank - b.rank)[0].id).toBe('q2')
     s = reviewReducer(s, { type: 'remove_question', id: 'q1' })
     s = reviewReducer(s, { type: 'add_question', text: 'Do you need a certificate download?' })
+    const added = s.review.questions.find((q) => q.text === 'Do you need a certificate download?')
+    expect([added?.basis, added?.trace]).toEqual(['freelancer', 'Added by you']) // FR-33: traced to the freelancer
     const ranks = s.review.questions.map((q) => q.rank).sort((a, b) => a - b)
     expect(ranks).toEqual([1, 2, 3, 4, 5, 6, 7])
     s = reviewReducer(s, { type: 'edit_question', id: 'q3', text: '' }) // empty = delete
