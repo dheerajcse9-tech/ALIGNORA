@@ -8,7 +8,20 @@ deliverables checklist and ranked questions for the client. Everything is editab
 
 Built for **CodeAstra India 2026, Round 2** (problem statement: *BriefReady – Project Brief Review*).
 
-> 🚧 Round 2 build in progress (5–8 Dec 2026). Live link, screenshots and accuracy results are coming soon.
+**Live:** https://alignora-frontend.vercel.app (no sign-up needed for a review)
+
+## Hackathon Demo Guide
+New to ALIGNORA, or judging it? Open **[/guide](https://alignora-frontend.vercel.app/guide)**
+(also linked from the home page banner, the top bar and the footer). It walks you through the real app:
+- **Quick demo (5 minutes)** or a **full walkthrough (9 steps, about 29 minutes)**: the problem, starting a review,
+  extraction, the readiness percentage, client questions, conflicts, the client answer form, the brief, and one
+  project end to end.
+- Every step says what to click (the real button names), what to look for and why it matters, with a sample request
+  you can open in one click or copy. AI wording varies a little between runs, so the guide never promises exact output.
+- **Explore yourself:** five scenarios (very vague, detailed, client changes their mind, client clarification,
+  other project types), each naming the ability it tests.
+- A **feature reference** marked Available / Partially available / Coming later, and a short **How it is built** section.
+- Progress ticks are saved in your browser only. Only the client-link steps need a free account (no email is sent).
 
 ## How it works
 ```

@@ -103,6 +103,21 @@ export function Landing({ hasReview }: { hasReview: boolean }) {
       <SiteHeader />
 
       <main>
+        <div className="mx-auto max-w-6xl px-5 pt-6">
+          <Link
+            to="/guide"
+            className="group flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border border-brand-100 bg-brand-50 px-4 py-3 text-sm transition hover:border-brand-500"
+          >
+            <span className="rounded-full bg-brand-600 px-2.5 py-0.5 text-xs font-semibold text-white">
+              CodeAstra judges
+            </span>
+            <span className="font-semibold text-ink">Hackathon Demo Guide</span>
+            <span className="text-muted">A 5-minute quick demo or a full step-by-step walkthrough of the real app.</span>
+            <span className="ml-auto inline-flex items-center gap-1 font-semibold text-brand-700">
+              Open the guide <ArrowRightIcon width={14} height={14} className="transition group-hover:translate-x-0.5" />
+            </span>
+          </Link>
+        </div>
         <section className="mx-auto grid max-w-6xl gap-12 px-5 pt-12 pb-16 lg:grid-cols-[1.05fr_1fr] lg:items-center lg:pt-20">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1 text-xs font-medium text-muted">

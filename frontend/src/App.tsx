@@ -17,6 +17,7 @@ import { Dashboard } from './pages/Dashboard'
 import { ProjectPage } from './pages/ProjectPage'
 import { ClientForm } from './pages/ClientForm'
 import { Welcome } from './pages/Welcome'
+import { Guide } from './pages/Guide'
 import { AuthProvider } from './components/AuthProvider'
 import { useAuth } from './state/auth'
 import { SiteFooter, SiteHeader } from './components/SiteHeader'
@@ -193,6 +194,7 @@ function Pages() {
         />
         <Route path="/login" element={<Login onDone={afterLogin} />} />
         <Route path="/welcome" element={<Welcome />} />
+        <Route path="/guide" element={<Guide />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/p/:id" element={<ProjectPage />} />
         <Route path="/c/:token" element={<ClientForm />} />

@@ -41,6 +41,10 @@ html {
   outline-offset: 2px;
   border-radius: 6px;
 }
+/* A heading that receives focus only so screen readers announce a new guide section (FR-34) needs no ring. */
+[data-view-heading]:focus-visible {
+  outline: none;
+}
 
 @keyframes rise {
   from { opacity: 0; transform: translateY(6px); }

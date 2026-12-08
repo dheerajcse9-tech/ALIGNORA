@@ -1,11 +1,11 @@
 // FR-1 + FR-11: paste a request (or pick a sample) and start a review. No login.
-// /new?sample=cafe fills the box with a sample (the landing page's "Try an example").
+// /new?sample=cafe fills the box with a sample (the landing page's "Try an example", the demo guide's "Try it").
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 import type { ProjectType, Step } from '../types'
 import { AgentPipeline } from '../components/AgentPipeline'
 import { MAX_CHARS, validateRequest } from '../lib/api'
-import { SAMPLES } from '../lib/samples'
+import { sampleText } from '../lib/samples'
 import { defaultProjectType, orderedSamples } from '../lib/profile'
 import { useAuth } from '../state/auth'
 import { PROJECT_TYPE_LABEL } from '../lib/categories'
@@ -32,7 +32,7 @@ interface Props {
 export function NewReview({ busy, run, onPlayed, error, onSubmit }: Props) {
   useTitle('New review · ALIGNORA')
   const [params] = useSearchParams()
-  const [text, setText] = useState(() => SAMPLES.find((s) => s.id === params.get('sample'))?.text ?? '')
+  const [text, setText] = useState(() => sampleText(params.get('sample')))
   const { user } = useAuth()
   // FR-27: until the user picks one, the type follows their welcome answers (worked out on every render, because
   // after a full page load the account arrives from the server a moment after this page first draws)

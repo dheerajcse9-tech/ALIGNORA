@@ -166,7 +166,7 @@ Every new field has a default, so a project saved by an older version still open
 9. **readiness:** settled key decisions out of the total.
 
 ## Accounts, teams and client form (FR-16, FR-17, FR-22, FR-23; built after the gold set)
-- **Pages (React Router):** `/` landing · `/new` paste a request · `/dashboard` My work · `/p/:id` a project · `/c/:token` client form (no login) · `/login`.
+- **Pages (React Router):** `/` landing · `/new` paste a request · `/dashboard` My work · `/p/:id` a project · `/c/:token` client form (no login) · `/login`. `/guide` Hackathon Demo Guide (FR-34, no login): content in `lib/guide.ts`, progress in `localStorage`; its samples open `/new?sample=<id>`.
 - **Tables (SQLAlchemy; SQLite locally, Neon Postgres online):** `users` (email, name, password hash) · `sessions` · `teams` · `team_members` (role) ·
   `invites` (team, email, token) · `projects` (owner *or* team, status, the Review JSON + the user's edits JSON, updated_by) ·
   `client_links` (project, token, expires, revoked, questions, **version**, **history** of question sets) ·
