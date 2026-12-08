@@ -57,14 +57,14 @@ export function VerificationBadge({ item }: { item: Item }) {
   if (item.source === 'freelancer') return null
   if (item.verification === 'agreed')
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700">
+      <span className="inline-flex items-center gap-1 text-xs font-medium text-ok" title="A second AI, from a different company, agreed">
         <CheckIcon width={12} height={12} strokeWidth={3} />
         Verified by 2 models
       </span>
     )
   if (item.verification === 'disagreed')
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-warn-bg px-2 py-0.5 text-xs font-medium text-warn">
+      <span className="inline-flex items-center gap-1 text-xs font-medium text-warn">
         <AlertIcon width={12} height={12} />
         Models disagreed
       </span>
@@ -167,3 +167,42 @@ export function Toast({ message }: { message: string | null }) {
     </div>
   )
 }
+
+/** FR-15: readiness as a ring. Orange below 50%, amber below 80%, green from 80%. */
+export function ReadinessRing({ percent, size, label }: { percent: number; size: number; label: string }) {
+  const stroke = size >= 40 ? 6 : 3
+  const r = (size - stroke) / 2
+  const c = 2 * Math.PI * r
+  const tone = percent >= 80 ? 'text-ok' : percent >= 50 ? 'text-[#c98a0b]' : 'text-[#c2580e]'
+  return (
+    <span
+      role="progressbar"
+      aria-valuenow={percent}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-label={label}
+      className={`relative inline-flex shrink-0 items-center justify-center ${tone}`}
+      style={{ width: size, height: size }}
+    >
+      <svg width={size} height={size} className="-rotate-90" aria-hidden>
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--color-line)" strokeWidth={stroke} />
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={stroke}
+          strokeLinecap="round"
+          strokeDasharray={c}
+          strokeDashoffset={c * (1 - Math.max(percent, 2) / 100)}
+          className="transition-[stroke-dashoffset] duration-700"
+        />
+      </svg>
+      {size >= 40 && (
+        <span className="absolute font-display text-base font-bold text-ink tabular-nums">{percent}%</span>
+      )}
+    </span>
+  )
+}
+

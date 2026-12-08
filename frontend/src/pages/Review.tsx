@@ -12,10 +12,10 @@ import { ReviewTab } from '../components/ReviewTab'
 import { BriefTab } from '../components/BriefTab'
 import { ChecklistTab } from '../components/ChecklistTab'
 import { QuestionsTab } from '../components/QuestionsTab'
-import { Logo, Toast } from '../components/ui'
+import { Logo, ReadinessRing, Toast } from '../components/ui'
 import { useTitle } from '../lib/useTitle'
 import { copyText } from '../lib/clipboard'
-import { ArrowLeftIcon, CopyIcon } from '../components/icons'
+import { CopyIcon } from '../components/icons'
 
 export type Tab = 'review' | 'brief' | 'checklist' | 'questions'
 
@@ -31,36 +31,20 @@ interface Props {
   initialTab?: Tab
 }
 
+/** Compact readiness for the header, visible on every tab (FR-15). The full verdict is on the Review tab. */
 function Readiness({ state }: { state: ReviewState }) {
   const r = computeReadiness(state.review.items)
   const pt = state.review.project_type
-  const color = r.percent >= 80 ? 'bg-ok' : r.percent >= 50 ? 'bg-warn-line' : 'bg-[#c2580e]'
+  const blocking = r.blocking.map((c) => categoryLabel(c, pt).toLowerCase()).join(', ')
   return (
-    <div className="order-3 flex min-w-0 basis-full flex-wrap items-center gap-x-3 gap-y-1 lg:order-none lg:flex-1 lg:basis-auto">
-      <span className="text-sm font-semibold whitespace-nowrap">Readiness {r.percent}%</span>
-      <div
-        className="h-2 w-28 overflow-hidden rounded-full bg-line sm:w-36"
-        role="progressbar"
-        aria-valuenow={r.percent}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-label={`${r.settled} of ${r.total} key decisions confirmed by the client`}
-      >
-        <div className={`h-full rounded-full transition-all ${color}`} style={{ width: `${Math.max(r.percent, 3)}%` }} />
-      </div>
-      <span className="text-sm text-muted">
-        {r.settled} of {r.total} confirmed
-      </span>
-      {r.blocking.length > 0 ? (
-        <span className="text-sm font-medium text-miss" title={r.blocking.map((c) => categoryLabel(c, pt)).join(', ')}>
-          {r.blocking.length} blocking decision{r.blocking.length > 1 ? 's' : ''} missing
-          <span className="hidden xl:inline"> ({r.blocking.map((c) => categoryLabel(c, pt).toLowerCase()).join(', ')})</span>
-          {' · '}don’t quote yet
-        </span>
-      ) : (
-        <span className="text-sm font-medium text-ok">No blocking decisions left · safe to quote</span>
-      )}
-    </div>
+    <span
+      className="inline-flex items-center gap-1.5 text-sm text-muted"
+      title={blocking ? `Missing: ${blocking}` : 'No must-know decision is missing'}
+    >
+      <ReadinessRing percent={r.percent} size={16} label={`${r.settled} of ${r.total} key decisions confirmed by the client`} />
+      <span className="font-semibold text-ink">{r.percent}% ready</span>
+      <span>· {r.blocking.length ? 'don’t quote yet' : 'safe to quote'}</span>
+    </span>
   )
 }
 
@@ -104,23 +88,29 @@ export function Review({ state, dispatch, onNew, toolbar, questionsExtra, initia
     setTimeout(() => setToast(null), 2600)
   }
 
-  const tabs: { id: Tab; label: string }[] = [
+  const tabs: { id: Tab; label: string; count?: number }[] = [
     { id: 'review', label: 'Review' },
     { id: 'brief', label: 'Brief' },
     { id: 'checklist', label: 'Checklist' },
-    { id: 'questions', label: `Questions (${state.review.questions.length})` },
+    { id: 'questions', label: 'Questions', count: state.review.questions.length },
   ]
 
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-20 border-b border-line bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-[90rem] flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3 sm:px-6">
+      <header className="z-20 border-b border-line bg-white/90 backdrop-blur lg:sticky lg:top-0">
+        <div className="mx-auto flex max-w-[90rem] flex-wrap items-center gap-x-5 gap-y-2.5 px-4 py-3 sm:px-6">
           <Link to="/" aria-label="ALIGNORA home" className="rounded-md">
             <Logo />
           </Link>
-          <Readiness state={state} />
-          {toolbar && <div className="ml-auto flex flex-wrap items-center gap-2 text-sm lg:ml-0">{toolbar}</div>}
-          <div className="order-4 flex w-full gap-2 sm:w-auto lg:order-none">
+          <span className="hidden h-8 w-px bg-line sm:block" aria-hidden />
+          <div className="min-w-0 flex-1 basis-48">
+            <p className="truncate font-display text-[17px] leading-tight font-bold" title={state.review.project_name}>
+              {state.review.project_name}
+            </p>
+            <Readiness state={state} />
+          </div>
+          {toolbar && <div className="flex flex-wrap items-center gap-2 text-sm">{toolbar}</div>}
+          <div className="flex w-full gap-2 sm:w-auto">
             <button
               type="button"
               onClick={() => copy('questions')}
@@ -139,31 +129,21 @@ export function Review({ state, dispatch, onNew, toolbar, questionsExtra, initia
         </div>
       </header>
 
-      <main className="mx-auto grid max-w-[90rem] gap-5 px-4 py-5 sm:px-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-0 lg:py-0">
-        <aside className="rounded-xl border border-line bg-white p-5 lg:sticky lg:top-[65px] lg:h-[calc(100vh-65px)] lg:overflow-y-auto lg:rounded-none lg:border-0 lg:border-r lg:bg-transparent lg:py-7 lg:pr-8 lg:pl-2">
-          <button
-            type="button"
-            onClick={onNew}
-            className="mb-5 inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-ink"
-          >
-            <ArrowLeftIcon width={14} height={14} /> New request
-          </button>
+      <main className="mx-auto grid max-w-[90rem] gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(300px,2fr)_minmax(0,3fr)] lg:gap-8">
+        <aside className="self-start rounded-2xl border border-line bg-white p-5 sm:p-6 lg:sticky lg:top-[88px] lg:max-h-[calc(100vh-108px)] lg:overflow-y-auto">
           <OriginalRequest
             sentences={state.review.sentences}
             items={state.review.items}
             selectedId={selectedId}
             onSelect={select}
             showEvidence={showEvidence}
+            onNew={onNew}
           />
         </aside>
 
-        <section className="min-w-0 lg:py-6 lg:pl-8">
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-            <div
-              role="tablist"
-              aria-label="Result views"
-              className="flex gap-1 overflow-x-auto rounded-xl border border-line bg-white p-1 shadow-[0_1px_2px_rgba(16,19,42,0.04)]"
-            >
+        <section className="min-w-0">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-x-4 gap-y-3 border-b border-line">
+            <div role="tablist" aria-label="Result views" className="-mb-px flex gap-5 overflow-x-auto sm:gap-7">
               {tabs.map((t) => (
                 <button
                   key={t.id}
@@ -173,30 +153,37 @@ export function Review({ state, dispatch, onNew, toolbar, questionsExtra, initia
                   aria-selected={tab === t.id}
                   aria-controls={`panel-${t.id}`}
                   onClick={() => setTab(t.id)}
-                  className={`rounded-lg px-3.5 py-1.5 text-sm font-semibold whitespace-nowrap transition ${
-                    tab === t.id ? 'bg-ink text-white shadow-sm' : 'text-muted hover:bg-canvas hover:text-ink'
+                  className={`inline-flex items-center gap-1.5 border-b-2 pt-1 pb-3 text-[15px] font-semibold whitespace-nowrap transition ${
+                    tab === t.id ? 'border-ink text-ink' : 'border-transparent text-muted hover:text-ink'
                   }`}
                 >
                   {t.label}
+                  {t.count != null && (
+                    <span
+                      className={`rounded-full px-1.5 py-px text-xs tabular-nums ${tab === t.id ? 'bg-ink text-white' : 'bg-line text-muted'}`}
+                    >
+                      {t.count}
+                    </span>
+                  )}
                 </button>
               ))}
             </div>
-            <div className="flex items-center gap-4">
-            <EvidenceSwitch on={showEvidence} onChange={setShowEvidence} />
-            <label className="flex items-center gap-2 text-xs text-muted">
-              Project type
-              <select
-                value={state.review.project_type}
-                onChange={(e) => dispatch({ type: 'set_project_type', projectType: e.target.value as ProjectType })}
-                className="rounded-md border border-line bg-white px-1.5 py-1 text-xs text-ink"
-              >
-                {Object.entries(PROJECT_TYPE_LABEL).map(([v, l]) => (
-                  <option key={v} value={v}>
-                    {l}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <div className="flex items-center gap-4 pb-3">
+              <EvidenceSwitch on={showEvidence} onChange={setShowEvidence} />
+              <label className="flex items-center gap-2 text-xs text-muted">
+                Project type
+                <select
+                  value={state.review.project_type}
+                  onChange={(e) => dispatch({ type: 'set_project_type', projectType: e.target.value as ProjectType })}
+                  className="rounded-md border border-line bg-white px-1.5 py-1 text-xs text-ink"
+                >
+                  {Object.entries(PROJECT_TYPE_LABEL).map(([v, l]) => (
+                    <option key={v} value={v}>
+                      {l}
+                    </option>
+                  ))}
+                </select>
+              </label>
             </div>
           </div>
 

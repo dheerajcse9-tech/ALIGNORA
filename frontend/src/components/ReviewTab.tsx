@@ -1,14 +1,15 @@
 // The "Review" tab: labelled items with quotes (FR-3, FR-4), second-model badges (FR-13),
 // Meaning Picker (FR-14), Missing decisions (FR-5), the top question (FR-7) and how the review was made (FR-26).
-// Layout (FR-23): overview tiles → "Ask this first" → Confirmed → Unclear → Missing, each as one clean list.
-import type { ComponentType, SVGProps } from 'react'
-import type { Item, Label, ReviewState } from '../types'
+// Layout (FR-23): one summary card (verdict, counts, first question) → Confirmed → Unclear → Missing.
+// Calm by design: colour only as small dots and thin lines; the words always carry the meaning.
+import type { Item, Label, Review, ReviewState } from '../types'
 import type { Action } from '../state/reviewReducer'
 import { categoryLabel } from '../lib/categories'
 import { shortDate } from '../lib/brief'
-import { AssumptionTag, EditableText, VerificationBadge } from './ui'
+import { computeReadiness } from '../lib/readiness'
+import { AssumptionTag, EditableText, ReadinessRing, VerificationBadge } from './ui'
 import { PipelineStrip } from './PipelineStrip'
-import { AlertIcon, ArrowRightIcon, CheckIcon, MinusIcon, QuestionIcon } from './icons'
+import { AlertIcon, ArrowRightIcon, CheckIcon } from './icons'
 
 interface Props {
   state: ReviewState
@@ -21,32 +22,32 @@ interface Props {
 
 const LABELS: Label[] = ['confirmed', 'unclear', 'missing']
 
-const GROUP: Record<Label, { title: string; hint: string; Icon: ComponentType<SVGProps<SVGSVGElement>>; chip: string; bar: string; tile: string }> = {
+// Colour only marks meaning (a small dot or a thin line); the words always say it too (NFR-9).
+const GROUP: Record<Label, { title: string; short: string; hint: string; dot: string; quote: string }> = {
   confirmed: {
     title: 'Confirmed',
-    hint: 'Stated clearly by the client. Goes into the brief.',
-    Icon: CheckIcon,
-    chip: 'bg-ok-bg text-ok',
-    bar: 'bg-ok',
-    tile: 'hover:border-ok-line',
+    short: 'Clearly said',
+    hint: 'The client said this clearly. It goes into the brief.',
+    dot: 'bg-ok',
+    quote: 'border-ok-line',
   },
   unclear: {
     title: 'Unclear',
-    hint: 'Mentioned, but too vague to act on. Each one becomes a question.',
-    Icon: QuestionIcon,
-    chip: 'bg-warn-bg text-warn',
-    bar: 'bg-[#e9b23c]',
-    tile: 'hover:border-warn-line',
+    short: 'Too vague',
+    hint: 'The client mentioned it, but too vaguely to build or price it. Each one becomes a question.',
+    dot: 'bg-[#e0a526]',
+    quote: 'border-warn-line',
   },
   missing: {
     title: 'Missing',
-    hint: 'Not mentioned at all, but needed to plan and price the work.',
-    Icon: MinusIcon,
-    chip: 'bg-miss-bg text-miss',
-    bar: 'bg-miss',
-    tile: 'hover:border-miss-line',
+    short: 'Not mentioned',
+    hint: 'Not mentioned at all, but needed to plan and price the work. Each one becomes a question.',
+    dot: 'bg-miss',
+    quote: 'border-miss-line',
   },
 }
+
+const Dot = ({ label }: { label: Label }) => <span className={`size-2.5 shrink-0 rounded-full ${GROUP[label].dot}`} aria-hidden />
 
 /** "Show evidence": how this one point was checked, in plain words. */
 function howWeKnow(item: Item): string {
@@ -61,52 +62,82 @@ function howWeKnow(item: Item): string {
 const jump = (label: Label) =>
   document.getElementById(`group-${label}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 
-function Overview({ counts }: { counts: Record<Label, number> }) {
-  const total = Math.max(1, counts.confirmed + counts.unclear + counts.missing)
+const andList = (words: string[]) =>
+  words.length > 1 ? `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}` : (words[0] ?? '')
+
+/** FR-15 + FR-7: one calm card with the verdict, the three counts and the first question to ask. */
+function Summary({ review, counts, onOpenQuestions }: { review: Review; counts: Record<Label, number>; onOpenQuestions: () => void }) {
+  const r = computeReadiness(review.items)
+  const missing = r.blocking.map((c) => categoryLabel(c, review.project_type).toLowerCase())
+  const top = [...review.questions].sort((a, b) => a.rank - b.rank)[0]
   return (
-    <section aria-label="Overview">
-      <div className="grid grid-cols-3 gap-2 sm:gap-3">
-        {LABELS.map((l) => {
-          const g = GROUP[l]
-          return (
-            <button
-              key={l}
-              type="button"
-              onClick={() => jump(l)}
-              className={`group flex items-center gap-3 rounded-2xl border border-line bg-white px-3 py-3 text-left transition hover:-translate-y-0.5 hover:shadow-md sm:px-4 ${g.tile}`}
-            >
-              <span className={`hidden size-9 shrink-0 items-center justify-center rounded-xl sm:inline-flex ${g.chip}`}>
-                <g.Icon width={16} height={16} strokeWidth={3} />
-              </span>
-              <span className="min-w-0">
-                <span className="block font-display text-2xl leading-none font-bold tabular-nums">{counts[l]}</span>
-                <span className="mt-0.5 block text-sm font-semibold">{g.title}</span>
-              </span>
-            </button>
-          )
-        })}
+    <section aria-label="Summary" className="overflow-hidden rounded-2xl border border-line bg-white shadow-[0_1px_3px_rgba(16,19,42,0.05)]">
+      <div className="flex items-center gap-4 p-5">
+        <ReadinessRing percent={r.percent} size={64} label={`${r.settled} of ${r.total} key decisions confirmed by the client`} />
+        <div className="min-w-0">
+          <h2 className="font-display text-xl leading-tight font-bold">{missing.length ? 'Don’t quote yet' : 'Ready to quote'}</h2>
+          <p className="mt-1 text-[15px] leading-snug text-muted">
+            {missing.length ? (
+              <>
+                <span className="font-medium text-ink">
+                  {missing.length} must-know decision{missing.length > 1 ? 's are' : ' is'} missing: {andList(missing)}.
+                </span>{' '}
+              </>
+            ) : (
+              'No must-know decision is missing. '
+            )}
+            The client has settled {r.settled} of {r.total} key decisions.
+          </p>
+        </div>
       </div>
-      <div className="mt-3 flex h-1.5 overflow-hidden rounded-full bg-line" aria-hidden>
+
+      <div className="grid grid-cols-3 border-t border-line">
         {LABELS.map((l) => (
-          <span key={l} className={`${GROUP[l].bar} transition-all`} style={{ width: `${(counts[l] / total) * 100}%` }} />
+          <button
+            key={l}
+            type="button"
+            onClick={() => jump(l)}
+            className="border-l border-line px-4 py-3 text-left transition first:border-l-0 hover:bg-canvas sm:px-5"
+          >
+            <span className="flex items-center gap-2">
+              <Dot label={l} />
+              <span className="font-display text-2xl leading-none font-bold tabular-nums">{counts[l]}</span>
+            </span>
+            <span className="mt-1 block text-sm font-semibold">{GROUP[l].title}</span>
+            <span className="block text-xs text-muted">{GROUP[l].short}</span>
+          </button>
         ))}
       </div>
+
+      {top && (
+        <div className="border-t border-line bg-brand-50/50 px-5 py-4">
+          <p className="text-xs font-semibold text-brand-700">Ask your client first</p>
+          <p className="mt-1 text-[17px] leading-snug font-semibold">“{top.text}”</p>
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+            <p className="text-sm text-muted">{top.why_it_matters}</p>
+            <button
+              type="button"
+              onClick={onOpenQuestions}
+              className="inline-flex items-center gap-1 text-sm font-semibold text-brand-600 hover:underline"
+            >
+              See all {review.questions.length} questions <ArrowRightIcon width={14} height={14} />
+            </button>
+          </div>
+        </div>
+      )}
     </section>
   )
 }
 
 function GroupHeader({ label, count }: { label: Label; count: number }) {
-  const g = GROUP[label]
   return (
-    <div className="mb-2.5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 px-1">
-      <h3 id={`heading-${label}`} className="flex items-center gap-2 font-display text-lg font-bold">
-        <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ${g.chip}`}>
-          <g.Icon width={12} height={12} strokeWidth={3} />
-          {g.title}
-        </span>
-        <span className="tabular-nums text-muted">{count}</span>
+    <div className="mb-3 px-1">
+      <h3 id={`heading-${label}`} className="flex items-center gap-2.5 font-display text-lg font-bold">
+        <Dot label={label} />
+        {GROUP[label].title}
+        <span className="font-sans text-sm font-semibold text-muted tabular-nums">{count}</span>
       </h3>
-      <p className="text-xs text-muted">{g.hint}</p>
+      <p className="mt-0.5 text-sm text-muted">{GROUP[label].hint}</p>
     </div>
   )
 }
@@ -119,107 +150,35 @@ function ItemRow({ item, selected, onSelect, dispatch, projectType, showEvidence
   dispatch: Props['dispatch']
   projectType: ReviewState['review']['project_type']
 }) {
+  const facts = item.answer || item.verification !== 'not_checked' || item.source === 'freelancer'
+  // Titles made by code for vague points look like `Style: “easy to use”`. The quote is shown right below,
+  // so show just "Style" (the full title is still what gets edited and copied).
+  const made = /^([^:“]+): “(.+)”$/.exec(item.title)
+  const shortTitle = made && made[2] === item.quote ? made[1] : null
   return (
     <li
       onClick={onSelect}
-      className={`animate-rise relative cursor-pointer px-4 py-3.5 transition sm:px-5 ${
-        selected ? 'bg-brand-50/70' : 'hover:bg-canvas/70'
-      }`}
+      className={`relative cursor-pointer px-5 py-4 transition ${selected ? 'bg-brand-50/60' : 'hover:bg-canvas/60'}`}
     >
-      <span
-        className={`absolute inset-y-0 left-0 w-1 ${selected ? 'bg-brand-600' : GROUP[item.label].bar} transition-colors`}
-        aria-hidden
-      />
-      <div className="flex items-start gap-3">
+      {selected && <span className="absolute inset-y-0 left-0 w-[3px] bg-brand-600" aria-hidden />}
+      <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-semibold tracking-[0.12em] text-muted uppercase">
-            {categoryLabel(item.category, projectType)}
-          </p>
-          <div className="mt-0.5 text-[15px] leading-snug font-semibold">
+          {!shortTitle && <p className="text-xs font-medium text-muted">{categoryLabel(item.category, projectType)}</p>}
+          <div className={`${shortTitle ? '' : 'mt-0.5 '}text-base leading-snug font-semibold`}>
             <EditableText
               value={item.title}
               label="item title"
               onSave={(title) => dispatch({ type: 'edit_item_title', itemId: item.id, title })}
-            />
-          </div>
-
-          <div className="mt-2 flex flex-wrap items-center gap-1.5">
-          {item.quote && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation()
-                onSelect()
-              }}
-              className="inline-flex max-w-full items-baseline gap-1 rounded-lg bg-canvas px-2.5 py-1 text-left text-sm text-ink/80 transition hover:bg-brand-50 hover:text-ink"
-              aria-label={`Show “${item.quote}” in the original request`}
             >
-              <span className="min-w-0">
-                <span className="font-semibold text-brand-500">“</span>
-                {item.quote}
-                <span className="font-semibold text-brand-500">”</span>
-              </span>
-              {showEvidence && <span className="font-mono text-xs text-muted">· {item.sentence_ids.join(', ')}</span>}
-            </button>
-          )}
-              {item.answer && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-ok-bg px-2 py-0.5 text-xs font-medium text-ok">
-                  <CheckIcon width={12} height={12} strokeWidth={3} /> Client answer · {shortDate(item.answer.answered_at)}
-                </span>
-              )}
-              <VerificationBadge item={item} />
-              {item.source === 'freelancer' && <AssumptionTag />}
+              {shortTitle ?? undefined}
+            </EditableText>
           </div>
-
-          {item.note && <p className="mt-2 text-sm text-muted">{item.note}</p>}
-          {showEvidence && item.quote && (
-            <p className="mt-2 border-l-2 border-brand-100 pl-2.5 text-xs text-muted">
-              <span className="font-semibold text-ink">How we know: </span>
-              {howWeKnow(item)}
-            </p>
-          )}
-
-          {item.options.length > 0 && (
-            <fieldset className="mt-3" onClick={(e) => e.stopPropagation()}>
-              <legend className="mb-1.5 text-xs text-muted">
-                What could “{item.quote}” mean? Tick what you plan to propose:
-              </legend>
-              <div className="flex flex-wrap gap-1.5">
-                {item.options.map((opt) => {
-                  const on = item.selected_options.includes(opt)
-                  return (
-                    <label
-                      key={opt}
-                      className={`relative flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-sm transition focus-within:ring-2 focus-within:ring-brand-500 ${
-                        on ? 'border-own bg-own-bg font-medium text-own' : 'border-line bg-white hover:border-own/40'
-                      }`}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={on}
-                        onChange={() => dispatch({ type: 'toggle_option', itemId: item.id, option: opt })}
-                        className="absolute inset-0 cursor-pointer appearance-none rounded-full opacity-0"
-                      />
-                      <span
-                        className={`flex size-3.5 items-center justify-center rounded-[4px] border ${on ? 'border-own bg-own text-white' : 'border-muted/40'}`}
-                        aria-hidden
-                      >
-                        {on && <CheckIcon width={9} height={9} strokeWidth={4} />}
-                      </span>
-                      {opt}
-                    </label>
-                  )
-                })}
-              </div>
-            </fieldset>
-          )}
         </div>
-
         <label
-          className="relative shrink-0 cursor-pointer rounded-md px-1.5 py-0.5 text-xs text-muted hover:bg-canvas hover:text-ink focus-within:ring-2 focus-within:ring-brand-500"
+          className="relative shrink-0 cursor-pointer rounded-md px-2 py-1 text-xs font-medium whitespace-nowrap text-muted transition hover:bg-canvas hover:text-ink focus-within:ring-2 focus-within:ring-brand-500"
           onClick={(e) => e.stopPropagation()}
         >
-          Relabel ▾
+          Change label ▾
           <select
             value={item.label}
             aria-label={`Change label for ${item.title}`}
@@ -228,12 +187,82 @@ function ItemRow({ item, selected, onSelect, dispatch, projectType, showEvidence
           >
             {LABELS.map((l) => (
               <option key={l} value={l}>
-                {l[0].toUpperCase() + l.slice(1)}
+                {GROUP[l].title}
               </option>
             ))}
           </select>
         </label>
       </div>
+
+      {item.quote && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation()
+            onSelect()
+          }}
+          className={`mt-2 block max-w-full border-l-2 pl-3 text-left text-[15px] leading-relaxed text-ink/70 italic transition hover:text-ink ${GROUP[item.label].quote}`}
+          aria-label={`Show “${item.quote}” in the original request`}
+        >
+          “{item.quote}”
+          {showEvidence && <span className="ml-1.5 font-mono text-xs not-italic text-muted">· {item.sentence_ids.join(', ')}</span>}
+        </button>
+      )}
+
+      {facts && (
+        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+          {item.answer && (
+            <span className="inline-flex items-center gap-1 text-xs font-medium text-ok">
+              <CheckIcon width={12} height={12} strokeWidth={3} /> Client answer · {shortDate(item.answer.answered_at)}
+            </span>
+          )}
+          <VerificationBadge item={item} />
+          {item.source === 'freelancer' && <AssumptionTag />}
+        </div>
+      )}
+
+      {item.note && <p className="mt-2 text-sm text-muted">{item.note}</p>}
+      {showEvidence && item.quote && (
+        <p className="mt-2 rounded-lg bg-canvas px-3 py-2 text-xs text-muted">
+          <span className="font-semibold text-ink">How we know: </span>
+          {howWeKnow(item)}
+        </p>
+      )}
+
+      {item.options.length > 0 && (
+        <fieldset className="mt-3" onClick={(e) => e.stopPropagation()}>
+          <legend className="mb-2 text-sm text-muted">
+            What could “{item.quote}” mean? Tick what you’ll offer the client:
+          </legend>
+          <div className="flex flex-wrap gap-2">
+            {item.options.map((opt) => {
+              const on = item.selected_options.includes(opt)
+              return (
+                <label
+                  key={opt}
+                  className={`relative flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-sm transition focus-within:ring-2 focus-within:ring-brand-500 ${
+                    on ? 'border-own bg-own-bg font-medium text-own' : 'border-line bg-white hover:border-own/40'
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={on}
+                    onChange={() => dispatch({ type: 'toggle_option', itemId: item.id, option: opt })}
+                    className="absolute inset-0 cursor-pointer appearance-none rounded-full opacity-0"
+                  />
+                  <span
+                    className={`flex size-3.5 items-center justify-center rounded-[4px] border ${on ? 'border-own bg-own text-white' : 'border-muted/40'}`}
+                    aria-hidden
+                  >
+                    {on && <CheckIcon width={9} height={9} strokeWidth={4} />}
+                  </span>
+                  {opt}
+                </label>
+              )
+            })}
+          </div>
+        </fieldset>
+      )}
     </li>
   )
 }
@@ -278,7 +307,6 @@ export function ReviewTab({ state, dispatch, selectedId, onSelect, onOpenQuestio
   const by = (l: Label) => review.items.filter((i) => i.label === l)
   const groups = { confirmed: by('confirmed'), unclear: by('unclear'), missing: by('missing') }
   const counts = { confirmed: groups.confirmed.length, unclear: groups.unclear.length, missing: groups.missing.length }
-  const top = [...review.questions].sort((a, b) => a.rank - b.rank)[0]
   const row = (item: Item) => (
     <ItemRow
       key={item.id}
@@ -292,7 +320,7 @@ export function ReviewTab({ state, dispatch, selectedId, onSelect, onOpenQuestio
   )
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {review.mode === 'partial' && (
         <Notice title="Partial analysis">
           {review.warnings.map((w) => (
@@ -317,25 +345,7 @@ export function ReviewTab({ state, dispatch, selectedId, onSelect, onOpenQuestio
         </Notice>
       )}
 
-      <Overview counts={counts} />
-
-      {top && (
-        <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand-600 via-brand-600 to-violet-600 p-5 text-white shadow-[0_12px_30px_-12px_rgba(61,64,212,0.55)]">
-          <span className="pointer-events-none absolute -top-16 -right-10 size-48 rounded-full bg-white/10 blur-2xl" aria-hidden />
-          <p className="relative text-xs font-semibold tracking-[0.14em] text-white/70 uppercase">
-            Ask this first · question 1 of {review.questions.length}
-          </p>
-          <p className="relative mt-1.5 font-display text-xl leading-snug font-bold">“{top.text}”</p>
-          <p className="relative mt-1 text-sm text-white/75">{top.why_it_matters}</p>
-          <button
-            type="button"
-            onClick={onOpenQuestions}
-            className="relative mt-3 inline-flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-2 text-sm font-semibold text-brand-700 transition hover:bg-brand-50"
-          >
-            See all {review.questions.length} questions <ArrowRightIcon width={14} height={14} />
-          </button>
-        </section>
-      )}
+      <Summary review={review} counts={counts} onOpenQuestions={onOpenQuestions} />
 
       {showEvidence && review.mode === 'full' && <CheckSummary items={review.items} warnings={review.warnings} />}
 
@@ -344,7 +354,7 @@ export function ReviewTab({ state, dispatch, selectedId, onSelect, onOpenQuestio
           <GroupHeader label={l} count={counts[l]} />
           {groups[l].length > 0 ? (
             <ul
-              className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white shadow-[0_1px_2px_rgba(16,19,42,0.04)]"
+              className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white shadow-[0_1px_3px_rgba(16,19,42,0.05)]"
               aria-label={`${GROUP[l].title} requirements`}
             >
               {groups[l].map(row)}
@@ -362,19 +372,14 @@ export function ReviewTab({ state, dispatch, selectedId, onSelect, onOpenQuestio
       {counts.missing > 0 && (
         <section id="group-missing" aria-labelledby="heading-missing" className="scroll-mt-24">
           <GroupHeader label="missing" count={counts.missing} />
-          <div className="rounded-2xl border border-line bg-white p-4">
-            <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-              {groups.missing.map((m) => (
-                <li
-                  key={m.id}
-                  className="flex items-center gap-2 rounded-xl border border-miss-line/70 bg-miss-bg/50 px-3 py-2 text-sm font-medium text-miss"
-                >
-                  <MinusIcon width={13} height={13} strokeWidth={3} className="shrink-0" />
-                  <span>{categoryLabel(m.category, review.project_type)}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <ul className="grid gap-2 sm:grid-cols-2" aria-label="Missing decisions">
+            {groups.missing.map((m) => (
+              <li key={m.id} className="flex items-center gap-2.5 rounded-xl border border-line bg-white px-4 py-2.5 text-[15px] font-medium">
+                <Dot label="missing" />
+                {categoryLabel(m.category, review.project_type)}
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 
