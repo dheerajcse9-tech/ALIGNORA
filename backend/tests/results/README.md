@@ -12,6 +12,7 @@ what each change did. Times include waiting for Adaption's shared rate limit (25
 | 2026-12-05-0649 | Code: a verified deliverable from the model's list becomes an item | False missing 0. One "Confirmed style: design" from "achha sa design" |
 | **2026-12-05-0651** | Prompt: don't split a generic word ("design") from a vague word | **All targets met**: quotes 100%, invented 0, vague-as-Confirmed 0, labels 100%, missing caught 100%, false missing 0, precision 99%, recall 99%, median 7.6 s |
 | 2026-12-05-1332 | Code rule (NFR-8): a message that orders the AI can't make anything Confirmed; g06 key updated for the rule before the run | Injection case 4/4 with the warning. Quotes 100%, vague-as-Confirmed 0, labels 99%, missing caught 100%, false missing 0, median 8.0 s. Run-to-run variation: “saree business” confirmed (true, key missed it → optional), “live by 15 January” Unclear instead of Confirmed (the safe direction) |
+| 2026-12-08-1158 | Code: follow-up decisions (FR-28) and questions for every open decision (FR-29); eval excludes follow-ups from false Missing | **All targets met**: quotes 100%, invented 0, vague-as-Confirmed 0, labels 97%, missing caught 100%, false missing 0, precision 99%, recall 99%, median 7.0 s. Two labels in the safe direction (“Launch in 6 weeks” in the contradiction case, “Can pay 5000”: Unclear instead of Confirmed) |
 
 ## Honest limits
 - 12 cases, written by the builder. Good for catching mistakes, too small to prove general accuracy.

@@ -50,6 +50,7 @@
 - [x] 7. Live “AI agents at work” view from real step reports (FR-26). 96 backend tests, browser check of the live panel
 - [x] 8. Review screen redesign: overview tiles, “Ask this first”, grouped lists, “How this review was made” (FR-23). 35 demo + 22 + 22 browser checks
 - [x] 9. Welcome questions after sign-up shape the dashboard: greeting, tips, samples, default project type, share-button order (FR-27). 101 backend tests, 26 unit tests, 27 browser checks
+- [x] 11. Follow-up decisions for requested features + a question for every open decision, shortlist of 8 (FR-28, FR-29). 112 backend tests, 31 unit tests, 18 new browser checks + 35 demo + 22 + 22 + 27
 - [x] 10. Calmer review screen + plainer words after owner feedback (FR-23, FR-15 wording). 35 demo + 22 + 22 + 27 browser checks, 26 unit tests
 
 ## Day 3 — reliable and usable (7 Dec)

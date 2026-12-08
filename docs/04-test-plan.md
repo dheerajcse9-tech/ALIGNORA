@@ -32,7 +32,7 @@ How the script decides (pure code, unit-tested in `test_eval.py`):
 - **Missing caught:** a decision the key says is missing is left open (Missing or Unclear), so it becomes a question.
 - **False missing:** the review says Missing, but the client said it and the review did not capture it anywhere.
 
-**Latest result (2026-12-05 13:32, 12 cases, after the NFR-8 rule):** quotes 100% · invented 1 (“saree business”: true, the key missed it, now optional) · vague marked Confirmed 0 · label accuracy 99% · missing caught 100% · false missing 0 · precision 97% · recall 99% · median 8.0 s. The run before (06:51) met every target. All runs: backend/tests/results/README.md.
+**Latest result (2026-12-08 11:58, 12 cases, after follow-up decisions):** quotes 100% · invented 0 · vague marked Confirmed 0 · label accuracy 97% · missing caught 100% · false missing 0 · precision 99% · recall 99% · median 7.0 s. All runs: backend/tests/results/README.md.
 
 ## 3. Unit tests (pytest, no LLM calls, fast)
 - preprocess: sentence splitting, contact masking (phones, emails), emoji, Hinglish.

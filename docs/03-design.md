@@ -70,8 +70,11 @@ Item         { id, label: "confirmed"|"unclear"|"missing", category, title,
                quote: str|null, sentence_ids: [str], note: str|null,
                verification: "agreed"|"disagreed"|"not_checked",
                options: [str], selected_options: [str],
-               source: "client"|"freelancer" }        # freelancer = user's own edit (FR-20)
-Question     { id, rank, text, why_it_matters, options: [str], blocks: [category], item_id: str|null }
+               source: "client"|"freelancer",         # freelancer = user's own edit (FR-20)
+               decision: str|null,                    # FR-28: id of a follow-up decision (inferred by code)
+               because: { quote, sentence_ids }|null } # FR-28: the client's words that made it relevant
+Question     { id, rank, text, why_it_matters, options: [str], blocks: [category], item_id: str|null,
+               priority: "essential"|"important"|"refinement" }   # FR-29
 ChecklistItem{ id, text, done: bool, source }
 Review       { project_type: "website"|"app"|"design"|"other", project_name, summary,
                sentences, items, questions, deliverables: [ChecklistItem],
@@ -111,7 +114,13 @@ Review       { project_type: "website"|"app"|"design"|"other", project_name, sum
 4. **verifier (Model B):** "Is this item stated in the text, yes or no?" Disagreement turns Confirmed into Unclear.
 5. **rules:** a vague word inside a Confirmed quote makes it Unclear, with tick-box options. If any sentence gives orders to the AI, points quoting it are dropped and every other Confirmed point becomes Unclear (before the gaps step, so nothing is invented).
 6. **gaps:** any category with no item becomes Missing.
-7. **questions:** one question per Unclear or Missing item, ranked so that deadline, scope, platform and budget come first. Show 5 to 8.
+6b. **follow-ups (code, `followups.py`, FR-28):** a requested feature (payments, login, delivery, tracking, store, notifications,
+   booking, mobile app, logo, videos, dashboard) adds its own open decisions as Missing items with `decision` and `because`
+   (the client's words). Skipped when the message already answers it ("UPI"), rules the feature out ("no online payment"),
+   only hopes for it ("maybe later"), or when the sentence gives orders to the AI. Never Confirmed; never counted in Readiness.
+7. **questions:** one question per open decision, none dropped, each with a priority (essential / important / refinement);
+   deadline, scope, platform and budget come first. The first 8 are the shortlist (copied and sent in the client link);
+   the rest show as "Other decisions to clarify" (FR-29).
 8. **brief:** fill the sections from Confirmed items; anything else reads "To be confirmed". Build the deliverables list.
 9. **readiness:** settled key decisions out of the total.
 

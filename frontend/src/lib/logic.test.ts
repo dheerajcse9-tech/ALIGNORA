@@ -7,6 +7,8 @@ import { maskContacts, mockReview, splitSentences } from './mockReview'
 import { validateRequest, MAX_CHARS } from './api'
 import { SAMPLES } from './samples'
 import { initialState, reviewReducer } from '../state/reviewReducer'
+import { byRank, splitQuestions, SHORTLIST } from './questions'
+import type { Item } from '../types'
 
 const cafe = () => initialState(mockReview(SAMPLES[0].text))
 const fest = () => initialState(mockReview(SAMPLES[1].text))
@@ -181,5 +183,102 @@ describe('Client answers settle decisions (FR-17)', () => {
     const back = reviewReducer(s, { type: 'undo_answer', questionId: 'q-budget' })
     expect(back.review.items.filter((i) => i.category === 'budget').map((i) => i.label)).toEqual(['missing'])
     expect(computeReadiness(back.review.items).settled).toBe(computeReadiness(cafe().review.items).settled)
+  })
+})
+
+describe('Follow-up decisions and the question shortlist (FR-28, FR-29)', () => {
+  // A café review plus three payment follow-ups, as the backend adds them for "Customers pay online".
+  const withFollowUps = () => {
+    const s = cafe()
+    const because = { quote: 'pay online', sentence_ids: [s.review.sentences[0].id] }
+    const f = (decision: string, title: string, category: Item['category']): Item => ({
+      id: `f-${decision}`,
+      label: 'missing',
+      category,
+      title,
+      quote: null,
+      sentence_ids: [],
+      note: 'Needed because the client asked for online payments. Not stated in the message.',
+      verification: 'not_checked',
+      options: [],
+      selected_options: [],
+      source: 'client',
+      decision,
+      because,
+    })
+    const items = [
+      ...s.review.items,
+      f('payment-methods', 'Payment methods', 'features'),
+      f('refunds', 'Failed payments and refunds', 'features'),
+    ]
+    const extra = Array.from({ length: 10 }, (_, n) => ({
+      id: `x${n}`,
+      rank: s.review.questions.length + n + 1,
+      text: `Extra question ${n + 1}`,
+      why_it_matters: '',
+      options: [],
+      blocks: [],
+      item_id: null,
+    }))
+    return { ...s, review: { ...s.review, items, questions: [...s.review.questions, ...extra] } }
+  }
+
+  it('the shortlist is the first 8 by rank; nothing else is dropped', () => {
+    const s = withFollowUps()
+    const { shortlist, others } = splitQuestions(s.review.questions)
+    expect(shortlist).toHaveLength(SHORTLIST)
+    expect(shortlist.length + others.length).toBe(s.review.questions.length)
+    expect(shortlist.map((q) => q.rank)).toEqual([1, 2, 3, 4, 5, 6, 7, 8])
+  })
+
+  it('copy sends only the shortlist, and a question can be moved into it', () => {
+    let s = withFollowUps()
+    const last = byRank(s.review.questions).at(-1)!
+    expect(questionsToMarkdown(s)).not.toContain(last.text)
+    s = reviewReducer(s, { type: 'to_shortlist', id: last.id })
+    const { shortlist } = splitQuestions(s.review.questions)
+    expect(shortlist.at(-1)!.id).toBe(last.id)
+    expect(questionsToMarkdown(s)).toContain(last.text)
+    expect(byRank(s.review.questions).map((q) => q.rank)).toEqual(s.review.questions.map((_, n) => n + 1))
+  })
+
+  it("follow-ups never raise readiness or fill a brief section, and the copied brief says why they're there", () => {
+    const base = cafe()
+    const s = withFollowUps()
+    expect(computeReadiness(s.review.items)).toEqual(computeReadiness(base.review.items))
+    expect(buildBrief(s).sections).toEqual(buildBrief(base).sections)
+    const md = briefToMarkdown(s)
+    expect(md).toContain('## Open decisions for what the client asked')
+    expect(md).toContain('- Payment methods (because the client wrote “pay online”)')
+  })
+
+  it('accepting an answer to a follow-up settles only that decision; undo brings it back', () => {
+    let s = withFollowUps()
+    const answer = { type: 'accept_answer' as const, questionId: 'q9', category: 'features' as const }
+    s = reviewReducer(s, { ...answer, text: 'UPI and cards', answeredAt: '2026-12-08T10:00:00Z', itemId: 'f-payment-methods' })
+    const settled = s.review.items.find((i) => i.answer?.question_id === 'q9')!
+    expect(settled).toMatchObject({ label: 'confirmed', title: 'Payment methods: UPI and cards', decision: 'payment-methods' })
+    expect(s.review.items.some((i) => i.id === 'f-refunds')).toBe(true) // the other follow-up stays open
+    expect(s.review.items.some((i) => i.id === 'f-payment-methods')).toBe(false)
+    expect(computeReadiness(s.review.items).settled).toBe(computeReadiness(cafe().review.items).settled)
+
+    s = reviewReducer(s, { type: 'undo_answer', questionId: 'q9' })
+    expect(s.review.items.find((i) => i.id === 'f-payment-methods')).toMatchObject({
+      label: 'missing',
+      title: 'Payment methods',
+      answer: null,
+    })
+  })
+
+  it("answering a plain topic question doesn't delete that topic's follow-ups", () => {
+    let s = withFollowUps()
+    s = reviewReducer(s, {
+      type: 'accept_answer',
+      questionId: 'q1',
+      category: 'features',
+      text: 'Menu and contact form',
+      answeredAt: '2026-12-08T10:00:00Z',
+    })
+    expect(s.review.items.filter((i) => i.decision).map((i) => i.id)).toEqual(['f-payment-methods', 'f-refunds'])
   })
 })

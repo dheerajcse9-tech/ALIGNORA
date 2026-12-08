@@ -251,11 +251,16 @@ TRIGGERS: tuple[Trigger, ...] = (
         (LOGIN_METHOD, ROLES, ACCOUNT_RECOVERY),
     ),
     Trigger(
-        "order delivery and tracking",
+        "order delivery",
         # "delivery" alone is often the project's delivery date, so only order/food/home delivery counts
-        r"\btrack(ing)?\s+(their\s+|the\s+|my\s+)?orders?\b|\border\s+tracking\b|\bshipping\b"
-        r"|\b(home|food|order|product|parcel|doorstep|grocery)\s+deliver(y|ies)\b"
+        r"\bshipping\b|\b(home|food|order|product|parcel|doorstep|grocery)\s+deliver(y|ies)\b"
         r"|\bdeliver(y|ies)?\s+(to|of)\s+(customers|orders|products|food|groceries)\b",
+        (DELIVERY_PARTNER,),
+    ),
+    Trigger(
+        # Only when the client asks for tracking: delivery alone must not suggest they want it.
+        "order tracking",
+        r"\btrack(ing)?\s+(their\s+|the\s+|my\s+)?(orders?|deliver(y|ies))\b|\b(order|delivery|live)\s+tracking\b",
         (DELIVERY_PARTNER, TRACKING_DETAIL),
     ),
     Trigger(

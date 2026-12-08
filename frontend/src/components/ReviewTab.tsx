@@ -221,7 +221,7 @@ function ItemRow({ item, selected, onSelect, dispatch, projectType, showEvidence
         </div>
       )}
 
-      {item.note && <p className="mt-2 text-sm text-muted">{item.note}</p>}
+      {item.note && !(item.decision && item.answer) && <p className="mt-2 text-sm text-muted">{item.note}</p>}
       {showEvidence && item.quote && (
         <p className="mt-2 rounded-lg bg-canvas px-3 py-2 text-xs text-muted">
           <span className="font-semibold text-ink">How we know: </span>
@@ -281,7 +281,7 @@ function CheckSummary({ items, warnings }: { items: Item[]; warnings: string[] }
           {agreed} of {confirmed.length} confirmed points were also confirmed by a second AI from a different company
           {disagreed > 0 && `; ${disagreed} it disagreed with were moved to Unclear`}.
         </li>
-        <li>Missing points come from a fixed checklist for this type of project, not from the AI.</li>
+        <li>Missing points and follow-up decisions come from fixed checklists in code, not from the AI.</li>
         {warnings.map((w) => (
           <li key={w}>{w}</li>
         ))}
@@ -306,6 +306,8 @@ export function ReviewTab({ state, dispatch, selectedId, onSelect, onOpenQuestio
   const { review } = state
   const by = (l: Label) => review.items.filter((i) => i.label === l)
   const groups = { confirmed: by('confirmed'), unclear: by('unclear'), missing: by('missing') }
+  const gaps = groups.missing.filter((i) => !i.decision)
+  const followUps = groups.missing.filter((i) => i.decision)
   const counts = { confirmed: groups.confirmed.length, unclear: groups.unclear.length, missing: groups.missing.length }
   const row = (item: Item) => (
     <ItemRow
@@ -372,14 +374,49 @@ export function ReviewTab({ state, dispatch, selectedId, onSelect, onOpenQuestio
       {counts.missing > 0 && (
         <section id="group-missing" aria-labelledby="heading-missing" className="scroll-mt-24">
           <GroupHeader label="missing" count={counts.missing} />
-          <ul className="grid gap-2 sm:grid-cols-2" aria-label="Missing decisions">
-            {groups.missing.map((m) => (
-              <li key={m.id} className="flex items-center gap-2.5 rounded-xl border border-line bg-white px-4 py-2.5 text-[15px] font-medium">
-                <Dot label="missing" />
-                {categoryLabel(m.category, review.project_type)}
-              </li>
-            ))}
-          </ul>
+          {gaps.length > 0 && (
+            <ul className="grid gap-2 sm:grid-cols-2" aria-label="Missing decisions">
+              {gaps.map((m) => (
+                <li key={m.id} className="flex items-center gap-2.5 rounded-xl border border-line bg-white px-4 py-2.5 text-[15px] font-medium">
+                  <Dot label="missing" />
+                  {categoryLabel(m.category, review.project_type)}
+                </li>
+              ))}
+            </ul>
+          )}
+          {followUps.length > 0 && (
+            <div className="mt-5">
+              <h4 className="font-semibold">Follow-up decisions</h4>
+              <p className="mt-0.5 text-sm text-muted">
+                The client asked for these features, and each one needs a few more decisions. ALIGNORA added these from a
+                checklist; the client did not say them.
+              </p>
+              <ul
+                className="mt-2.5 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white"
+                aria-label="Follow-up decisions"
+              >
+                {followUps.map((f) => (
+                  <li key={f.id} className={`px-4 py-3 ${f.id === selectedId ? 'bg-brand-50/60' : ''}`}>
+                    <p className="flex items-center gap-2.5 text-[15px] font-medium">
+                      <Dot label="missing" />
+                      {f.title}
+                    </p>
+                    {f.because && (
+                      <button
+                        type="button"
+                        onClick={() => onSelect(f.id)}
+                        aria-label={`Show “${f.because.quote}” in the original request`}
+                        className="mt-1 ml-5 text-left text-sm text-muted hover:text-ink"
+                      >
+                        Because the client asked for <span className="italic">“{f.because.quote}”</span>
+                        {showEvidence && <span className="ml-1.5 font-mono text-xs not-italic">· {f.because.sentence_ids.join(', ')}</span>}
+                      </button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </section>
       )}
 

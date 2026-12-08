@@ -117,4 +117,6 @@ The first three are the "three major improvements" we name in the submission.
 | FR-16, NFR-10 | Accounts + dashboard | `test_auth.py`, `test_projects.py` (planned) |
 | FR-17 | Client form | `test_client_links.py` (7 tests: privacy, expiry, cancel, only offered options, status) + `logic.test.ts` (accept/undo) + 22 browser checks at phone width |
 | FR-22 | Teams | `test_teams.py` (planned) |
+| FR-28 | Follow-up decisions (`followups.py`) | `test_followups.py` (11 tests: triggers, already answered, ruled out / maybe, false alarms, de-duplication, injection sentences, partial mode, eval) + `logic.test.ts` (readiness, brief, accept/undo) + 18 browser checks |
+| FR-29 | Questions for every open decision, shortlist | `test_questions.py`, `test_followups.py`, `logic.test.ts` (shortlist, move, copy) + browser checks (8 + others, copy sends 8) |
 | NFR-8 | Orders-to-the-AI check | `test_injection.py` (13 tests: attacks caught, normal words not flagged, nothing Confirmed) + gold g06 |

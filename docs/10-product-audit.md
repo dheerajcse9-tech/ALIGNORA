@@ -71,7 +71,7 @@ Unit tests for every rule (triggers, negation, already-answered, de-duplication)
 provider, gold-set eval after any extraction change, browser checks for each screen change, CI on every push.
 
 ## J. Milestones (in order; each ends green and committed)
-1. **M1a Follow-up decisions + no silent question truncation** (FR-28, FR-29), rule-based, works in partial mode too.
+1. ✅ **M1a Follow-up decisions + no silent question truncation** (FR-28, FR-29), rule-based, works in partial mode too. Done 8 Dec.
 2. M1b Atomic extraction (prompt + gold-set rerun) · M1c Conflict records (FR-18 foundation).
 3. M2 Client answers: reject / follow-up, recalculated questions.
 4. M3 Brief: open decisions, exclusions, assumptions, PDF · M4 Readiness dimensions + risks.

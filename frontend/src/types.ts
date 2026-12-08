@@ -36,6 +36,12 @@ export interface ClientAnswerEvidence {
   answered_at: string // ISO date-time
 }
 
+/** FR-28: the client's words that made a follow-up decision relevant (e.g. "pay online" → payment methods). */
+export interface Because {
+  quote: string
+  sentence_ids: string[]
+}
+
 export interface Item {
   id: string
   label: Label
@@ -49,7 +55,13 @@ export interface Item {
   selected_options: string[]
   source: Source
   answer?: ClientAnswerEvidence | null
+  /** FR-28: set on a follow-up decision (inferred by code from what the client asked for, never said by them). */
+  decision?: string | null
+  because?: Because | null
 }
+
+/** FR-29: how much a question matters. Every open decision has one; nothing is dropped. */
+export type Priority = 'essential' | 'important' | 'refinement'
 
 export interface Question {
   id: string
@@ -59,6 +71,7 @@ export interface Question {
   options: string[]
   blocks: Category[]
   item_id: string | null
+  priority?: Priority // older saved projects have none
 }
 
 export interface ChecklistItem {

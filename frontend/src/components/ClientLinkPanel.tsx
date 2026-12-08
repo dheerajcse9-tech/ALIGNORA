@@ -8,6 +8,7 @@ import { copyText } from '../lib/clipboard'
 import { shareOrder } from '../lib/profile'
 import { useAuth } from '../state/auth'
 import { CheckIcon, CopyIcon } from './icons'
+import { splitQuestions } from '../lib/questions'
 
 interface Props {
   projectId: string
@@ -18,6 +19,7 @@ interface Props {
 }
 
 export function ClientLinkPanel({ projectId, projectName, questions, links, onChange }: Props) {
+  const sendCount = splitQuestions(questions).shortlist.length // FR-29: the client gets the shortlist only
   const { user } = useAuth()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -38,7 +40,7 @@ export function ClientLinkPanel({ projectId, projectName, questions, links, onCh
   }
 
   const create = () =>
-    run(() => clientLinks.create(projectId, [...questions].sort((a, b) => a.rank - b.rank)))
+    run(() => clientLinks.create(projectId, splitQuestions(questions).shortlist))
 
   if (!live)
     return (
@@ -52,10 +54,10 @@ export function ClientLinkPanel({ projectId, projectName, questions, links, onCh
         <button
           type="button"
           onClick={create}
-          disabled={busy || questions.length === 0}
+          disabled={busy || sendCount === 0}
           className="mt-3 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
         >
-          {busy ? 'Creating…' : `Create a link for ${questions.length} question${questions.length === 1 ? '' : 's'}`}
+          {busy ? 'Creating…' : `Create a link for ${sendCount} question${sendCount === 1 ? '' : 's'}`}
         </button>
         {error && <p role="alert" className="mt-2 text-sm text-miss">{error}</p>}
       </section>

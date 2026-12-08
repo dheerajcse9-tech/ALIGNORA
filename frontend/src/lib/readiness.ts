@@ -11,8 +11,9 @@ export interface Readiness {
   assumptions: number // items the user decided on the client's behalf
 }
 
+// A follow-up decision (FR-28, e.g. payment methods) is a detail of a topic: answering it doesn't settle the topic.
 export function isSettled(category: Category, items: Item[]): boolean {
-  return items.some((i) => i.category === category && i.label === 'confirmed' && i.source === 'client')
+  return items.some((i) => i.category === category && i.label === 'confirmed' && i.source === 'client' && !i.decision)
 }
 
 export function computeReadiness(items: Item[]): Readiness {

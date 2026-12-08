@@ -2,6 +2,7 @@
 // A reducer is a pure function: (old state, action) → new state. No side effects, so it is easy to test.
 import type { Category, Item, Label, ProjectType, Review, ReviewState, SectionKey } from '../types'
 import { CATEGORY_LABEL } from '../lib/categories'
+import { byRank, SHORTLIST } from '../lib/questions'
 
 export type Action =
   | { type: 'set_project_type'; projectType: ProjectType }
@@ -17,10 +18,12 @@ export type Action =
   | { type: 'remove_check'; id: string }
   | { type: 'edit_question'; id: string; text: string }
   | { type: 'move_question'; id: string; by: -1 | 1 }
+  // FR-29: bring a question from "Other decisions to clarify" into the shortlist (as its last question)
+  | { type: 'to_shortlist'; id: string }
   | { type: 'remove_question'; id: string }
   | { type: 'add_question'; text: string }
   // FR-17: the freelancer accepts (or takes back) a client's answer from the question form
-  | { type: 'accept_answer'; questionId: string; category: Category; text: string; answeredAt: string }
+  | { type: 'accept_answer'; questionId: string; category: Category; text: string; answeredAt: string; itemId?: string | null }
   | { type: 'undo_answer'; questionId: string }
 
 let counter = 0
@@ -111,6 +114,15 @@ export function reviewReducer(state: ReviewState, action: Action): ReviewState {
       return withReview(state, { questions: sorted.map((q, n) => ({ ...q, rank: n + 1 })) })
     }
 
+    case 'to_shortlist': {
+      const sorted = byRank(review.questions)
+      const from = sorted.findIndex((q) => q.id === action.id)
+      if (from < SHORTLIST) return state
+      const [q] = sorted.splice(from, 1)
+      sorted.splice(SHORTLIST - 1, 0, q)
+      return withReview(state, { questions: sorted.map((x, n) => ({ ...x, rank: n + 1 })) })
+    }
+
     case 'remove_question': {
       const rest = [...review.questions].sort((a, b) => a.rank - b.rank).filter((q) => q.id !== action.id)
       return withReview(state, { questions: rest.map((q, n) => ({ ...q, rank: n + 1 })) })
@@ -121,6 +133,21 @@ export function reviewReducer(state: ReviewState, action: Action): ReviewState {
       // The client's original vague words stay visible; "Missing" for this topic goes away, and the
       // freelancer's guesses for it are cleared, because the client has now decided.
       const id = answerItemId(action.questionId)
+      const followUp = review.items.find((i) => i.id === action.itemId && i.decision)
+      if (followUp) {
+        // FR-28: the answer settles only this follow-up decision (e.g. payment methods), not the whole topic,
+        // so the other follow-ups and the topic's own Missing point stay.
+        const text = action.text.trim()
+        const settled: Item = {
+          ...followUp,
+          id,
+          label: 'confirmed',
+          title: `${followUp.title}: ${text}`,
+          source: 'client',
+          answer: { question_id: action.questionId, text, answered_at: action.answeredAt },
+        }
+        return withReview(state, { items: [...review.items.filter((i) => i.id !== followUp.id && i.id !== id), settled] })
+      }
       const answer: Item = {
         id,
         label: 'confirmed',
@@ -136,7 +163,7 @@ export function reviewReducer(state: ReviewState, action: Action): ReviewState {
         answer: { question_id: action.questionId, text: action.text.trim(), answered_at: action.answeredAt },
       }
       const items = review.items
-        .filter((i) => i.id !== id && !(i.category === action.category && i.label === 'missing'))
+        .filter((i) => i.id !== id && !(i.category === action.category && i.label === 'missing' && !i.decision))
         .map((i) =>
           i.category === action.category && i.selected_options.length > 0
             ? { ...i, selected_options: [], source: 'client' as const }
@@ -150,7 +177,13 @@ export function reviewReducer(state: ReviewState, action: Action): ReviewState {
       const gone = review.items.find((i) => i.id === id)
       if (!gone) return state
       const items = review.items.filter((i) => i.id !== id)
-      if (items.some((i) => i.category === gone.category)) return withReview(state, { items })
+      if (gone.decision && gone.answer) {
+        // A follow-up goes back to Missing, with its own title again.
+        const title = gone.title.slice(0, gone.title.length - gone.answer.text.length - 2)
+        const back: Item = { ...gone, id: `f-${gone.decision}`, label: 'missing', title, answer: null }
+        return withReview(state, { items: [...items, back] })
+      }
+      if (items.some((i) => i.category === gone.category && !i.decision)) return withReview(state, { items })
       // Nothing else covers the topic any more, so it is Missing again (FR-5).
       const missing: Item = {
         ...gone,

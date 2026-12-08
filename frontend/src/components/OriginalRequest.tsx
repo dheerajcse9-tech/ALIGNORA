@@ -28,6 +28,9 @@ export function OriginalRequest({ sentences, items, selectedId, onSelect, showEv
   }, [selectedId])
 
   const selected = items.find((i) => i.id === selectedId)
+  // FR-28: a follow-up decision has no quote of its own; show the sentence that made it relevant.
+  const sourceIds = selected?.sentence_ids.length ? selected.sentence_ids : (selected?.because?.sentence_ids ?? [])
+  const byBecause = !!selected && selected.sentence_ids.length === 0 && sourceIds.length > 0
 
   return (
     <section aria-labelledby="original-heading" className="flex h-full flex-col">
@@ -58,9 +61,14 @@ export function OriginalRequest({ sentences, items, selectedId, onSelect, showEv
       </p>
       <ol className="space-y-2.5">
         {sentences.map((s) => {
-          const isSource = selected?.sentence_ids.includes(s.id)
+          const isSource = sourceIds.includes(s.id)
+          const lead = byBecause && s.id === sourceIds[0]
           return (
-            <li key={s.id} className="flex gap-3">
+            <li
+              key={s.id}
+              ref={lead ? (el) => void (selectedRef.current = el) : undefined}
+              className={`flex gap-3 ${byBecause && isSource ? 'rounded-md bg-brand-50 ring-2 ring-brand-500 ring-offset-2' : ''}`}
+            >
               {showEvidence ? (
                 <span
                   className={`mt-0.5 w-7 shrink-0 font-mono text-xs leading-6 ${isSource ? 'font-bold text-brand-600' : 'text-muted'}`}

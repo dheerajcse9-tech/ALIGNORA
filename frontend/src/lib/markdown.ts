@@ -4,6 +4,7 @@ import type { ReviewState } from '../types'
 import { buildBrief, shortDate } from './brief'
 import { computeReadiness } from './readiness'
 import { categoryLabel } from './categories'
+import { splitQuestions } from './questions'
 
 export function briefToMarkdown(state: ReviewState): string {
   const brief = buildBrief(state)
@@ -36,12 +37,20 @@ export function briefToMarkdown(state: ReviewState): string {
   }
 
   const open = review.items.filter((i) => i.label !== 'confirmed')
-  if (open.length > 0) {
+  const gaps = open.filter((i) => !i.decision)
+  if (gaps.length > 0) {
     lines.push('## Still to confirm')
-    for (const i of open) {
+    for (const i of gaps) {
       const label = categoryLabel(i.category, review.project_type)
       lines.push(`- ${label}: ${i.label === 'unclear' ? `unclear (“${i.quote}”)` : 'not mentioned'}`)
     }
+    lines.push('')
+  }
+  // FR-28: decisions the requested features still need. Inferred by ALIGNORA, so they say why.
+  const followUps = open.filter((i) => i.decision)
+  if (followUps.length > 0) {
+    lines.push('## Open decisions for what the client asked')
+    for (const i of followUps) lines.push(`- ${i.title}${i.because ? ` (because the client wrote “${i.because.quote}”)` : ''}`)
     lines.push('')
   }
 
@@ -55,7 +64,7 @@ export function questionsToMarkdown(state: ReviewState): string {
   const { review } = state
   const name = state.edits.projectName ?? review.project_name
   const lines = [`Hi! A few quick questions about the ${name}, so I can quote and plan it correctly:`, '']
-  const questions = [...review.questions].sort((a, b) => a.rank - b.rank)
+  const questions = splitQuestions(review.questions).shortlist // FR-29: send the shortlist; the rest can wait
   questions.forEach((q, n) => {
     lines.push(`${n + 1}. ${q.text}`)
     if (q.options.length > 0) lines.push(`   Options: ${q.options.join(' / ')}`)
