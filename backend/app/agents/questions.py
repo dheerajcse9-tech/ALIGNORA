@@ -1,6 +1,9 @@
-"""Clarifier (FR-7): one question per open decision. AI writes the wording, CODE ranks.
+"""Clarifier (FR-7, FR-29): one question per open decision. AI writes the wording, CODE ranks.
 
 If the AI is unavailable, every question falls back to a template, so questions always exist.
+Nothing is dropped: every open decision gets a question with a priority. The first SHORTLIST questions
+are the ones copied and sent to the client; the rest are shown as "Other decisions to clarify".
+Follow-up decisions (FR-28) use their own plain, ready-made questions.
 """
 
 import json
@@ -8,10 +11,30 @@ import json
 from pydantic import BaseModel, Field
 
 from ..categories import PRIORITY, WHY
+from ..followups import DECISIONS, Priority
 from ..schemas import Item, ProjectType, Question
 from ..vague_words import BUDGET, DEADLINE
 
-MAX_QUESTIONS = 8
+SHORTLIST = 8  # FR-7: 5–8 questions are sent first
+
+# What blocks scope, price and schedule is essential; what shapes delivery is important; the rest refines.
+LEVEL: dict[str, Priority] = {
+    "deadline": "essential",
+    "deliverable": "essential",
+    "platform": "essential",
+    "pages": "essential",
+    "features": "essential",
+    "budget": "essential",
+    "responsibilities": "important",
+    "content": "important",
+    "users": "important",
+    "style": "important",
+    "payment": "important",
+    "done": "important",
+    "hosting": "refinement",
+    "constraints": "refinement",
+}
+LEVELS: tuple[Priority, ...] = ("essential", "important", "refinement")
 
 TEMPLATE: dict[str, str] = {
     "deadline": "What date do you need this delivered by?",
@@ -61,16 +84,35 @@ class ClarifierOut(BaseModel):
 
 
 def open_items(items: list[Item]) -> list[Item]:
-    """One open item per category: Unclear beats Missing (it has the client's words). Ranked by PRIORITY."""
+    """One open item per category: Unclear beats Missing (it has the client's words). Ranked by PRIORITY.
+    Follow-up decisions are separate (see ranked_open)."""
     chosen: dict[str, Item] = {}
     for item in items:
-        if item.label == "confirmed":
+        if item.label == "confirmed" or item.decision:
             continue
         current = chosen.get(item.category)
         if current is None or (current.label == "missing" and item.label == "unclear"):
             chosen[item.category] = item
-    ranked = [chosen[c] for c in PRIORITY if c in chosen]
-    return ranked[:MAX_QUESTIONS]
+    return [chosen[c] for c in PRIORITY if c in chosen]
+
+
+def priority_of(item: Item) -> Priority:
+    if item.decision and item.decision in DECISIONS:
+        return DECISIONS[item.decision].priority
+    return LEVEL[item.category]
+
+
+def ranked_open(items: list[Item]) -> list[Item]:
+    """Every open decision, by level; within a level, category questions (in PRIORITY order) come before
+    follow-ups, so deadline, scope, platform and budget stay on top."""
+    followups = [i for i in items if i.decision and i.label != "confirmed"]
+    both = open_items(items) + followups
+    return [i for level in LEVELS for i in both if priority_of(i) == level]
+
+
+def to_draft(items: list[Item]) -> list[Item]:
+    """The category questions in the shortlist: the AI rewords only these (follow-ups have ready wording)."""
+    return [i for i in ranked_open(items)[:SHORTLIST] if not i.decision]
 
 
 def build_input(numbered_text: str, project_type: ProjectType, items: list[Item]) -> str:
@@ -108,21 +150,27 @@ def _clean(d: Drafted) -> tuple[str, list[str]] | None:
 def build_questions(items: list[Item], drafted: list[Drafted]) -> list[Question]:
     by_id = {d.item_id: d for d in drafted}
     questions: list[Question] = []
-    for rank, item in enumerate(open_items(items), start=1):
-        text, options = _template(item)
-        if item.id in by_id and (clean := _clean(by_id[item.id])):
-            text = clean[0]
-            # Keep the code's vague-word options if the AI gave none.
-            options = clean[1] or options
+    for rank, item in enumerate(ranked_open(items), start=1):
+        if item.decision and item.decision in DECISIONS:
+            d = DECISIONS[item.decision]
+            text, options, why = d.question, list(d.options), d.why
+        else:
+            text, options = _template(item)
+            why = WHY[item.category]
+            if item.id in by_id and (clean := _clean(by_id[item.id])):
+                text = clean[0]
+                # Keep the code's vague-word options if the AI gave none.
+                options = clean[1] or options
         questions.append(
             Question(
                 id=f"q{rank}",
                 rank=rank,
                 text=text,
-                why_it_matters=WHY[item.category],
+                why_it_matters=why,
                 options=options,
                 blocks=[item.category],
                 item_id=item.id,
+                priority=priority_of(item),
             )
         )
     return questions

@@ -43,7 +43,10 @@ async def test_happy_path_referee_verifier_gaps_and_questions(settings):
     # Questions: deadline first, the AI wording used where valid
     assert r.questions[0].blocks == ["deadline"]
     assert any(q.text == "What budget range works for you?" for q in r.questions)
-    assert 5 <= len(r.questions) <= 8
+    # FR-29: every open decision has a question; the first 8 are the shortlist sent to the client
+    open_ids = {i.id for i in r.items if i.label != "confirmed"}
+    assert {q.item_id for q in r.questions} <= open_ids and len(r.questions) >= 5
+    assert [q.rank for q in r.questions] == list(range(1, len(r.questions) + 1))
     assert [d.text for d in r.deliverables] == ["Café website"]
 
 

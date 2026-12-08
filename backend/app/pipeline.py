@@ -17,6 +17,7 @@ from .agents.brief import build_deliverables, build_summary
 from .agents.gaps import add_missing, infer_platform
 from .categories import LABEL, PRIORITY
 from .config import Settings
+from .followups import add_followups
 from .injection import WARNING as INSTRUCTION_WARNING
 from .injection import distrust, instruction_sentences
 from .llm.provider import LLMError, LLMProvider, call_json
@@ -55,14 +56,23 @@ def guess_project_type(text: str) -> ProjectType:
     return "other"
 
 
+def gaps_detail(items: list[Item]) -> str:
+    gaps = sum(i.label == "missing" and not i.decision for i in items)
+    follow = sum(bool(i.decision) for i in items)
+    detail = f"{plural(gaps, 'decision')} not mentioned at all"
+    return detail + (f" · {plural(follow, 'follow-up decision')} for what the client asked" if follow else "")
+
+
 def _order(items: list[Item], sentences: list[Sentence]) -> list[Item]:
-    """Stated items in reading order; Missing items in question priority."""
+    """Stated items in reading order; Missing items in question priority, follow-up decisions last."""
     pos = {s.id: n for n, s in enumerate(sentences)}
     stated = sorted(
         (i for i in items if i.label != "missing"),
         key=lambda i: pos.get(i.sentence_ids[0], 999) if i.sentence_ids else 999,
     )
-    missing = sorted((i for i in items if i.label == "missing"), key=lambda i: PRIORITY.index(i.category))
+    missing = sorted(
+        (i for i in items if i.label == "missing"), key=lambda i: (bool(i.decision), PRIORITY.index(i.category))
+    )
     return [*stated, *missing]
 
 
@@ -76,7 +86,8 @@ def partial_review(
     track.skip("referee", "No AI points to check")
     track.start("gaps")
     items = add_missing(distrust(apply_vague_rules([], sentences, new_id), flagged), ptype)
-    track.end("gaps", f"{plural(sum(i.label == 'missing' for i in items), 'decision')} not mentioned at all")
+    items = add_followups(items, sentences, set(flagged))
+    track.end("gaps", gaps_detail(items))
     track.skip("checker", "AI unavailable right now")
     questions = clarifier.build_questions(items, [])
     track.end("questions", f"{plural(len(questions), 'question')} from ready-made templates", "skipped")
@@ -255,7 +266,8 @@ async def run_review(
     track.end("referee", checked + (f" · blocked {plural(len(flagged), 'order')} to the AI" if flagged else ""))
     track.start("gaps")
     items = add_missing(items, ptype)
-    track.end("gaps", f"{plural(sum(i.label == 'missing' for i in items), 'decision')} not mentioned at all")
+    items = add_followups(items, sentences, set(flagged))
+    track.end("gaps", gaps_detail(items))
 
     # 3. Verifier (Model B, backup C) and Clarifier (Model A) in parallel
     claims = [
@@ -263,7 +275,7 @@ async def run_review(
         for i in items
         if i.label == "confirmed"
     ]
-    open_now = clarifier.open_items(items)
+    open_now = clarifier.to_draft(items)
 
     async def nothing():
         return None

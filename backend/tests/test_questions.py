@@ -25,9 +25,10 @@ ITEMS = [
 ]
 
 
-def test_ranked_deadline_scope_platform_budget_first_and_capped_at_8():
+def test_ranked_deadline_scope_platform_budget_first_and_none_dropped():
     qs = build_questions(ITEMS, [])
-    assert [q.blocks[0] for q in qs] == [
+    # FR-7: the shortlist (first 8) is unchanged: what blocks scope, price and schedule comes first
+    assert [q.blocks[0] for q in qs[:8]] == [
         "deadline",
         "platform",
         "pages",
@@ -37,7 +38,10 @@ def test_ranked_deadline_scope_platform_budget_first_and_capped_at_8():
         "users",
         "style",
     ]
-    assert [q.rank for q in qs] == list(range(1, 9))
+    # FR-29: the other open decisions still get a question instead of being dropped
+    assert [q.blocks[0] for q in qs[8:]] == ["payment", "done", "hosting"]
+    assert [q.rank for q in qs] == list(range(1, len(qs) + 1))
+    assert [q.priority for q in qs] == ["essential"] * 5 + ["important"] * 5 + ["refinement"]
 
 
 def test_templates_quote_the_clients_vague_words_and_keep_options():

@@ -191,7 +191,9 @@ def score(case: Case, review: Review, secs: float = 0.0) -> Score:
     # did not capture it under any allowed category either.
     found = {id(e) for e in case.expected if any(matches(i, e) for i in stated)}
     said_not_found = {e.category for e in case.expected if id(e) not in found}
-    s.false_missing = sorted({i.category for i in review.items if i.label == "missing"} & said_not_found)
+    # Follow-up decisions (FR-28) are not "the client never mentioned this category", so they don't count here.
+    gaps = {i.category for i in review.items if i.label == "missing" and not i.decision}
+    s.false_missing = sorted(gaps & said_not_found)
     return s
 
 

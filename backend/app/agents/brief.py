@@ -11,12 +11,14 @@ from ..schemas import ChecklistItem, Item
 def build_summary(project_name: str, items: list[Item]) -> str:
     confirmed = [i.title for i in items if i.label == "confirmed"]
     unclear = sum(1 for i in items if i.label == "unclear")
-    missing = sum(1 for i in items if i.label == "missing")
+    missing = sum(1 for i in items if i.label == "missing" and not i.decision)
+    follow = sum(1 for i in items if i.label == "missing" and i.decision)
     parts = [f"Confirmed so far: {'; '.join(confirmed)}." if confirmed else "Nothing is clearly confirmed yet."]
-    parts.append(
-        f"Still open: {unclear} unclear point{'s' * (unclear != 1)} and "
-        f"{missing} missing decision{'s' * (missing != 1)}."
-    )
+    still = f"Still open: {unclear} unclear point{'s' * (unclear != 1)}"
+    still += f" and {missing} missing decision{'s' * (missing != 1)}"
+    if follow:
+        still += f", plus {follow} follow-up decision{'s' * (follow != 1)} for what the client asked"
+    parts.append(still + ".")
     return " ".join(parts)
 
 

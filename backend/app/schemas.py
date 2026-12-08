@@ -39,6 +39,13 @@ class ClientAnswerEvidence(BaseModel):
     answered_at: str  # ISO date-time
 
 
+class Because(BaseModel):
+    """FR-28: the client's words that made a follow-up decision relevant. It is NOT a quote of the decision."""
+
+    quote: str
+    sentence_ids: list[str] = Field(default_factory=list)
+
+
 class Item(BaseModel):
     id: str
     label: Label
@@ -52,6 +59,8 @@ class Item(BaseModel):
     selected_options: list[str] = Field(default_factory=list)
     source: Source = "client"
     answer: ClientAnswerEvidence | None = None
+    decision: str | None = None  # FR-28: id of a follow-up decision (e.g. "payment-methods"); None for others
+    because: Because | None = None  # FR-28: why a follow-up decision is needed (the client's trigger words)
 
 
 class Question(BaseModel):
@@ -62,6 +71,7 @@ class Question(BaseModel):
     options: list[str] = Field(default_factory=list)
     blocks: list[Category] = Field(default_factory=list)
     item_id: str | None = None
+    priority: Literal["essential", "important", "refinement"] = "important"  # FR-29
 
 
 class ChecklistItem(BaseModel):
