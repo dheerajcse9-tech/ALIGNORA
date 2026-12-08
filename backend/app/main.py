@@ -60,6 +60,7 @@ app.include_router(auth.router)
 app.include_router(projects.router)
 app.include_router(client_links.owner_router)
 app.include_router(client_links.public_router)
+app.include_router(client_links.project_router)
 
 
 def get_provider(request: Request) -> LLMProvider:

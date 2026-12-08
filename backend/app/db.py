@@ -44,10 +44,17 @@ class Database:
 
     def _add_missing_columns(self) -> None:
         """A tiny migration: add columns that newer code expects to databases made before they existed."""
-        have = {c["name"] for c in inspect(self.engine).get_columns("users")}
-        if "profile" not in have:
-            with self.engine.begin() as conn:
-                conn.execute(text("ALTER TABLE users ADD COLUMN profile JSON"))
+        wanted = {
+            "users": [("profile", "JSON")],
+            # M2: question-set versions (existing links are version 1)
+            "client_links": [("version", "INTEGER NOT NULL DEFAULT 1"), ("history", "JSON")],
+        }
+        for table, columns in wanted.items():
+            have = {c["name"] for c in inspect(self.engine).get_columns(table)}
+            for name, kind in columns:
+                if name not in have:
+                    with self.engine.begin() as conn:
+                        conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {name} {kind}"))
 
     def session(self) -> Iterator[Session]:
         with self.Session() as s:

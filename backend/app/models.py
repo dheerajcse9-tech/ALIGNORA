@@ -59,9 +59,35 @@ class ClientLink(Base):
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
     project_id: Mapped[str] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"), index=True)
     token: Mapped[str] = mapped_column(String(64), unique=True, index=True)  # random, unguessable
-    questions: Mapped[list] = mapped_column(JSON)  # [{id, text, options}]
+    # The question set the client sees now: [{id, text, options, parent_id?, kind?, closed?}]. Never edited in
+    # place: a change (a follow-up question) bumps `version` and the old set is kept in `history` (M2).
+    questions: Mapped[list] = mapped_column(JSON)
+    version: Mapped[int] = mapped_column(Integer, default=1)
+    # [{version, at, reason, questions}]: every question set the client was shown
+    history: Mapped[list | None] = mapped_column(JSON, nullable=True, default=None)
+    # Latest answers, kept for older code and as the form's pre-fill. The full record is client_responses (M2).
     answers: Mapped[list | None] = mapped_column(JSON, nullable=True)  # [{question_id, choices, other, not_sure}]
     answered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     revoked: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+class ClientResponse(Base):
+    """M2: one answer the client sent to one question. Never deleted or overwritten: a newer answer to the same
+    question marks this one "superseded", and the freelancer's review changes only its status (with a history)."""
+
+    __tablename__ = "client_responses"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    link_id: Mapped[str] = mapped_column(ForeignKey("client_links.id", ondelete="CASCADE"), index=True)
+    question_id: Mapped[str] = mapped_column(String(80))
+    version: Mapped[int] = mapped_column(Integer, default=1)  # the question set the client answered
+    choices: Mapped[list] = mapped_column(JSON, default=list)
+    other: Mapped[str] = mapped_column(String(1000), default="")
+    not_sure: Mapped[bool] = mapped_column(Boolean, default=False)
+    submitted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    # received | accepted | rejected | clarification_requested | superseded
+    status: Mapped[str] = mapped_column(String(30), default="received")
+    # the freelancer's own note (e.g. why an answer was rejected); never shown to the client
+    reason: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    events: Mapped[list] = mapped_column(JSON, default=list)  # [{at, status, note}]

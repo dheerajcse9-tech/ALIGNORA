@@ -44,6 +44,7 @@ class Because(BaseModel):
 
     quote: str
     sentence_ids: list[str] = Field(default_factory=list)
+    question_id: str | None = None  # M2: set when a client's answer (to this question) made it relevant
 
 
 class Item(BaseModel):
