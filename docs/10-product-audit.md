@@ -72,8 +72,8 @@ provider, gold-set eval after any extraction change, browser checks for each scr
 
 ## J. Milestones (in order; each ends green and committed)
 1. ✅ **M1a Follow-up decisions + no silent question truncation** (FR-28, FR-29), rule-based, works in partial mode too. Done 8 Dec.
-2. M1b Atomic extraction (prompt + gold-set rerun) · M1c Conflict records (FR-18 foundation).
-3. M2 Client answers: reject / follow-up, recalculated questions.
+2. ✅ **M1b Atomic extraction** (FR-30) · ✅ **M1c Conflict records** (FR-31). Done 8 Dec; eval 12:20 and 12:25.
+3. ✅ **M2 Client answers**: reject / clarification / ask again, history, versioned links, recalculated questions (FR-32). Done 8 Dec.
 4. M3 Brief: open decisions, exclusions, assumptions, PDF · M4 Readiness dimensions + risks.
 5. M5–M7 Round 3: Hinglish + WhatsApp import + Contradiction Catcher · 40-case scorecard · approved briefs + change requests.
 6. Deploy as soon as the owner's Neon and Render accounts exist (docs/09-deploy.md).

@@ -72,14 +72,22 @@ Item         { id, label: "confirmed"|"unclear"|"missing", category, title,
                options: [str], selected_options: [str],
                source: "client"|"freelancer",         # freelancer = user's own edit (FR-20)
                decision: str|null,                    # FR-28: id of a follow-up decision (inferred by code)
-               because: { quote, sentence_ids }|null } # FR-28: the client's words that made it relevant
+               because: { quote, sentence_ids, question_id }|null, # FR-28; question_id (M2): came from a client answer
+               part_of: str|null }                    # FR-30: the whole phrase this point was split from
 Question     { id, rank, text, why_it_matters, options: [str], blocks: [category], item_id: str|null,
-               priority: "essential"|"important"|"refinement" }   # FR-29
+               priority: "essential"|"important"|"refinement",    # FR-29
+               conflict_id: str|null }                            # FR-31: this question settles a conflict
+Conflict     { id, type: functional|scope|platform|budget|timeline|quality|stakeholder|scope_change,
+               status: open|resolved|dismissed, certainty: verified|potential, found_by: code|ai,
+               item_ids, evidence: [{ quote, sentence_id }] (both statements), explanation, question, options,
+               resolution, resolved_by: client|freelancer|null, resolved_at,
+               history: [{ at, action: found|resolved|dismissed|reopened, by: code|ai|freelancer|client, note }] }
 ChecklistItem{ id, text, done: bool, source }
 Review       { project_type: "website"|"app"|"design"|"other", project_name, summary,
-               sentences, items, questions, deliverables: [ChecklistItem],
+               sentences, items, questions, deliverables: [ChecklistItem], conflicts: [Conflict],
                mode: "full"|"partial", warnings: [str] }
 ```
+Every new field has a default, so a project saved by an older version still opens (tested).
 - **Categories (14):** deliverable, platform, pages (pages or screens), features, content, responsibilities (who provides what),
   style, deadline, budget, payment (payment terms), users (users or scale), hosting, constraints, done (definition of done).
 - **Key decisions for Readiness (10):** deliverable, platform, pages, features, responsibilities, style, deadline, budget, users, done.
@@ -106,14 +114,34 @@ Review       { project_type: "website"|"app"|"design"|"other", project_name, sum
 - `POST /api/review` `{ text }` → `Review` (guest, no login needed)
 - `GET /api/health`
 - Day 2: `POST /api/auth/*`, `GET/POST /api/projects`, `GET/PUT /api/projects/{id}`
+- Client links (FR-17, owner only): `POST/GET /api/projects/{id}/links`, `DELETE …/links/{link}`
+- M2 (owner only; another user gets 404, no login 401):
+  - `POST …/links/{link}/responses/{response}` `{ action: accept|reject|reopen, reason }`: changes one answer only.
+    Allowed: accept from received / rejected / clarification requested (an older accepted answer to the same question
+    becomes superseded); reject from received / accepted / clarification requested; reopen from accepted / rejected.
+    Anything else is 409.
+  - `POST …/links/{link}/questions` `{ parent_id, kind: clarification|ask_again, text, options }`: adds a question
+    `<root>~<n>` linked to its parent, closes the parent for the client, bumps the link version, keeps the old set in
+    `history`. Cancelled or expired link: 410. At most 24 questions per link.
+  - `POST /api/projects/{id}/followups` `{ question_id, text, existing }`: the follow-up decisions an answer brings
+    (code rules, answer masked first), minus those the review already has.
+- Public (no login): `GET /api/c/{token}` → only open questions, the project name, the freelancer's first name, the
+  client's own earlier answer above a follow-up, the version. `POST /api/c/{token}/answers` `{ version, answers }`:
+  a different version → 409 “reload”; closed or already-accepted questions are ignored.
 
 ## Pipeline
 1. **preprocess:** mask contacts, split into numbered sentences. `injection.py` flags sentences that give orders to the AI.
 2. **extractor (Model A):** returns items as JSON, with quotes.
 3. **referee (code):** each quote must appear in its sentence (case- and space-insensitive). If not, drop the quote and turn the item into Unclear or drop it, and add a warning.
+3b. **atomic split (code, `atomic.py`, FR-30):** a Features point whose quote is a list of actions becomes one point per
+   action, each with its exact words (found by the referee's matcher), sentence id, label and `part_of`.
 4. **verifier (Model B):** "Is this item stated in the text, yes or no?" Disagreement turns Confirmed into Unclear.
 5. **rules:** a vague word inside a Confirmed quote makes it Unclear, with tick-box options. If any sentence gives orders to the AI, points quoting it are dropped and every other Confirmed point becomes Unclear (before the gaps step, so nothing is invented).
 6. **gaps:** any category with no item becomes Missing.
+5b. **conflicts (code, `conflicts.py`, FR-31):** code rules find pairs that can't both be true (two budgets, two
+   deadlines, “only Android” vs “iPhone”, a feature asked for and ruled out); the AI may suggest more, kept only when
+   both quotes are found (“possible”). Exceptions (“except”, “for now”, “optional”) are not conflicts; a later
+   “actually / instead” is a change of plan. Confirmed points in an open conflict become Unclear with a note.
 6b. **follow-ups (code, `followups.py`, FR-28):** a requested feature (payments, login, delivery, tracking, store, notifications,
    booking, mobile app, logo, videos, dashboard) adds its own open decisions as Missing items with `decision` and `because`
    (the client's words). Skipped when the message already answers it ("UPI"), rules the feature out ("no online payment"),
@@ -128,7 +156,11 @@ Review       { project_type: "website"|"app"|"design"|"other", project_name, sum
 - **Pages (React Router):** `/` landing · `/new` paste a request · `/dashboard` My work · `/p/:id` a project · `/c/:token` client form (no login) · `/login`.
 - **Tables (SQLAlchemy; SQLite locally, Neon Postgres online):** `users` (email, name, password hash) · `sessions` · `teams` · `team_members` (role) ·
   `invites` (team, email, token) · `projects` (owner *or* team, status, the Review JSON + the user's edits JSON, updated_by) ·
-  `client_links` (project, token, expires, revoked) · `client_answers` (link, question id, answer, accepted).
+  `client_links` (project, token, expires, revoked, questions, **version**, **history** of question sets) ·
+  `client_responses` (M2: link, question id, question version, choices, other, not sure, submitted at, status, private
+  reason, events). Answers are never overwritten: a newer one marks the older one superseded. Older databases get the
+  new columns at start-up (`_add_missing_columns`, safe to run twice); answers of a link made before M2 are copied into
+  rows once.
 - **Auth:** bcrypt password hash; a random session id in an httpOnly, Secure, SameSite=Lax cookie. The frontend calls `/api/...` on its own
   domain and Vercel forwards it to Render, so the cookie is first-party and works in incognito.
 - **Guest mode stays:** `/api/review` needs no login. "Save to my work" asks for sign-in and then saves the review the user already has.
