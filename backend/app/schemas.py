@@ -61,6 +61,7 @@ class Item(BaseModel):
     answer: ClientAnswerEvidence | None = None
     decision: str | None = None  # FR-28: id of a follow-up decision (e.g. "payment-methods"); None for others
     because: Because | None = None  # FR-28: why a follow-up decision is needed (the client's trigger words)
+    part_of: str | None = None  # M1b: the client's whole phrase this point was split from (e.g. a list of features)
 
 
 class Question(BaseModel):

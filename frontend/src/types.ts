@@ -58,6 +58,8 @@ export interface Item {
   /** FR-28: set on a follow-up decision (inferred by code from what the client asked for, never said by them). */
   decision?: string | null
   because?: Because | null
+  /** M1b: the client's whole phrase this point was split from (one point per feature). */
+  part_of?: string | null
 }
 
 /** FR-29: how much a question matters. Every open decision has one; nothing is dropped. */

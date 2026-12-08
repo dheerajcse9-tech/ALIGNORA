@@ -52,7 +52,8 @@ const Dot = ({ label }: { label: Label }) => <span className={`size-2.5 shrink-0
 /** "Show evidence": how this one point was checked, in plain words. */
 function howWeKnow(item: Item): string {
   if (item.source === 'freelancer') return 'You set this. It is not confirmed by the client.'
-  const where = `The exact words were found by code in sentence ${item.sentence_ids.join(', ')}`
+  const part = item.part_of ? ` (one of several features in “${item.part_of}”)` : ''
+  const where = `The exact words were found by code in sentence ${item.sentence_ids.join(', ')}${part}`
   if (item.label === 'unclear' && item.verification === 'disagreed') return `${where}. A second AI said it is not clearly stated.`
   if (item.label === 'unclear') return `${where}. Vague wording is never marked Confirmed.`
   if (item.verification === 'agreed') return `${where}. A second AI, from a different company, agreed it is clearly stated.`

@@ -15,6 +15,7 @@ from .agents import extractor, verifier
 from .agents import questions as clarifier
 from .agents.brief import build_deliverables, build_summary
 from .agents.gaps import add_missing, infer_platform
+from .atomic import split_compound
 from .categories import LABEL, PRIORITY
 from .config import Settings
 from .followups import add_followups
@@ -255,6 +256,7 @@ async def run_review(
                 )
             )
 
+    items = split_compound(items, sentences, new_id)  # M1b: one point per feature
     items = apply_vague_rules(items, sentences, new_id)
     items = infer_platform(items, ptype, new_id)
     if flagged:

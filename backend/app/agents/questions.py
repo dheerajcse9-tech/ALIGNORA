@@ -84,16 +84,20 @@ class ClarifierOut(BaseModel):
 
 
 def open_items(items: list[Item]) -> list[Item]:
-    """One open item per category: Unclear beats Missing (it has the client's words). Ranked by PRIORITY.
-    Follow-up decisions are separate (see ranked_open)."""
-    chosen: dict[str, Item] = {}
+    """Every open point that isn't a follow-up, ranked by PRIORITY (M1b: each Unclear point is its own decision,
+    so two vague features get two questions). A topic's Missing point only exists when nothing covers it, and the
+    same vague words are asked about once. Follow-up decisions are separate (see ranked_open)."""
+    chosen: list[Item] = []
+    asked: set[tuple[str, str]] = set()
     for item in items:
         if item.label == "confirmed" or item.decision:
             continue
-        current = chosen.get(item.category)
-        if current is None or (current.label == "missing" and item.label == "unclear"):
-            chosen[item.category] = item
-    return [chosen[c] for c in PRIORITY if c in chosen]
+        key = (item.category, (item.quote or item.id).lower())
+        if key in asked:
+            continue
+        asked.add(key)
+        chosen.append(item)
+    return sorted(chosen, key=lambda i: PRIORITY.index(i.category))
 
 
 def priority_of(item: Item) -> Priority:

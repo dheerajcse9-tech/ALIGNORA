@@ -37,6 +37,11 @@ Quote rules (very important, they are checked by code):
 - Use the SHORTEST span that carries the meaning, usually 1 to 8 words. For a vague word, quote just the
   vague word or phrase (e.g. "modern", "quickly", "before the fest").
 - One item per distinct point. One quote can support two items only if they are different categories.
+- One item per independently testable feature. "Students should log in, view attendance, download assignments and
+  receive notifications" is FOUR feature items, quoting "log in", "view attendance", "download assignments" and
+  "receive notifications". Do not cut one feature into fragments: "add and edit products" is one item;
+  "terms and conditions" is not a list. Options for one decision ("UPI, card or cash") stay one item.
+  Something the client rules out ("but no chat") is its own item, titled "Not included: chat".
 
 Also return:
 - "project_type": "website", "app", "design" or "other".
