@@ -33,7 +33,7 @@ How the script decides (pure code, unit-tested in `test_eval.py`):
 - **False missing:** the review says Missing, but the client said it and the review did not capture it anywhere.
 
 **Latest result (2026-12-08 12:25, 12 cases, after atomic extraction and conflict records):** quotes 100% · invented 0 · vague marked Confirmed 0 · label accuracy 100% · missing caught 100% · false missing 0 · conflicts found 100% (2/2) · false conflicts 0 · precision 99% · recall 99% · median 7.6 s.
-Before M1b (11:58): the same, with label accuracy 97% and no conflict metrics. M2 changes no extraction, so it needs no new run. All runs: backend/tests/results/README.md.
+Before M1b (11:58): the same, with label accuracy 97% and no conflict metrics. A later run (13:10, after widening two conflict rules) missed one target: false missing 1 (g12: the AI filed the fest date “on 20 February” as content, not deadline; AI variation, see the results README). M2 changes no extraction, so it needs no new run. All runs: backend/tests/results/README.md.
 
 ## 3. Unit tests (pytest, no LLM calls, fast)
 - preprocess: sentence splitting, contact masking (phones, emails), emoji, Hinglish.

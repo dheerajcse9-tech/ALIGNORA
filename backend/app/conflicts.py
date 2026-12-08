@@ -54,10 +54,14 @@ AMOUNT = re.compile(
     r"months?|years?|hours?|pages?|screens?|products?|items?|people|users|members|students|videos?|reels?|posts?))",
     re.I,
 )
-BUDGET_WORDS = re.compile(r"\b(budget|cost|price|spend|afford|go above|max(imum)?|pay|paying|rate)\b|₹|\brs\b", re.I)
+BUDGET_WORDS = re.compile(
+    r"\b(budget|cost|price|spend|afford|go above|go up to|max(imum)?|pay|paying|rate|rupees?)\b|₹|\brs\b", re.I
+)
 BUDGET_NOT = re.compile(
     r"\b(per|each|monthly|a month|per month|advance|deposit|extra|additional|maintenance|yearly|annual|"
-    r"hosting|domain)\b|-|\bto\b|\bbetween\b",
+    r"hosting|domain)\b|\bbetween\b|"
+    # a range ("20-30k", "20,000 to 30,000"): not one budget. "up to 60,000" IS one (a ceiling), so plain "to" is fine.
+    r"\d[\d,.]*\s*(?:k|thousand|lakhs?)?\s*(?:-|–|to)\s*(?:₹\s*|rs\.?\s*)?\d",
     re.I,
 )
 
@@ -82,7 +86,10 @@ TIMELINE_NOT = re.compile(
 # ---------- platform ----------
 ONLY = re.compile(
     r"\b(android|ios|iphone|web(?:site)?)\s+only\b|\bonly\s+(?:on\s+|for\s+)?(?:an?\s+|the\s+)?(android|ios|iphone|"
-    r"web(?:site)?)\b|\bjust\s+(?:an?\s+)?(android|ios|iphone)\b",
+    r"web(?:site)?)\b|\bjust\s+(?:an?\s+)?(android|ios|iphone)\b|"
+    # "it only needs to work on Android", "only runs on iPhone"
+    r"\bonly\s+(?:(?:needs?|has|have|wants?|should|must)\s+to\s+)?(?:work|works|run|runs|be)\s+(?:on|for)\s+"
+    r"(?:an?\s+|the\s+)?(android|ios|iphone|web(?:site)?)\b",
     re.I,
 )
 PLATFORM = re.compile(r"\b(android|ios|iphone|ipad|apple)\b", re.I)
@@ -259,13 +266,15 @@ def _code_rules(sentences: list[Sentence], skip: set[str] | frozenset[str], b: _
             for s2 in usable:
                 if s2.id == s1.id:
                     continue
-                other = next(
-                    (p for p in PLATFORM.finditer(s2.text) if _FAMILY[p.group(1).lower()] != only
-                     and not NEGATION.search(s2.text[: p.start()])),
-                    None,
-                )  # fmt: skip
-                if other:
-                    words = _widen(s2.text, other.start(), other.end(), PLATFORM_WORDS, 20)
+                others = [
+                    p for p in PLATFORM.finditer(s2.text) if _FAMILY[p.group(1).lower()] != only
+                    and not NEGATION.search(s2.text[: p.start()])
+                ]  # fmt: skip
+                # Quote the mention that says what is needed ("must work on iPhone"), not a passing "use iPhone".
+                said = [_widen(s2.text, p.start(), p.end(), PLATFORM_WORDS, 20) for p in others]
+                wide = [w for w, p in zip(said, others, strict=True) if len(w) > len(p.group(0))]
+                words = (wide or said or [""])[0]
+                if words:
                     b.add("platform", Evidence(quote=m.group(0), sentence_id=s1.id),
                           Evidence(quote=words, sentence_id=s2.id),
                           f"“{m.group(0)}” rules out other platforms, but the client also mentions “{words}”.",

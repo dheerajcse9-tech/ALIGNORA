@@ -49,6 +49,7 @@ def test_exceptions_phases_ranges_and_maybes_are_not_conflicts():
     assert kinds("Customers pay online. No online payments except for walk-in customers.") == []
     assert kinds("First version in 2 weeks. Full site live in 2 months.") == []
     assert kinds("Budget 10k to 15k.") == []
+    assert kinds("My budget is 20,000 – 30,000 rupees. Budget 20k-30k is fine.") == []
     assert kinds("Budget 20k. Hosting is 3k per year.") == []
     assert kinds("We need an Android app only. Maybe an iPhone app later.") == []
     assert kinds("I want 5 pages. Budget 20k.") == []  # pages aren't money
@@ -157,3 +158,16 @@ async def test_full_and_partial_reviews_carry_the_conflicts(settings):
 
     partial = await run_review(text, "app", FakeProvider(extractor=LLMError("down")), settings)
     assert partial.mode == "partial" and [c.type for c in partial.conflicts] == ["budget"]
+
+
+def test_up_to_a_budget_and_only_needs_to_work_on_are_caught_by_code():
+    """Found while testing the coaching-centre example: the AI caught these, but the code rules didn't."""
+    text = (
+        "My budget is 40,000 rupees. It only needs to work on Android phones. "
+        "Most parents use iPhone, so it must work on iPhone too. Actually, I can go up to 60,000 rupees."
+    )
+    got = {c.type: (c.certainty, [e.quote for e in c.evidence]) for c in found(text)}
+    assert got["platform"] == ("verified", ["only needs to work on Android", "work on iPhone"])
+    # "Actually…" in the later sentence: a change of plan, not just a clash
+    assert got["scope_change"] == ("verified", ["budget is 40,000", "go up to 60,000"])
+    assert kinds("The app only needs to work on Android. Most of our users are on Android.") == []
