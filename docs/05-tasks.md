@@ -56,6 +56,7 @@
 - [x] 14. M2 complete client clarification: answer statuses and history, reject, clarification, ask again, versioned links, stale pages refused, recalculated follow-ups (FR-32). 141 backend tests, 45 unit tests, 35 new browser checks + all earlier suites
 - [x] 15. Traceable client questions: kind, basis, evidence and "why I'm asking" on every question; store decisions only while open and in scope; no uninvited tools; AI rewording guarded by code (FR-33). 159 backend tests (16 in `test_question_quality.py`), 45 unit tests, browser suites (demo 35, followups 22, conflicts 18, clarify 35, client 23, accounts 22, welcome 27)
 - [x] 16. Hackathon Demo Guide at `/guide` (FR-34): 9 steps, quick demo, 5 scenarios, feature reference, stack; progress saved in the browser. 9 new unit tests (54 in all), 61 browser checks at desktop and phone width, all earlier suites re-run. Also fixed a false deadline conflict found while checking the guide's samples (160 backend tests)
+- [x] 17. Sample Library on `/new` (FR-11): 15 realistic requests in 5 categories (3 originals kept), project type and detail level, “What this sample tests”, browse-all dialog with filters; picking fills text + type, never submits. 7 new unit tests (61 in all), 70 new browser checks at desktop and phone width, earlier suites re-run
 - [x] 10. Calmer review screen + plainer words after owner feedback (FR-23, FR-15 wording). 35 demo + 22 + 22 + 27 browser checks, 26 unit tests
 
 ## Day 3 — reliable and usable (7 Dec)

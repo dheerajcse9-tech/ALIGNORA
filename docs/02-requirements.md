@@ -15,7 +15,7 @@ Priority: **M** = must (Round 2 scoring), **S** = should (Round 2 if time), **R3
 | FR-8 | Draft brief with sections | M | Unconfirmed sections read "To be confirmed", never invented values |
 | FR-9 | Edit the brief, items (including their label) and questions inline | M | Edits persist for the session, and in the saved project when signed in |
 | FR-10 | Copy brief and copy questions as clean Markdown | M | Pasting into Notes/WhatsApp keeps a readable structure |
-| FR-11 | Sample requests on the home page | M | One click fills the box, so judges can try it instantly |
+| FR-11 | Sample requests on the home page, and a Sample Library on `/new` | M | One click fills the box, so judges can try it instantly. `/new` shows 3 featured samples and “Browse all” opens 15 realistic client messages in 5 categories (websites & e-commerce, apps & SaaS, college & events, business & services, languages & edge cases), each with its project type, detail level (low / medium / high) and a “What this sample tests” note that never reveals expected answers. Picking one fills the text and project type and shows it as selected; nothing is sent until “Review request”. The original 3 samples keep their exact text |
 | FR-12 | Evidence Lock: clicking an item highlights its quote in the original | M | Highlight matches the quote's exact text |
 | FR-13 | Second-model verification | M | Confirmed items the second model agrees with show "Verified by 2 models"; items it disagrees with drop to Unclear and show the reason |
 | FR-14 | Meaning Picker: vague words get tick-box options | S | "modern", "quickly", etc. show 3–4 options; a pick updates the brief |

@@ -1,15 +1,16 @@
 // FR-1 + FR-11: paste a request (or pick a sample) and start a review. No login.
 // /new?sample=cafe fills the box with a sample (the landing page's "Try an example", the demo guide's "Try it").
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import type { ProjectType, Step } from '../types'
 import { AgentPipeline } from '../components/AgentPipeline'
 import { MAX_CHARS, validateRequest } from '../lib/api'
-import { sampleText } from '../lib/samples'
+import { countWords, findSample, sampleText, type LibrarySample } from '../lib/samples'
 import { defaultProjectType, orderedSamples } from '../lib/profile'
 import { useAuth } from '../state/auth'
 import { PROJECT_TYPE_LABEL } from '../lib/categories'
 import { LabelBadge } from '../components/ui'
+import { SampleLibrary } from '../components/SampleLibrary'
 import { SiteFooter, SiteHeader } from '../components/SiteHeader'
 import { useTitle } from '../lib/useTitle'
 import { AlertIcon, ArrowRightIcon, ShieldIcon } from '../components/icons'
@@ -34,11 +35,28 @@ export function NewReview({ busy, run, onPlayed, error, onSubmit }: Props) {
   const [params] = useSearchParams()
   const [text, setText] = useState(() => sampleText(params.get('sample')))
   const { user } = useAuth()
+  // FR-11: a sample from the library (also /new?sample=<id>) brings its project type and shows as selected
+  const [selectedId, setSelectedId] = useState<string | null>(() => findSample(params.get('sample'))?.id ?? null)
   // FR-27: until the user picks one, the type follows their welcome answers (worked out on every render, because
   // after a full page load the account arrives from the server a moment after this page first draws)
-  const [picked, setProjectType] = useState<ProjectType | 'auto' | null>(null)
+  const [picked, setProjectType] = useState<ProjectType | 'auto' | null>(
+    () => findSample(params.get('sample'))?.projectType ?? null,
+  )
   const projectType = picked ?? defaultProjectType(user?.profile)
   const [touched, setTouched] = useState(false)
+  const box = useRef<HTMLTextAreaElement>(null)
+  const selected = findSample(selectedId)
+  const featured = orderedSamples(user?.profile).map((s) => findSample(s.id)!)
+
+  // Fills the form only: nothing is sent and no project is made until "Review request" is pressed.
+  const pickSample = (s: LibrarySample) => {
+    setText(s.text)
+    setSelectedId(s.id)
+    setProjectType(s.projectType)
+    setTouched(false)
+    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    requestAnimationFrame(() => box.current?.scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' }))
+  }
 
   const problem = touched ? validateRequest(text) : null
   const shown = error ?? problem
@@ -71,6 +89,7 @@ export function NewReview({ busy, run, onPlayed, error, onSubmit }: Props) {
               <p className="mb-3 text-sm text-muted">A WhatsApp message, email or chat. Any length up to about 2,500 words.</p>
               <textarea
                 id="request"
+                ref={box}
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 rows={9}
@@ -90,31 +109,16 @@ export function NewReview({ busy, run, onPlayed, error, onSubmit }: Props) {
                   )}
                 </span>
                 <span className={`shrink-0 tabular-nums ${over ? 'font-semibold text-miss' : 'text-muted'}`}>
-                  {text.length.toLocaleString()} / {MAX_CHARS.toLocaleString()}
+                  {countWords(text).toLocaleString()} words · {text.length.toLocaleString()} / {MAX_CHARS.toLocaleString()}
                 </span>
               </div>
 
-              <div className="mt-4">
-                <p className="mb-2 text-sm font-medium">No request handy? Try a sample:</p>
-                <div className="grid gap-2 sm:grid-cols-3">
-                  {orderedSamples(user?.profile).map((s) => (
-                    <button
-                      key={s.id}
-                      type="button"
-                      onClick={() => {
-                        setText(s.text)
-                        setTouched(false)
-                      }}
-                      className={`rounded-xl border px-3 py-2 text-left transition hover:border-brand-500 hover:bg-brand-50 ${
-                        text === s.text ? 'border-brand-500 bg-brand-50' : 'border-line'
-                      }`}
-                    >
-                      <span className="block text-sm font-semibold">{s.title}</span>
-                      <span className="block text-xs text-muted">{s.hint}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
+              <SampleLibrary
+                featured={featured}
+                selectedId={selectedId}
+                edited={!!selected && text !== selected.text}
+                onPick={pickSample}
+              />
 
               <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
                 <label className="flex items-center gap-2 text-sm text-muted">

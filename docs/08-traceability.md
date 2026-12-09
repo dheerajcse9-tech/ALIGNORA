@@ -108,7 +108,7 @@ The first three are the "three major improvements" we name in the submission.
 | FR-6, FR-8 | `brief.py` | `test_brief.py` |
 | FR-7 | `questions.py` | `test_questions.py` |
 | FR-9, FR-10 | Frontend editing + copy | E2E checklist |
-| FR-11 | Home samples | E2E checklist |
+| FR-11 | Home samples; Sample Library (`lib/samples.ts` `LIBRARY`, `components/SampleLibrary.tsx`) | `samples.test.ts` (7 tests: 15 samples, originals kept word for word, unique ids, valid project types, coverage of categories and detail levels, featured order, word count) + 70 browser checks at desktop and phone width (every sample fills its exact text and type, selected state, edit, counter, replace, filters, nothing sent, Review request still works) |
 | FR-12 | Evidence Lock | E2E checklist |
 | FR-13 | `verifier.py` | `test_verifier.py` (fake provider) |
 | NFR-1 | referee + verifier | gold-set eval |
