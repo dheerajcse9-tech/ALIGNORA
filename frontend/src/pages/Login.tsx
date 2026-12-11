@@ -1,9 +1,10 @@
-// FR-16: log in or create an account (email + password). Reviewing never needs this: it only saves work.
+// FR-16: log in or create an account (email + password, or Google: FR-35). Reviewing never needs this: it only saves work.
 // /login?mode=signup opens "Create account"; ?next=save saves the review you just made after you sign in.
-import { useState } from 'react'
+// Google sends the browser back to /login?google=ok|cancelled|failed|unavailable (&new=1 for a new account).
+import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { account } from '../lib/account'
-import { ApiError } from '../lib/api'
+import { account, googleMessage, type EmailHint } from '../lib/account'
+import { ApiError, LIVE } from '../lib/api'
 import { useTitle } from '../lib/useTitle'
 import { useAuth } from '../state/auth'
 import { SiteFooter, SiteHeader } from '../components/SiteHeader'
@@ -17,12 +18,41 @@ export function Login({ onDone }: { onDone: (next: string | null, isNew: boolean
   const signup = params.get('mode') === 'signup'
   const next = params.get('next')
   useTitle(`${signup ? 'Create account' : 'Log in'} · ALIGNORA`)
-  const { setUser } = useAuth()
+  const google = params.get('google')
+  const { user, ready, setUser } = useAuth()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(googleMessage(google))
   const [busy, setBusy] = useState(false)
+  const [googleOn, setGoogleOn] = useState(false)
+  const [hint, setHint] = useState<EmailHint | null>(null) // FR-36: "Did you mean …?"
+  const [keepEmail, setKeepEmail] = useState(false)
+  const finished = useRef(false)
+
+  // Show "Continue with Google" only when the server has its keys.
+  useEffect(() => {
+    if (!LIVE) return
+    account
+      .providers()
+      .then((p) => setGoogleOn(p.google))
+      .catch(() => setGoogleOn(false))
+  }, [])
+
+  // Back from Google, signed in: finish what the person was doing (save a guest review, welcome questions…).
+  useEffect(() => {
+    if (google !== 'ok' || !ready || !user || finished.current) return
+    finished.current = true
+    void onDone(next, params.get('new') === '1')
+  }, [google, ready, user, next, params, onDone])
+  // Google said yes but the server has no session for us (e.g. cookies blocked): say so.
+  const shown = error ?? (google === 'ok' && ready && !user ? googleMessage('failed') : null)
+
+  const checkEmail = async (value: string) => {
+    if (!signup || !LIVE || !value.includes('@')) return setHint(null)
+    const result = await account.checkEmail(value).catch(() => null)
+    setHint(result && !result.ok ? result : null)
+  }
 
   const switchMode = (toSignup: boolean) => {
     setError(null)
@@ -37,7 +67,7 @@ export function Login({ onDone }: { onDone: (next: string | null, isNew: boolean
     setBusy(true)
     setError(null)
     try {
-      const user = signup ? await account.signup(name, email, password) : await account.login(email, password)
+      const user = signup ? await account.signup(name, email, password, keepEmail) : await account.login(email, password)
       setUser(user)
       await onDone(next, signup)
     } catch (err) {
@@ -76,6 +106,26 @@ export function Login({ onDone }: { onDone: (next: string | null, isNew: boolean
             {signup ? 'Save your reviews and come back to them any time.' : 'Log in to see your saved work.'}
           </p>
 
+          {googleOn && (
+            <>
+              <a
+                href={account.googleStart(next)}
+                className="mt-5 flex w-full items-center justify-center gap-3 rounded-xl border border-line bg-white py-2.5 font-semibold transition hover:bg-canvas focus-visible:ring-4 focus-visible:ring-brand-100"
+              >
+                <GoogleMark /> Continue with Google
+              </a>
+              <div className="mt-5 flex items-center gap-3 text-xs text-muted" aria-hidden="true">
+                <span className="h-px flex-1 bg-line" /> or with email <span className="h-px flex-1 bg-line" />
+              </div>
+            </>
+          )}
+
+          {google === 'ok' && !shown && (
+            <p role="status" className="mt-5 text-sm text-muted">
+              Signing you in…
+            </p>
+          )}
+
           <form onSubmit={submit} className="mt-5 space-y-4">
             {signup && (
               <label className="block text-sm font-medium">
@@ -89,11 +139,43 @@ export function Login({ onDone }: { onDone: (next: string | null, isNew: boolean
                 className={input}
                 type="email"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value)
+                  setHint(null)
+                  setKeepEmail(false)
+                }}
+                onBlur={(e) => void checkEmail(e.target.value)}
                 autoComplete="email"
+                aria-describedby={hint ? 'email-hint' : undefined}
                 required
               />
             </label>
+            {hint && !keepEmail && (
+              <div id="email-hint" role="status" className="-mt-2 rounded-xl bg-warn-bg px-3 py-2 text-sm text-warn">
+                <p>{hint.message}</p>
+                {hint.code === 'typo' && hint.suggestion && (
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEmail(hint.suggestion!)
+                        setHint(null)
+                      }}
+                      className="rounded-lg bg-white px-2.5 py-1 font-semibold text-ink shadow-sm hover:bg-canvas"
+                    >
+                      Use {hint.suggestion}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setKeepEmail(true)}
+                      className="rounded-lg px-2.5 py-1 font-semibold underline-offset-2 hover:underline"
+                    >
+                      No, mine is right
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
             <label className="block text-sm font-medium">
               Password
               <input
@@ -108,9 +190,9 @@ export function Login({ onDone }: { onDone: (next: string | null, isNew: boolean
               {signup && <span className="mt-1 block text-xs font-normal text-muted">At least 8 characters.</span>}
             </label>
 
-            {error && (
+            {shown && (
               <p role="alert" className="flex items-start gap-1.5 text-sm text-miss">
-                <AlertIcon width={16} height={16} className="mt-0.5 shrink-0" /> {error}
+                <AlertIcon width={16} height={16} className="mt-0.5 shrink-0" /> {shown}
               </p>
             )}
 
@@ -125,8 +207,8 @@ export function Login({ onDone }: { onDone: (next: string | null, isNew: boolean
 
           {signup && (
             <p className="mt-4 text-xs text-muted">
-              We don’t send any emails yet, so you can start right away. Email confirmation and password reset are coming
-              in the next version.
+              We don’t send any emails yet, so you can start right away. Password reset by email is coming later;
+              {googleOn ? ' signing in with Google needs no password at all.' : ' until then, keep your password safe.'}
             </p>
           )}
         </div>
@@ -139,5 +221,17 @@ export function Login({ onDone }: { onDone: (next: string | null, isNew: boolean
       </main>
       <SiteFooter />
     </div>
+  )
+}
+
+/** Google's "G", as Google's sign-in button guidelines ask. */
+function GoogleMark() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+      <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.2C12.4 13.7 17.7 9.5 24 9.5z" />
+      <path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z" />
+      <path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.8l7.9-6.2z" />
+      <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-10l-7.9 6.2C6.6 42.6 14.6 48 24 48z" />
+    </svg>
   )
 }

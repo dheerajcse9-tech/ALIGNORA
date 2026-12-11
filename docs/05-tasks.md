@@ -75,7 +75,7 @@
 ## Round 3 — final build (11 Dec 23:59 → 14 Dec 23:59 IST)
 Order agreed with the owner on 11 Dec. Promised improvements are R3-M; the owner's additions are R3-S. What to cut is decided later, by time.
 - [x] 0. Requirements and plans for Round 3: FR-35 to FR-43, NFR-11, NFR-12, tasks, decisions, changes, trace, demo guide's “Coming later” list
-- [ ] 1. Google sign-in (FR-35) + better email checks at sign-up (FR-36)
+- [x] 1. Google sign-in (FR-35) + better email checks at sign-up (FR-36). 230 backend tests (20 in `test_google_auth.py`, 50 in `test_email_check.py`, fake Google, fake DNS), 61 unit tests, 26 browser checks against a local fake Google (new and returning user, guest review saved through Google, cancel, Google-only password login, joining an existing account, typo hints, throwaway inbox, phone width, keyboard), accounts 22, welcome 27, client 23, clarify 35 re-run
 - [ ] 2. Fix the false conflicts found in Round 2 (two different money amounts or dates read as two budgets or two deadlines)
 - [ ] 3. Dual Documents: client Project Scope Document + developer SRS, versions, PDF, share links (FR-40)
 - [ ] 4. Instant Proposal + Scope Lock: rate card, priced proposal, accept and lock, change requests, versions (FR-41)

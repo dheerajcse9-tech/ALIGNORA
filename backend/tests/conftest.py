@@ -6,6 +6,9 @@ import os
 # (environment variables win over .env). Set before the app is imported.
 os.environ["COOKIE_SECURE"] = "true"
 os.environ["DATABASE_URL"] = "sqlite://"
+os.environ["EMAIL_DNS_CHECK"] = "false"  # no network in tests; DNS is tested with a fake
+os.environ["GOOGLE_CLIENT_ID"] = ""
+os.environ["GOOGLE_CLIENT_SECRET"] = ""
 
 import json  # noqa: E402
 

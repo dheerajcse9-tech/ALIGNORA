@@ -12,6 +12,11 @@ const API_URL = RAW_URL ? RAW_URL.replace(/\/$/, '') : ''
 /** True when the real backend is connected; false = offline demo data (no accounts in demo mode). */
 export const LIVE = Boolean(RAW_URL)
 
+/** A full address on our API, for links the browser opens itself (e.g. "Continue with Google"). */
+export function apiUrl(path: string): string {
+  return `${API_URL}${path}`
+}
+
 /** Wake the server as soon as the page opens (free hosting sleeps when idle). Errors are ignored. */
 export function warmUp(): void {
   if (LIVE) fetch(`${API_URL}/api/health`).catch(() => {})

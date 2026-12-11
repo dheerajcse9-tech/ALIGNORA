@@ -174,6 +174,17 @@ Every new field has a default, so a project saved by an older version still open
   reason, events). Answers are never overwritten: a newer one marks the older one superseded. Older databases get the
   new columns at start-up (`_add_missing_columns`, safe to run twice); answers of a link made before M2 are copied into
   rows once.
+- **Google sign-in (FR-35, `google_auth.py`):** `GET /api/auth/google/start?next=` → Google (code flow, `state`, PKCE S256,
+  `nonce`, scopes `openid email profile`; the three secrets live in a 10-minute httpOnly cookie on `/api/auth/google`) →
+  `GET /api/auth/google/callback` swaps the code for an ID token server to server, checks issuer, audience, expiry,
+  nonce and `email_verified`, finds the user by Google's `sub` (new column `users.google_sub`) or by email, and starts
+  our normal session. It always sends the browser back to `/login?google=ok|cancelled|failed|unavailable[&new=1][&next=]`,
+  and the login page finishes the job (saving a guest's review, welcome questions). A password account with the same
+  email is joined and its password switched off (`password_hash = ""`). `GET /api/auth/providers` → `{google}`.
+- **Email checks (FR-36, `email_check.py`):** format, typo of a big provider (known list + edit distance, never on real
+  lookalike domains), throwaway domains, and a DNS lookup (MX, else A/AAAA; null MX = no mail). A resolver that fails or
+  denies even gmail.com is “unknown” and never blocks. `POST /api/auth/check-email` gives the instant hint (no DNS);
+  sign-up runs everything and accepts `keep_email` after “No, mine is right”.
 - **Auth:** bcrypt password hash; a random session id in an httpOnly, Secure, SameSite=Lax cookie. The frontend calls `/api/...` on its own
   domain and Vercel forwards it to Render, so the cookie is first-party and works in incognito.
 - **Guest mode stays:** `/api/review` needs no login. "Save to my work" asks for sign-in and then saves the review the user already has.

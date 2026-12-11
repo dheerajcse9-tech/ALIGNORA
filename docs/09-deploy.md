@@ -57,9 +57,23 @@ The app shows a "waking up" message, but it is better if it never sleeps:
   instead, all visitors would share one limit. The review limit (12 a minute) is above the AI's own capacity
   (about 8 reviews a minute), so judges would not notice; login is 10 tries a minute.
 
+## 4c. Google sign-in (FR-35, Round 3)
+1. https://console.cloud.google.com → create a project “ALIGNORA”.
+2. **APIs & Services → OAuth consent screen** (Google Auth Platform → Branding / Audience): External, app name ALIGNORA,
+   support email = yours. Scopes: only `openid`, `email`, `profile`. **Audience → Publish app** (“In production”):
+   these basic scopes need no Google review; while it is “Testing”, only listed test users can sign in.
+3. **Clients → Create client → Web application**. Authorised redirect URIs:
+   `https://<your-vercel-url>/api/auth/google/callback` and `http://localhost:5173/api/auth/google/callback`.
+4. Render → `alignora-api` → **Environment**: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (paste here only, never in
+   chat or git) and `PUBLIC_URL` = `https://<your-vercel-url>`. Save → it redeploys.
+5. Check: `https://<your-vercel-url>/api/auth/providers` → `{"google":true}`; then incognito → Log in →
+   **Continue with Google** → you land in My work. The redirect goes through Vercel, so the cookie is first-party.
+Without the two keys the button is simply hidden and email sign-in works as before.
+
 ## 5. Check like a judge (every time you deploy)
 - [ ] Incognito window → Vercel URL → click a sample → **Review request** → result in ~10 s
 - [ ] Paste your own message → review → edit a field → **Copy brief** → paste into Notes
 - [ ] Phone: open the link, try one sample
 - [ ] Incognito: **Create account** → review → it appears in **My work** → refresh → still there → **Log out**
+- [ ] Incognito: **Continue with Google** → My work; sign-up with `name@gmial.com` shows “Did you mean …@gmail.com?”
 - [ ] GitHub repo link opens in incognito (repo is public)

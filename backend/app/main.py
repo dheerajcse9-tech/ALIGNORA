@@ -12,7 +12,7 @@ from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 
-from . import auth, client_links, projects
+from . import auth, client_links, google_auth, projects
 from .config import get_settings
 from .db import Database
 from .llm.provider import AdaptionProvider, LLMProvider
@@ -57,6 +57,7 @@ async def never_cache(request: Request, call_next):
 
 
 app.include_router(auth.router)
+app.include_router(google_auth.router)
 app.include_router(projects.router)
 app.include_router(client_links.owner_router)
 app.include_router(client_links.public_router)

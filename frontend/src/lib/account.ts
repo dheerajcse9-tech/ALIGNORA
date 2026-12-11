@@ -1,6 +1,6 @@
 // Account and saved-project calls (FR-16). Mirrors backend/app/auth.py and backend/app/projects.py.
 import type { ReviewState } from '../types'
-import { apiCall } from './api'
+import { apiCall, apiUrl } from './api'
 import { computeReadiness } from './readiness'
 
 export type Role = 'freelancer' | 'team' | 'student' | 'agency'
@@ -12,6 +12,27 @@ export interface Profile {
   role: Role | null
   builds: Build[]
   sources: Source[]
+}
+
+export interface EmailHint {
+  ok: boolean
+  code: 'ok' | 'format' | 'typo' | 'disposable' | 'no_mail'
+  message: string
+  suggestion: string | null
+}
+
+/** What /login?google=… means, in plain words (FR-35). null = nothing to say. */
+export function googleMessage(result: string | null): string | null {
+  switch (result) {
+    case 'cancelled':
+      return 'Google sign-in was cancelled. You can try again, or use your email and password.'
+    case 'failed':
+      return 'We couldn’t sign you in with Google. Please try again.'
+    case 'unavailable':
+      return 'Google sign-in isn’t switched on yet. Use your email and password instead.'
+    default:
+      return null
+  }
 }
 
 export interface User {
@@ -55,8 +76,16 @@ const json = (body: unknown) => JSON.stringify(body)
 
 export const account = {
   me: () => apiCall<{ user: User | null }>('/api/auth/me').then((r) => r.user),
-  signup: (name: string, email: string, password: string) =>
-    apiCall<User>('/api/auth/signup', { method: 'POST', body: json({ name, email, password }) }),
+  signup: (name: string, email: string, password: string, keepEmail = false) =>
+    apiCall<User>('/api/auth/signup', { method: 'POST', body: json({ name, email, password, keep_email: keepEmail }) }),
+  /** FR-35: which sign-in buttons to show (Google only when the server has its keys). */
+  providers: () => apiCall<{ google: boolean }>('/api/auth/providers'),
+  /** FR-36: the instant "Did you mean …?" hint while signing up. */
+  checkEmail: (email: string) =>
+    apiCall<EmailHint>('/api/auth/check-email', { method: 'POST', body: json({ email }) }),
+  /** FR-35: the browser leaves for Google and comes back to /login?google=… (next: where to go afterwards). */
+  googleStart: (next: string | null) =>
+    apiUrl(`/api/auth/google/start${next ? `?next=${encodeURIComponent(next)}` : ''}`),
   login: (email: string, password: string) =>
     apiCall<User>('/api/auth/login', { method: 'POST', body: json({ email, password }) }),
   logout: () => apiCall<void>('/api/auth/logout', { method: 'POST' }),

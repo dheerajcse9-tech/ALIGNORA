@@ -100,17 +100,19 @@ The first three are the "three major improvements" we name in the submission.
 | Improvement 1: Clarify Chat on the client link | FR-39 | Planned | Reuses FR-17/FR-32 answers and statuses |
 | Improvement 2: Dual Documents (client doc + SRS) | FR-40 | Planned | Built by code from the review's records |
 | Improvement 3: Instant Proposal + Scope Lock | FR-41 | Planned | Absorbs the deck's FR-25 (signed brief + change requests) |
-| Google sign-in | FR-35, NFR-11 | Planned | Owner creates the Google OAuth client |
-| Email checks at sign-up | FR-36 | Planned | |
+| Google sign-in | FR-35, NFR-11 | ✅ Built (step 1) | Owner creates the Google OAuth client (docs/09-deploy.md §4c) |
+| Email checks at sign-up | FR-36 | ✅ Built (step 1) | |
 | Spelling help | FR-38 | Planned | Never changes the client's words |
 | Plan tab (method + delivery plan) | FR-42 | Planned | |
 | Free/Pro plans, Razorpay test mode | FR-43, NFR-11 | Planned | Owner creates Razorpay test keys |
 | Round 2 bug: two money amounts / dates read as a conflict | FR-31 | Planned | Reported in the Round 2 submission |
 
-**Open decision for FR-37:** NFR-4 says phones and emails are masked before any language model sees the text, but an image
+**Decided 2026-12-11 for FR-37: option (c).**  NFR-4 says phones and emails are masked before any language model sees the text, but an image
 can't be masked before it is read. Options: (a) read the image in the browser (Tesseract.js; nothing leaves the device until
 the text is masked; weaker on handwriting), (b) send the image to a vision model (better reading; the image, contacts
 included, reaches the AI provider, which does not store it), (c) both: browser first, vision model only if the user asks.
+The owner chose (c): the image is read in the browser; “Read again with AI” sends it to a vision model only on request,
+with a note that the AI then sees the whole image.
 
 ## Decisions needed from the owner (blocking 02-requirements update)
 1. **Approve the proposed changes** above: FR-12 and FR-13 → M, FR-9 label edit, FR-15 warning, FR-16 delete, new FR-20 (Freelancer assumption), FR-21 (project type), NFR-3 partial result, NFR-7 cache, NFR-8 security, NFR-9 accessibility, the categories `constraints` + `responsibilities`.
@@ -144,8 +146,8 @@ included, reaches the AI provider, which does not store it), (c) both: browser f
 | FR-33 | Traceable questions (`agents/questions.py`, `followups.py` scope rules, `QuestionsTab.tsx`) | `test_question_quality.py` (16 tests: clothing store, delivery already described, cash on delivery only, pickup only, fully answered store, portfolio, logo, dashboard ×2, coaching app, Hinglish store, partial mode, AI wording with tools / repeats / dropped words rejected) + `test_questions.py`, `test_conflicts.py` + `logic.test.ts` + browser suites |
 | FR-34 | Demo guide (`pages/Guide.tsx`, `lib/guide.ts`, `GUIDE_SAMPLES` in `lib/samples.ts`) | `guide.test.ts` (9 tests: progress parsing/toggling/percent, hash views, step numbering, account flags, every sample and link valid, every quoted button exists in the app's code, planned work never marked Available) + 61 browser checks (entry points, steps, prev/next, focus, copy, samples, all internal links, scenarios, persistence, reset, completion, phone width signed out and in, a live review of the conflict sample, no console errors) |
 | NFR-8 | Orders-to-the-AI check | `test_injection.py` (13 tests: attacks caught, normal words not flagged, nothing Confirmed) + gold g06 |
-| FR-35 | Google sign-in (Round 3 step 1) | planned: `test_google_auth.py` (fake Google) |
-| FR-36 | Email checks (step 1) | planned: `test_email_check.py` + unit test of the browser hint |
+| FR-35, NFR-11 | Google sign-in (`google_auth.py`, `Login.tsx`) | `test_google_auth.py` (20 tests: PKCE + state + private short cookie, new/returning user, welcome flag, no password for Google accounts, joining an existing account ends its sessions, six bad-token cases, forged/missing state, cancel, Google down, email owned by another Google account, open-redirect guard) + 26 browser checks against a local fake Google |
+| FR-36 | Email checks (`email_check.py`, hint in `Login.tsx`) | `test_email_check.py` (50 tests: formats, typos and their fixes, real lookalikes untouched, keep, throwaway, DNS with a fake resolver incl. null MX and a broken resolver, API) + browser checks |
 | FR-37, FR-38 | Smart Intake + spelling help (step 6) | planned |
 | FR-39 | Clarify Chat (step 7) | planned |
 | FR-40 | Dual Documents (step 3) | planned |

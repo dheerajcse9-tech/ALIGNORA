@@ -52,7 +52,7 @@ def test_only_known_answers_and_only_when_logged_in(client):
 
 
 def test_old_database_gets_the_new_column(tmp_path):
-    """A database made before FR-27 (no users.profile) is upgraded at start-up, keeping its users."""
+    """A database made before FR-27 and FR-35 (no users.profile or google_sub) is upgraded at start-up."""
     db = Database(f"sqlite:///{tmp_path / 'old.db'}")
     with db.engine.begin() as conn:
         conn.execute(
@@ -65,4 +65,5 @@ def test_old_database_gets_the_new_column(tmp_path):
     db.create_tables()
     db.create_tables()  # running twice is safe
     with db.engine.connect() as conn:
-        assert conn.execute(text("SELECT email, profile FROM users")).one() == ("old@example.com", None)
+        row = conn.execute(text("SELECT email, profile, google_sub FROM users")).one()
+        assert row == ("old@example.com", None, None)

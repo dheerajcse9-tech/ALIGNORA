@@ -45,7 +45,7 @@ class Database:
     def _add_missing_columns(self) -> None:
         """A tiny migration: add columns that newer code expects to databases made before they existed."""
         wanted = {
-            "users": [("profile", "JSON")],
+            "users": [("profile", "JSON"), ("google_sub", "VARCHAR(64)")],
             # M2: question-set versions (existing links are version 1)
             "client_links": [("version", "INTEGER NOT NULL DEFAULT 1"), ("history", "JSON")],
         }

@@ -22,7 +22,10 @@ class User(Base):
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
     email: Mapped[str] = mapped_column(String(254), unique=True, index=True)  # stored lower-case
     name: Mapped[str] = mapped_column(String(80))
-    password_hash: Mapped[str] = mapped_column(String(100))  # bcrypt, never the password itself
+    # bcrypt, never the password itself. "" = no password: the account signs in with Google (FR-35)
+    password_hash: Mapped[str] = mapped_column(String(100))
+    # FR-35: Google's id for this person ("sub"); None = never signed in with Google
+    google_sub: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True, default=None)
     # FR-27: answers to the welcome questions ({role, builds, sources}); None = not asked yet
     profile: Mapped[dict | None] = mapped_column(JSON, nullable=True, default=None)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)

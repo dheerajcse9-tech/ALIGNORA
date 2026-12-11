@@ -26,6 +26,16 @@ class Settings(BaseSettings):
     llm_requests_per_minute: int = 24
     llm_queue_max_s: float = 40.0  # wait at most this long for a free slot, then show a partial result
     rate_limit_per_minute: int = 12
+    # FR-35 Google sign-in: both keys set → the "Continue with Google" button appears. Secret only in env vars.
+    google_client_id: str = ""
+    google_client_secret: str = ""
+    # The site's public address (the Vercel URL). Empty → the first ALLOWED_ORIGINS entry.
+    public_url: str = ""
+    # Google's addresses. Changed only to point local browser tests at a fake Google.
+    google_auth_url: str = "https://accounts.google.com/o/oauth2/v2/auth"
+    google_token_url: str = "https://oauth2.googleapis.com/token"
+    # FR-36: look up the email's domain in DNS at sign-up (off in tests: no network there)
+    email_dns_check: bool = True
 
     @property
     def origins(self) -> list[str]:

@@ -1,4 +1,5 @@
-"""Email + password accounts (FR-16, NFR-10). Round 2 sends no emails, so addresses are not verified (FR-24 is Round 3).
+"""Email + password accounts (FR-16, NFR-10). We send no emails, so a typed address is not verified (FR-24 is later);
+sign-up checks it as well as code can (FR-36, email_check.py), and Google sign-in gives a verified one (FR-35).
 
 - Passwords: bcrypt hash only (slow on purpose, salted). We pre-hash with SHA-256 so long passphrases work
   (bcrypt reads at most 72 bytes).
@@ -9,7 +10,6 @@
 
 import base64
 import hashlib
-import re
 import secrets
 import time
 from collections import defaultdict, deque
@@ -23,10 +23,10 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from .config import Settings, get_settings
+from .email_check import check_email
 from .models import LoginSession, User, now
 
 COOKIE = "alignora_session"
-EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 LOGIN_ATTEMPTS_PER_MINUTE = 10
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
@@ -130,6 +130,7 @@ class SignupIn(BaseModel):
     name: str
     email: str
     password: str
+    keep_email: bool = False  # FR-36: "No, my address is right" after a "Did you mean …?" suggestion
 
 
 class LoginIn(BaseModel):
@@ -159,6 +160,25 @@ def save_profile(body: Profile, user: User = Depends(current_user), db: Session 
     return _out(user)
 
 
+class EmailCheckIn(BaseModel):
+    email: str = Field(max_length=320)
+
+
+class EmailCheckOut(BaseModel):
+    ok: bool
+    code: str
+    message: str
+    suggestion: str | None = None
+
+
+@router.post("/check-email")
+def check_email_hint(body: EmailCheckIn) -> EmailCheckOut:
+    """FR-36: the instant hint under the sign-up form ("Did you mean …?"). Format, typo and throwaway rules only;
+    the DNS lookup runs at sign-up itself, so typing can't be used to make us look up thousands of domains."""
+    c = check_email(body.email, dns_check=False)
+    return EmailCheckOut(ok=c.ok, code=c.code, message=c.message, suggestion=c.suggestion)
+
+
 @router.post("/signup", status_code=201)
 def signup(
     body: SignupIn,
@@ -168,11 +188,13 @@ def signup(
     settings: Settings = Depends(get_settings),
 ) -> UserOut:
     _limit_attempts(request)
-    name, email = " ".join(body.name.split())[:80], body.email.strip().lower()
+    name = " ".join(body.name.split())[:80]
     if not name:
         raise HTTPException(400, "Please enter your name.")
-    if len(email) > 254 or not EMAIL.match(email):
-        raise HTTPException(400, "That doesn't look like an email address.")
+    checked = check_email(body.email, keep_typo=body.keep_email, dns_check=settings.email_dns_check)
+    if not checked.ok:
+        raise HTTPException(400, checked.message)
+    email = checked.email
     if not 8 <= len(body.password) <= 200:
         raise HTTPException(400, "Use a password with at least 8 characters.")
     if db.scalar(select(User).where(User.email == email)):
@@ -194,6 +216,9 @@ def login(
 ) -> UserOut:
     _limit_attempts(request)
     user = db.scalar(select(User).where(User.email == body.email.strip().lower()))
+    if user is not None and not user.password_hash and user.google_sub:
+        # Sign-up already says whether an email has an account, so this tells nobody anything new.
+        raise HTTPException(401, "This account signs in with Google. Use “Continue with Google”.")
     # Same message either way, so nobody can find out which emails have accounts.
     if user is None or not verify_password(body.password, user.password_hash):
         raise HTTPException(401, "Email or password is wrong.")
