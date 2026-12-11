@@ -142,6 +142,9 @@ describe('demo guide content stays true to the app (FR-34)', () => {
     expect(later.some((n) => /signs off/.test(n))).toBe(true)
     expect(later.some((n) => /Teams/.test(n))).toBe(true)
     expect(later.some((n) => /WhatsApp/.test(n))).toBe(true)
-    expect(all.filter((f) => f.status === 'available').some((f) => /WhatsApp|PDF|Teams/.test(f.name))).toBe(false)
+    const available = all.filter((f) => f.status === 'available').map((f) => f.name)
+    expect(available.some((n) => /WhatsApp|Teams/.test(n))).toBe(false)
+    // Round 3 step 3 (FR-40) is built: the guide must say so
+    expect(available.some((n) => /Scope Document.*SRS.*PDF/.test(n))).toBe(true)
   })
 })

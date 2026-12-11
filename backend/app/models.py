@@ -94,3 +94,29 @@ class ClientResponse(Base):
     # the freelancer's own note (e.g. why an answer was rejected); never shown to the client
     reason: Mapped[str | None] = mapped_column(String(300), nullable=True)
     events: Mapped[list] = mapped_column(JSON, default=list)  # [{at, status, note}]
+
+
+class DocumentVersion(Base):
+    """FR-40: a saved version (v1, v2…) of a project's two documents, as the browser built them by code.
+    Never edited: a change is a new version, so every version a client or developer saw stays readable."""
+
+    __tablename__ = "document_versions"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    project_id: Mapped[str] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"), index=True)
+    number: Mapped[int] = mapped_column(Integer)
+    client: Mapped[dict] = mapped_column(JSON)  # the Project Scope Document
+    srs: Mapped[dict] = mapped_column(JSON)  # the developer SRS
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class DocumentLink(Base):
+    """FR-40 / NFR-12: a no-login link to ONE document of ONE version (random token, cancellable, 30 days)."""
+
+    __tablename__ = "document_links"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    version_id: Mapped[str] = mapped_column(ForeignKey("document_versions.id", ondelete="CASCADE"), index=True)
+    kind: Mapped[str] = mapped_column(String(10))  # client | srs
+    token: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    revoked: Mapped[bool] = mapped_column(Boolean, default=False)

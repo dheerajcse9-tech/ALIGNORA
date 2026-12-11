@@ -16,6 +16,7 @@ import { Login } from './pages/Login'
 import { Dashboard } from './pages/Dashboard'
 import { ProjectPage } from './pages/ProjectPage'
 import { ClientForm } from './pages/ClientForm'
+import { SharedDocument } from './pages/SharedDocument'
 import { Welcome } from './pages/Welcome'
 import { Guide } from './pages/Guide'
 import { AuthProvider } from './components/AuthProvider'
@@ -198,6 +199,7 @@ function Pages() {
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/p/:id" element={<ProjectPage />} />
         <Route path="/c/:token" element={<ClientForm />} />
+        <Route path="/d/:token" element={<SharedDocument />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </>

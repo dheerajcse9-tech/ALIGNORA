@@ -177,6 +177,7 @@ export function ProjectPage() {
       onNew={() => navigate('/new')}
       toolbar={toolbar}
       questionsExtra={questionsExtra}
+      documentsExtra={{ projectId: id, preparedBy: user?.name ?? null }}
       initialTab={status === 'client_answered' ? 'questions' : 'review'}
     />
   )

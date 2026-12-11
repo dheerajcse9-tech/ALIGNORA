@@ -98,7 +98,7 @@ The first three are the "three major improvements" we name in the submission.
 |---|---|---|---|
 | Improvement 1: Smart Intake (screenshots and photos) | FR-37 | Planned | **Open decision:** how images are read (see below) |
 | Improvement 1: Clarify Chat on the client link | FR-39 | Planned | Reuses FR-17/FR-32 answers and statuses |
-| Improvement 2: Dual Documents (client doc + SRS) | FR-40 | Planned | Built by code from the review's records |
+| Improvement 2: Dual Documents (client doc + SRS) | FR-40, NFR-12 | ✅ Built (step 3) | Built by code from the review's records; versions + no-login share links |
 | Improvement 3: Instant Proposal + Scope Lock | FR-41 | Planned | Absorbs the deck's FR-25 (signed brief + change requests) |
 | Google sign-in | FR-35, NFR-11 | ✅ Built (step 1) | Owner creates the Google OAuth client (docs/09-deploy.md §4c) |
 | Email checks at sign-up | FR-36 | ✅ Built (step 1) | |
@@ -150,7 +150,7 @@ with a note that the AI then sees the whole image.
 | FR-36 | Email checks (`email_check.py`, hint in `Login.tsx`) | `test_email_check.py` (50 tests: formats, typos and their fixes, real lookalikes untouched, keep, throwaway, DNS with a fake resolver incl. null MX and a broken resolver, API) + browser checks |
 | FR-37, FR-38 | Smart Intake + spelling help (step 6) | planned |
 | FR-39 | Clarify Chat (step 7) | planned |
-| FR-40 | Dual Documents (step 3) | planned |
+| FR-40, NFR-12 | Dual Documents (`lib/documents.ts`, `DocumentsTab.tsx`, `DocumentView.tsx`, `PrintDoc.tsx`, `pages/SharedDocument.tsx`, `backend/app/documents.py`) | `documents.test.ts` (18: sections, only client words agreed, every cited quote real, accepted answer with its date, relabels and brief edits marked as the freelancer's, FR-001 numbering, sources trace, open issues, same records in both, no private notes, Markdown, pipes in tables, overview) + `test_documents.py` (7: numbered versions never edited, server sets the version, link shows one document without login, SRS link only SRS, cancel/replace/expire/unknown, owner only 404/401, shape and size checked, contacts masked, unknown fields dropped, delete cascades) + 51 browser checks |
 | FR-41 | Proposal + Scope Lock (step 4) | planned |
 | FR-42 | Plan tab (step 5) | planned |
 | FR-43, NFR-11 | Payments in test mode (step 8) | planned |

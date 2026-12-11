@@ -76,3 +76,18 @@ html {
   .animate-rise, .anim-rise, .anim-arrive, .anim-ping, .anim-flow, .anim-dots::after { animation: none; }
   * { scroll-behavior: auto !important; }
 }
+
+/* FR-40: print a document to PDF. Only the document box is printed (see components/PrintDoc.tsx). */
+.print-root { display: none; }
+@page { margin: 16mm 14mm; }
+@media print {
+  html, body { background: #fff; }
+  body.printing > #root { display: none !important; }
+  body.printing .print-root { display: block; }
+  .print-root .doc { border: 0; padding: 0; border-radius: 0; font-size: 11pt; }
+  .print-root .doc-table { overflow: visible; }
+  .print-root .doc-table table { min-width: 0; }
+  .print-root tr, .print-root li { break-inside: avoid; }
+  .print-root .doc-h { break-after: avoid; }
+  .print-root .doc-chip, .print-root thead { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

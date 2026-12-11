@@ -12,12 +12,13 @@ import { ReviewTab } from '../components/ReviewTab'
 import { BriefTab } from '../components/BriefTab'
 import { ChecklistTab } from '../components/ChecklistTab'
 import { QuestionsTab } from '../components/QuestionsTab'
+import { DocumentsTab } from '../components/DocumentsTab'
 import { Logo, ReadinessRing, Toast } from '../components/ui'
 import { useTitle } from '../lib/useTitle'
 import { copyText } from '../lib/clipboard'
 import { CopyIcon } from '../components/icons'
 
-export type Tab = 'review' | 'brief' | 'checklist' | 'questions'
+export type Tab = 'review' | 'brief' | 'checklist' | 'questions' | 'documents'
 
 interface Props {
   state: ReviewState
@@ -27,6 +28,8 @@ interface Props {
   toolbar?: ReactNode
   /** Passed to the Questions tab (FR-17). */
   questionsExtra?: Pick<React.ComponentProps<typeof QuestionsTab>, 'client' | 'hint'>
+  /** FR-40: a saved project can keep document versions and share links. */
+  documentsExtra?: Pick<React.ComponentProps<typeof DocumentsTab>, 'projectId' | 'preparedBy'>
   /** Open a tab first, e.g. Questions when the client has answered. */
   initialTab?: Tab
 }
@@ -69,7 +72,7 @@ function EvidenceSwitch({ on, onChange }: { on: boolean; onChange: (on: boolean)
   )
 }
 
-export function Review({ state, dispatch, onNew, toolbar, questionsExtra, initialTab = 'review' }: Props) {
+export function Review({ state, dispatch, onNew, toolbar, questionsExtra, documentsExtra, initialTab = 'review' }: Props) {
   useTitle(`${state.review.project_name} · ALIGNORA`)
   const [tab, setTab] = useState<Tab>(initialTab)
   const [showEvidence, setShowEvidence] = useState(() => localStorage.getItem(EVIDENCE_KEY) === '1')
@@ -88,11 +91,17 @@ export function Review({ state, dispatch, onNew, toolbar, questionsExtra, initia
     setTimeout(() => setToast(null), 2600)
   }
 
+  const showToast = (message: string) => {
+    setToast(message)
+    setTimeout(() => setToast(null), 3200)
+  }
+
   const tabs: { id: Tab; label: string; count?: number }[] = [
     { id: 'review', label: 'Review' },
     { id: 'brief', label: 'Brief' },
     { id: 'checklist', label: 'Checklist' },
     { id: 'questions', label: 'Questions', count: state.review.questions.length },
+    { id: 'documents', label: 'Documents' },
   ]
 
   return (
@@ -204,6 +213,7 @@ export function Review({ state, dispatch, onNew, toolbar, questionsExtra, initia
             {tab === 'questions' && (
               <QuestionsTab state={state} dispatch={dispatch} onCopy={() => copy('questions')} {...questionsExtra} />
             )}
+            {tab === 'documents' && <DocumentsTab state={state} onToast={showToast} {...documentsExtra} />}
           </div>
         </section>
       </main>
