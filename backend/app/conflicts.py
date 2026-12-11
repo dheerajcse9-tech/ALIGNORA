@@ -15,7 +15,9 @@ Where conflicts come from:
 What is NOT a conflict:
 - an explicit exception or phase ("no online payment for bulk orders", "first version in 2 weeks");
 - a maybe ("might need an app later"); a range in one sentence ("10k to 15k");
-- a sentence that gives orders to the AI (NFR-8).
+- a sentence that gives orders to the AI (NFR-8);
+- shop money and customer rules in a store ("free shipping above ₹1,499", "returns within 7 days"): they are
+  prices and policies of the client's business, not the project's budget or deadline (Round 2 bug, fixed 11 Dec).
 A later "actually / instead" turns the record into type "scope_change": it may be an intentional change, and the
 question asks the client to confirm it rather than assuming the later message wins.
 
@@ -54,8 +56,21 @@ AMOUNT = re.compile(
     r"months?|years?|hours?|pages?|screens?|products?|items?|people|users|members|students|videos?|reels?|posts?))",
     re.I,
 )
+# Words that say an amount is what the client will spend ON THIS PROJECT. A bare "₹" or "price" is not enough:
+# a store request is full of product prices and shipping fees.
 BUDGET_WORDS = re.compile(
-    r"\b(budget|cost|price|spend|afford|go above|go up to|max(imum)?|pay|paying|rate|rupees?)\b|₹|\brs\b", re.I
+    r"\b(budget|cost|costs|spend|afford|go above|go beyond|go up to|max(imum)?|invest|quote|quotation|total|"
+    r"(can|could|will|would|ready to|willing to|able to) pay|pay (you|up to|around|about|max)|paying (you|around)|"
+    # "25,000 rupees for this website"
+    r"for (the|this|my|our) (whole |full )?(website|site|app|project|work|job|design|logo|store|portal))\b",
+    re.I,
+)
+# Money of the client's business, not of the project: shipping fees, free-delivery thresholds, product prices.
+SHOP_MONEY = re.compile(
+    r"\b(shipping|courier|delivery (charges?|fees?)|free (above|over|for orders|delivery|shipping)|orders? (above|"
+    r"over|below|under)|discount|% off|mrp|cash ?back|per (item|order|product|piece|plate|kg|person|ticket)|"
+    r"tickets?|entry fee|registration fee|selling price|prices? (of|for|start|range)|products? (cost|costs|priced))\b",
+    re.I,
 )
 BUDGET_NOT = re.compile(
     r"\b(per|each|monthly|a month|per month|advance|deposit|extra|additional|maintenance|yearly|annual|"
@@ -82,6 +97,15 @@ TIMELINE_NOT = re.compile(
     r"warranty|after|ago|old|since|for the last)\b"
     # the client handing something over ("I will send the photos by 5 January") is not the project deadline
     r"|\b(i|we)\s*(?:'ll|’ll|will|can|shall)?\s+(?:send|share|give|provide|hand over|email|upload)\b",
+    re.I,
+)
+# Periods in the client's business rules ("customers can return within 7 days", "orders delivered in 2 days"):
+# promises to THEIR customers, not the date this project is due.
+CUSTOMER_RULE = re.compile(
+    r"\b(returns?|refunds?|exchanges?|replacements?|cancell?ations?|cancel|dispatch(ed)?|ship(s|ped|ping)?|courier|"
+    r"warranty|guarantee|trial|validity|valid for|expires?|membership|subscription|"
+    r"(orders?|parcels?|deliveries) (are |will be |get )?(delivered|reach|arrive)|"
+    r"(customers?|buyers?|members?|students?|patients?|guests?|users?) (can|could|should|will|must|may|get))\b",
     re.I,
 )
 
@@ -158,7 +182,7 @@ def _widen(text: str, start: int, end: int, words: re.Pattern[str], reach: int =
 
 
 def _amounts(s: Sentence) -> list[tuple[float, str]]:
-    if not BUDGET_WORDS.search(s.text) or BUDGET_NOT.search(s.text):
+    if not BUDGET_WORDS.search(s.text) or BUDGET_NOT.search(s.text) or SHOP_MONEY.search(s.text):
         return []
     found = []
     for m in AMOUNT.finditer(s.text):
@@ -170,7 +194,7 @@ def _amounts(s: Sentence) -> list[tuple[float, str]]:
 
 
 def _deadlines(s: Sentence) -> list[tuple[str, str]]:
-    if not DEADLINE_WORDS.search(s.text) or TIMELINE_NOT.search(s.text):
+    if not DEADLINE_WORDS.search(s.text) or TIMELINE_NOT.search(s.text) or CUSTOMER_RULE.search(s.text):
         return []
     out = []
     for m in DURATION.finditer(s.text):
@@ -300,6 +324,13 @@ def _code_rules(sentences: list[Sentence], skip: set[str] | frozenset[str], b: _
                 b.add("functional", asked, Evidence(quote=ruled_out, sentence_id=s2.id), why, "code")
 
 
+def _business_rule(kind: str, sides: list[Evidence], sentences: list[Sentence]) -> bool:
+    """An AI "budget" or "deadline" clash that rests on a shop price or a customer rule: not about the project."""
+    rule = {"budget": SHOP_MONEY, "timeline": CUSTOMER_RULE}.get(kind)
+    text = {s.id: s.text for s in sentences}
+    return bool(rule and any(rule.search(text.get(e.sentence_id, "")) for e in sides))
+
+
 def _ai_conflicts(
     raw: list[dict[str, Any]], sentences: list[Sentence], skip: set[str] | frozenset[str], b: _Builder
 ) -> int:
@@ -313,7 +344,7 @@ def _ai_conflicts(
             check = check_quote(str(side.get("quote") or ""), str(side.get("sentence_id") or ""), sentences)
             if check and check.sentence_id not in skip:
                 sides.append(Evidence(quote=check.exact, sentence_id=check.sentence_id))
-        if len(sides) != 2 or sides[0] == sides[1]:
+        if len(sides) != 2 or sides[0] == sides[1] or _business_rule(kind, sides, sentences):
             dropped += 1
             continue
         why = " ".join(str(c.get("explanation") or "").split())[:200]

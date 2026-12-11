@@ -76,7 +76,7 @@
 Order agreed with the owner on 11 Dec. Promised improvements are R3-M; the owner's additions are R3-S. What to cut is decided later, by time.
 - [x] 0. Requirements and plans for Round 3: FR-35 to FR-43, NFR-11, NFR-12, tasks, decisions, changes, trace, demo guide's “Coming later” list
 - [x] 1. Google sign-in (FR-35) + better email checks at sign-up (FR-36). 230 backend tests (20 in `test_google_auth.py`, 50 in `test_email_check.py`, fake Google, fake DNS), 61 unit tests, 26 browser checks against a local fake Google (new and returning user, guest review saved through Google, cancel, Google-only password login, joining an existing account, typo hints, throwaway inbox, phone width, keyboard), accounts 22, welcome 27, client 23, clarify 35 re-run
-- [ ] 2. Fix the false conflicts found in Round 2 (two different money amounts or dates read as two budgets or two deadlines)
+- [x] 2. Fix the false conflicts found in Round 2 (two different money amounts or dates read as two budgets or two deadlines), and the guest-checkout question asked although answered. 4 new tests in `test_conflicts.py` (14 cases both ways: shop money and customer rules are not clashes; real budget and deadline clashes still caught; AI suggestions resting on a shop rule dropped) + 1 in `test_followups.py`; 235 backend tests; all 27 samples and gold requests re-checked; gold eval 2026-12-11 19:17 all targets met; the clothing sample live: 0 conflicts, budget and deadline Confirmed
 - [ ] 3. Dual Documents: client Project Scope Document + developer SRS, versions, PDF, share links (FR-40)
 - [ ] 4. Instant Proposal + Scope Lock: rate card, priced proposal, accept and lock, change requests, versions (FR-41)
 - [ ] 5. Plan tab: suggested way of working + editable delivery plan (FR-42)

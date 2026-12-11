@@ -140,3 +140,10 @@ def test_eval_never_counts_a_follow_up_as_false_missing():
         deliverables=[],
     )
     assert score(case, review).false_missing == []
+
+
+def test_a_store_that_already_allows_guest_checkout_is_not_asked_again():
+    asked = decisions("I want an online store.", "Customers can check out as a guest or create an account.")
+    assert "checkout" not in asked and "catalogue" in asked
+    assert "checkout" not in decisions("I want an online store.", "People should be able to order as guests.")
+    assert "checkout" in decisions("I want an online store.", "Customers pay online.")  # still asked when open

@@ -185,3 +185,58 @@ def test_a_date_the_client_hands_something_over_is_not_a_second_deadline():
     # a real second deadline is still caught
     text2 = "It must be live by 20 January. Actually we need it ready by 5 January."
     assert [c.type for c in found(text2, plain)] == ["scope_change"]  # "actually" = a change of plan
+
+
+# ---------- Round 2 bug (fixed 11 Dec): shop money and customer rules are not the project's budget or deadline
+STORE = (
+    "Shipping all over India through Shiprocket, free above ₹1,499, otherwise ₹99. "
+    "Customers can return within 7 days for a refund to the original payment method. "
+    "Budget is ₹85,000, paid 40% at the start and 60% at launch. "
+    "We want to launch on 15 February 2027."
+)
+
+
+def test_a_store_s_prices_and_return_period_are_not_a_second_budget_or_deadline():
+    assert found(STORE) == []
+
+
+def test_other_business_numbers_are_not_project_clashes():
+    no_clash = [
+        "Tickets are ₹200 per person. Our budget for the app is 15k.",
+        "We give 10% off on orders above ₹999. Budget is 40,000.",
+        "Products cost ₹500 each. I can pay 30k for the website.",
+        "Orders will be delivered within 2 days. We want to launch in 3 weeks.",
+        "Membership is valid for 30 days. We need it ready in 2 weeks.",
+        "Students can submit assignments within 5 days. The portal must be live by 1 July.",
+        "Delivery charges are ₹40 below ₹300. We have a budget of ₹25,000.",
+    ]
+    for text in no_clash:
+        assert found(text) == [], text
+
+
+def test_real_budget_and_deadline_clashes_are_still_caught():
+    clash = {
+        "I can pay 30,000. Our budget is ₹45,000.": "budget",
+        "Total budget 1 lakh. We can't go above 80k.": "budget",
+        "I'll give 25,000 rupees for this website. Max budget 30k.": "budget",
+        "The website should cost under ₹20,000. Budget is 35k.": "budget",
+        "Deliver the app by 10 March. The deadline is 1 March.": "timeline",
+        "Launch in 6 weeks. We need it live in 2 months.": "timeline",
+    }
+    for text, kind in clash.items():
+        assert [c.type for c in found(text)] == [kind], text
+    # in a store, a real second budget is still caught next to the shop's prices
+    assert [c.type for c in found(STORE + " Actually we can only spend ₹60,000.")] == ["scope_change"]
+
+
+def test_ai_budget_or_deadline_clash_resting_on_a_shop_rule_is_dropped():
+    ai = [
+        {"type": "budget", "a": {"quote": "free above ₹1,499", "sentence_id": "S1"},
+         "b": {"quote": "Budget is ₹85,000", "sentence_id": "S3"}, "explanation": "two amounts"},
+        {"type": "timeline", "a": {"quote": "return within 7 days", "sentence_id": "S2"},
+         "b": {"quote": "launch on 15 February 2027", "sentence_id": "S4"}, "explanation": "two dates"},
+    ]  # fmt: skip
+    assert found(STORE, ai=ai) == []
+    real = [{"type": "budget", "a": {"quote": "Budget around 50k", "sentence_id": "S1"},
+             "b": {"quote": "40k", "sentence_id": "S2"}, "explanation": "two budgets"}]  # fmt: skip
+    assert [c.type for c in found("Budget around 50k. Not more than 40k please.", ai=real)] == ["budget"]

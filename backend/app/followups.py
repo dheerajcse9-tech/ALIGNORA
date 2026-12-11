@@ -312,7 +312,7 @@ CHECKOUT = Decision(
     "Guest checkout is quicker for buyers; accounts need login screens and password resets",
     "important",
     r"\b(guest checkout|without (an |creating an |making an )?account|(log ?in|sign ?up|account) (to|before) "
-    r"(buy|order|check ?out))\b",
+    r"(buy|order|check ?out)|(check ?out|order|buy|shop) as (a )?guests?|guest (users?|orders?|mode))\b",
     ("Yes, guest checkout", "Account needed", "Not sure yet"),
     kind="functional",
 )
