@@ -442,7 +442,8 @@ export const FEATURE_GROUPS: { title: string; features: Feature[] }[] = [
       { name: 'Versioned questions: an old page must reload before it can send', status: 'available' },
       { name: 'Links expire after 14 days and can be cancelled', status: 'available' },
       { name: 'Emails and “your client answered” alerts', status: 'later' },
-      { name: 'Client signs off a locked brief; change requests with price effect', status: 'later' },
+      { name: 'Client signs off a locked brief; change requests with price effect', status: 'later', note: 'Round 3: Instant Proposal + Scope Lock' },
+      { name: 'Client answers in a short chat, in their own language', status: 'later', note: 'Round 3: Clarify Chat' },
     ],
   },
   {
@@ -452,6 +453,9 @@ export const FEATURE_GROUPS: { title: string; features: Feature[] }[] = [
       { name: 'Edit any field, marked as a freelancer assumption', status: 'available' },
       { name: 'Copy brief and copy questions as Markdown', status: 'available' },
       { name: 'Deliverables checklist', status: 'available' },
+      { name: 'Client Project Scope Document and developer SRS as PDFs', status: 'later', note: 'Round 3: Dual Documents' },
+      { name: 'Priced proposal from your rate card', status: 'later', note: 'Round 3: Instant Proposal' },
+      { name: 'Suggested way of working and delivery plan', status: 'later', note: 'Round 3: Plan tab' },
     ],
   },
   {
@@ -462,6 +466,8 @@ export const FEATURE_GROUPS: { title: string; features: Feature[] }[] = [
       { name: 'Project status: Draft, Questions sent, Client answered, Ready to quote', status: 'available' },
       { name: 'Welcome questions that shape the dashboard', status: 'available' },
       { name: 'Teams and shared projects', status: 'later' },
+      { name: 'Google sign-in', status: 'later', note: 'Round 3' },
+      { name: 'Screenshots and photos of client chats as input', status: 'later', note: 'Round 3: Smart Intake' },
       { name: 'Accuracy scorecard on 40 real requests', status: 'later', note: 'Today: 12 hand-checked requests' },
     ],
   },

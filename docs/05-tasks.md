@@ -71,3 +71,20 @@
 - [ ] Update the project PDF (screenshots of the real app, changes, Round 3 plan)
 - [ ] Write: completed features, tech details, changes from plan, 3 improvements
 - [ ] Test every link in incognito, then submit
+
+## Round 3 — final build (11 Dec 23:59 → 14 Dec 23:59 IST)
+Order agreed with the owner on 11 Dec. Promised improvements are R3-M; the owner's additions are R3-S. What to cut is decided later, by time.
+- [x] 0. Requirements and plans for Round 3: FR-35 to FR-43, NFR-11, NFR-12, tasks, decisions, changes, trace, demo guide's “Coming later” list
+- [ ] 1. Google sign-in (FR-35) + better email checks at sign-up (FR-36)
+- [ ] 2. Fix the false conflicts found in Round 2 (two different money amounts or dates read as two budgets or two deadlines)
+- [ ] 3. Dual Documents: client Project Scope Document + developer SRS, versions, PDF, share links (FR-40)
+- [ ] 4. Instant Proposal + Scope Lock: rate card, priced proposal, accept and lock, change requests, versions (FR-41)
+- [ ] 5. Plan tab: suggested way of working + editable delivery plan (FR-42)
+- [ ] 6. Smart Intake: screenshots and photos as input (FR-37) + spelling help (FR-38)
+- [ ] 7. Clarify Chat on the client link (FR-39)
+- [ ] 8. Plans and payments in Razorpay test mode (FR-43)
+- [ ] 9. Full test run (pytest, unit, every browser suite, gold-set eval), deploy, check every link in incognito
+- [ ] 10. Updated PDF, completed-improvements list, technical details, testing notes, contributions; submit before 14 Dec 23:59 IST
+
+Owner to do: create the Google OAuth client (step 1) and Razorpay test keys (step 8); put the secrets only in Render's environment.
+

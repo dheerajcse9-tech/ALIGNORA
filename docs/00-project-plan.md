@@ -39,6 +39,15 @@ holds the best working version.
 
 Sign-in and saved projects (FR-16) are built only after M3 works, and dropped if M4 is at risk.
 
+**Round 3 (11 Dec 23:59 → 14 Dec 23:59 IST).** Same process, one release per finished step (`v2.x`), task list in `05-tasks.md`:
+| # | Milestone | Done when |
+|---|---|---|
+| R3-A | Sign-in and fixes | Google sign-in + email checks + the Round 2 false-conflict bug fixed, deployed |
+| R3-B | Documents and proposal | Dual Documents and Instant Proposal + Scope Lock work end to end, deployed |
+| R3-C | Intake and chat | Smart Intake + Clarify Chat work end to end; Plan tab; payments in test mode if time |
+| R3-D | Code freeze | 14 Dec 18:00 IST: bug fixes only; full test run and incognito check |
+| R3-E | Submission | 14 Dec 22:00 IST: every item ready (2-hour buffer) |
+
 ## 4. How each task flows (from CLAUDE.md)
 Understand → Plan (wait for "go") → Build in small steps → Test → Review against acceptance criteria
 → Record (tasks / decisions / changes) → Commit.
