@@ -202,7 +202,9 @@ export function NewReview({ busy, run, onPlayed, error, onSubmit }: Props) {
 
               <p className="mt-4 flex items-center gap-1.5 text-xs text-muted">
                 <ShieldIcon width={14} height={14} className="shrink-0" />
-                Phone numbers and emails are masked before analysis. Nothing is stored, images included.
+                {images.length
+                  ? 'Phone numbers and emails in the text are hidden before the review; the AI sees images whole. Nothing is stored, images included.'
+                  : 'Phone numbers and emails are masked before analysis. Nothing is stored, images included.'}
               </p>
             </form>
           )}

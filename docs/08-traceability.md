@@ -96,7 +96,7 @@ The first three are the "three major improvements" we name in the submission.
 ## I. Round 3 (11 Dec): the promised trio and the owner's additions
 | Promise / idea | Req | Status | Note |
 |---|---|---|---|
-| Improvement 1: Smart Intake (screenshots and photos) | FR-37 | ✅ Built (step 6a) | Read in the browser; AI only on request (option c, below) |
+| Improvement 1: Smart Intake (screenshots and photos) | FR-37 | ✅ Built (step 6a, 6d, 6e) | Read and understood by the AI as soon as added (owner, 12 Dec); device reader as backup |
 | Improvement 1: Clarify Chat on the client link | FR-39 | ✅ Built (step 7) | Reuses FR-17/FR-32 answers and statuses |
 | Improvement 2: Dual Documents (client doc + SRS) | FR-40, NFR-12 | ✅ Built (step 3) | Built by code from the review's records; versions + no-login share links |
 | Improvement 3: Instant Proposal + Scope Lock | FR-41, NFR-12 | ✅ Built (step 4) | Absorbs the deck's FR-25 (signed brief + change requests) |
@@ -112,7 +112,8 @@ can't be masked before it is read. Options: (a) read the image in the browser (T
 the text is masked; weaker on handwriting), (b) send the image to a vision model (better reading; the image, contacts
 included, reaches the AI provider, which does not store it), (c) both: browser first, vision model only if the user asks.
 The owner chose (c): the image is read in the browser; “Read again with AI” (renamed “Understand with AI” on 12 Dec) sends it to a vision model only on request,
-with a note that the AI then sees the whole image.
+with a note that the AI then sees the whole image. **Changed 2026-12-12 (owner):** every image now goes to the AI as soon as
+it is added; `/new` says before an image is picked that the AI sees it whole; the browser reader is the backup (06, 07).
 
 ## Decisions needed from the owner (blocking 02-requirements update)
 1. **Approve the proposed changes** above: FR-12 and FR-13 → M, FR-9 label edit, FR-15 warning, FR-16 delete, new FR-20 (Freelancer assumption), FR-21 (project type), NFR-3 partial result, NFR-7 cache, NFR-8 security, NFR-9 accessibility, the categories `constraints` + `responsibilities`.

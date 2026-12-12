@@ -1,5 +1,7 @@
-// FR-37: the images added on /new, held in this page's memory only (never in storage). Each one is read in the
-// browser as soon as it is added; "Understand with AI" sends one image to the server on the user's request.
+// FR-37: the images added on /new, held in this page's memory only (never in storage). Each one goes to the AI as soon
+// as it is added (owner's choice, 12 Dec): it copies a message's words or describes a design example, the way
+// ChatGPT or Gemini looks at a picture. If the AI is busy or down, the reader on the device reads it instead, so the
+// user always gets text to check. "Understand with AI" tries the AI again for one image.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ApiError, readImageWithAi } from './api'
 import { checkImage, cleanRead, fileToBase64, readNote, shrinkForAi, type IntakeImage } from './intake'
@@ -34,6 +36,64 @@ export function useImageIntake(): ImageIntakeApi {
     return () => own.forEach((u) => URL.revokeObjectURL(u))
   }, [])
 
+  // The reader on the device: the backup when the AI can't help. `why` says why it was used.
+  const readOnDevice = useCallback(
+    (id: string, why: string) => {
+      const file = files.current.get(id)
+      if (!file) return
+      patch(id, { status: 'reading', progress: 0, readBy: 'browser', note: null })
+      readInBrowser(file, (p) => patch(id, { progress: p }))
+        .then(({ text, confidence, moneyDoubt }) => {
+          const clean = cleanRead(text)
+          if (!files.current.has(id)) return
+          const note = readNote(clean, confidence, 'browser', moneyDoubt)
+          patch(id, { status: 'done', progress: 1, text: clean, confidence, readBy: 'browser', kind: 'message', design: null, note: note ? `${why} ${note}` : why })
+        })
+        .catch(() =>
+          patch(id, {
+            status: 'failed',
+            readBy: null,
+            note: `${why} The reader on your device could not read it either. Type its text, try again, or remove it.`,
+          }),
+        )
+    },
+    [patch],
+  )
+
+  // The AI looks at the image (made smaller first: big images are refused). Falls back to the device.
+  const understand = useCallback(
+    async (id: string) => {
+      const file = files.current.get(id)
+      if (!file) return
+      patch(id, { status: 'reading', progress: 0, readBy: 'ai', note: null })
+      try {
+        const read = await readImageWithAi(await fileToBase64(await shrinkForAi(file)), file.name)
+        const text = cleanRead(read.text)
+        if (!files.current.has(id)) return
+        patch(id, {
+          status: 'done',
+          progress: 1,
+          text,
+          confidence: null,
+          readBy: 'ai',
+          kind: read.kind,
+          design: read.design,
+          note: read.kind === 'design' ? null : readNote(text, null, 'ai'),
+        })
+      } catch (e) {
+        if (!files.current.has(id)) return
+        const message = e instanceof ApiError ? e.message : ''
+        const why = /too many images/i.test(message)
+          ? 'Many images in one minute, so this one was read on your device.'
+          : /preview/i.test(message)
+            ? 'This preview has no server, so the image was read on your device.'
+            : 'The AI couldn’t look at this image right now, so it was read on your device.'
+        readOnDevice(id, why)
+      }
+    },
+    [patch, readOnDevice],
+  )
+
   const add = useCallback(
     (list: File[]) => {
       const problems: string[] = []
@@ -54,22 +114,9 @@ export function useImageIntake(): ImageIntakeApi {
       setErrors(problems)
       if (!added.length) return
       setImages((all) => [...all, ...added])
-      for (const img of added) {
-        readInBrowser(files.current.get(img.id)!, (p) => patch(img.id, { progress: p }))
-          .then(({ text, confidence, moneyDoubt }) => {
-            const clean = cleanRead(text)
-            patch(img.id, { status: 'done', progress: 1, text: clean, confidence, readBy: 'browser', note: readNote(clean, confidence, 'browser', moneyDoubt) })
-          })
-          .catch(() =>
-            patch(img.id, {
-              status: 'failed',
-              readBy: null,
-              note: 'This image could not be read on your device. Try “Understand with AI”, type its text, or remove it.',
-            }),
-          )
-      }
+      for (const img of added) void understand(img.id)
     },
-    [patch],
+    [understand],
   )
 
   const remove = useCallback((id: string) => {
@@ -85,32 +132,7 @@ export function useImageIntake(): ImageIntakeApi {
     setErrors([])
   }, [])
 
-  const readWithAi = useCallback(
-    async (id: string) => {
-      const file = files.current.get(id)
-      if (!file) return
-      patch(id, { status: 'reading', progress: 0, note: null })
-      try {
-        const read = await readImageWithAi(await fileToBase64(await shrinkForAi(file)), file.name)
-        const text = cleanRead(read.text)
-        if (!files.current.has(id)) return
-        patch(id, {
-          status: 'done',
-          progress: 1,
-          text,
-          confidence: null,
-          readBy: 'ai',
-          kind: read.kind,
-          design: read.design,
-          note: read.kind === 'design' ? null : readNote(text, null, 'ai'),
-        })
-      } catch (e) {
-        patch(id, { status: 'done', note: e instanceof ApiError ? e.message : 'The AI could not read this image. Please try again.' })
-      }
-    },
-    [patch],
-  )
-
+  const readWithAi = understand
   const setText = useCallback((id: string, text: string) => patch(id, { text }), [patch])
   const setKind = useCallback((id: string, kind: IntakeImage['kind']) => patch(id, { kind }), [patch])
 

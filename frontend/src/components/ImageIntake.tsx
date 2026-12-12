@@ -1,8 +1,8 @@
-// FR-37 Smart Intake: add screenshots or photos on /new. Each image is read in the browser first; the user checks
-// and corrects its text before anything is reviewed. "Understand with AI" sends one image to the server, only
-// after a note that the AI then sees the whole image. Images live in this page's memory only, never in storage.
-// The AI also tells a design example (a website or app screenshot: "make it like this") apart from a message and
-// describes it; that description is shown as ALIGNORA's words, never the client's.
+// FR-37 Smart Intake: add screenshots or photos on /new. Each image goes to the AI as soon as it is added (owner's
+// choice, 12 Dec; the page says so before anything is picked): it copies a message's words, or tells a design example
+// (a website or app screenshot: "make it like this") apart and describes it, shown as ALIGNORA's words, never the
+// client's. If the AI can't, the reader on the device reads it. The user checks the result before anything is
+// reviewed. Images live in this page's memory only, never in storage.
 import { useRef, useState } from 'react'
 import { DESIGN_HINT, looksLikeDesign, type IntakeImage } from '../lib/intake'
 import type { DesignInfo } from '../types'
@@ -39,7 +39,8 @@ export function ImageIntake({ api }: { api: ImageIntakeApi }) {
             </h3>
             <p className="text-xs text-muted">
               Up to 5 PNG, JPEG or WebP images, 5 MB each: chats, emails, notes, or a website the client wants yours to
-              look like. They are read on your device, and you check the text before anything is reviewed.
+              look like. The AI looks at each image to read and understand it, so it sees everything in it, phone
+              numbers included. Images are never stored, and you check the result before anything is reviewed.
             </p>
           </div>
           <button
@@ -87,12 +88,13 @@ export function ImageIntake({ api }: { api: ImageIntakeApi }) {
 }
 
 function ImageCard({ img, number, api }: { img: IntakeImage; number: number; api: ImageIntakeApi }) {
-  const [asking, setAsking] = useState(false)
   const label = `Image ${number}`
   const asDesign = img.kind === 'design' && img.design !== null
   const status =
     img.status === 'reading'
-      ? `Reading… ${Math.round(img.progress * 100)}%`
+      ? img.readBy === 'ai'
+        ? 'Understanding with AI…'
+        : `Reading on your device… ${Math.round(img.progress * 100)}%`
       : img.status === 'failed'
         ? 'Could not read'
         : asDesign
@@ -126,14 +128,15 @@ function ImageCard({ img, number, api }: { img: IntakeImage; number: number; api
             </p>
           )}
           <div className="mt-2 flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => setAsking(true)}
-              disabled={img.status === 'reading'}
-              className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-brand-700 hover:bg-brand-50 disabled:opacity-50"
-            >
-              <SparkIcon width={13} height={13} /> Understand with AI
-            </button>
+            {img.readBy !== 'ai' && img.status !== 'reading' && (
+              <button
+                type="button"
+                onClick={() => void api.readWithAi(img.id)}
+                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-brand-700 hover:bg-brand-50"
+              >
+                <SparkIcon width={13} height={13} /> Understand with AI
+              </button>
+            )}
             {img.design && (
               <button
                 type="button"
@@ -153,31 +156,6 @@ function ImageCard({ img, number, api }: { img: IntakeImage; number: number; api
           </div>
         </div>
       </div>
-      {asking && (
-        <div role="group" aria-label="Send this image to the AI?" className="mt-3 rounded-lg border border-brand-100 bg-brand-50 p-3 text-xs">
-          <p>
-            <strong>The AI will see the whole image</strong>, including any names, phone numbers or emails in it.
-            (Normally they are hidden before any AI reads the text.) The image is not stored. Use this for handwriting,
-            a photo the device could not read, or a screenshot of a website or app the client shared as an example:
-            the AI then describes what it shows.
-          </p>
-          <div className="mt-2 flex gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                setAsking(false)
-                void api.readWithAi(img.id)
-              }}
-              className="rounded-lg bg-ink px-3 py-1.5 font-semibold text-white hover:bg-brand-700"
-            >
-              Send to the AI
-            </button>
-            <button type="button" onClick={() => setAsking(false)} className="rounded-lg px-3 py-1.5 font-semibold text-muted hover:bg-white">
-              Cancel
-            </button>
-          </div>
-        </div>
-      )}
       {asDesign && img.design ? (
         <DesignCard label={label} design={img.design} />
       ) : (

@@ -209,7 +209,9 @@ Every new field has a default, so a project saved by an older version still open
   `inSrs` adds “8. Delivery plan (ALIGNORA suggestion)” to the SRS. No server change.
 - **Smart Intake (FR-37, `lib/intake.ts`, `lib/ocr.ts`, `ImageIntake.tsx`, `intake.py`):** up to 5 images on `/new`,
   held in the page's memory only. Each is read in the browser by Tesseract.js (files in `public/ocr/`, copied at build by
-  `scripts/copy-ocr.mjs`; small images are drawn bigger first), and the user checks its text. `ReviewRequest.parts`
+  `scripts/copy-ocr.mjs`; small images are drawn bigger first), and the user checks its text. Since 12 Dec (owner)
+  every added image goes to the AI first (`useImageIntake.understand`); Tesseract.js reads it only when the AI call
+  fails (busy, down, the per-visitor limit, or the preview without a server), with a note saying why. `ReviewRequest.parts`
   `[{label: "Image N" | null, text}]` (max 6) rebuilds `text`; `preprocess_parts` masks and splits each part on its own
   and sets `Sentence.origin`; the client's message shows headings like “Image 2 · S4–S6”. “Understand with AI”:
   `POST /api/intake/read {image: base64}` (no login, 10 a minute, type from the first bytes, ≤ 5 MB) → a model that
