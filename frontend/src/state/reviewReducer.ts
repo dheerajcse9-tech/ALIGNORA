@@ -1,6 +1,7 @@
 // All the edits a user can make on the Review screen (FR-9, FR-14, FR-20).
 // A reducer is a pure function: (old state, action) → new state. No side effects, so it is easy to test.
-import type { Category, Conflict, Item, Label, ProjectType, ProposalEdits, Question, Review, ReviewState, SectionKey } from '../types'
+import type { Category, Conflict, Item, Label, PlanEdits, PlanMethod, ProjectType, ProposalEdits, Question, Review, ReviewState, SectionKey } from '../types'
+import { NO_PLAN_EDITS } from '../lib/plan'
 import { CATEGORY_LABEL } from '../lib/categories'
 import { answerItemId, byRank, isSettled, SHORTLIST } from '../lib/questions'
 
@@ -38,6 +39,19 @@ export type Action =
   | { type: 'proposal_restore_line'; id: string }
   | { type: 'proposal_add_line'; text: string; price: number; days: number }
   | { type: 'proposal_reset' }
+  // FR-42: the freelancer's changes to the suggested delivery plan (code suggests; every change is theirs)
+  | { type: 'plan_set_method'; method: PlanMethod | null }
+  | { type: 'plan_edit_phase'; id: string; title?: string; days?: number; milestone?: string }
+  | { type: 'plan_move_phase'; id: string; by: -1 | 1; order: string[] }
+  | { type: 'plan_remove_phase'; id: string }
+  | { type: 'plan_restore_phase'; id: string }
+  | { type: 'plan_add_phase'; title: string; days: number }
+  | { type: 'plan_edit_task'; id: string; text: string }
+  | { type: 'plan_remove_task'; id: string }
+  | { type: 'plan_restore_task'; id: string }
+  | { type: 'plan_add_task'; phaseId: string; text: string }
+  | { type: 'plan_toggle_srs' }
+  | { type: 'plan_reset' }
 
 let counter = 0
 export const newId = (prefix: string) => `${prefix}-${Date.now().toString(36)}-${(counter++).toString(36)}`
@@ -191,10 +205,87 @@ function proposalReducer(state: ReviewState, action: Action): ReviewState | null
   }
 }
 
+const cleanText = (t: string) => t.trim().replace(/\s+/g, ' ').slice(0, 300)
+const cleanPlanDays = (n: number) => (Number.isFinite(n) && n >= 0 ? Math.min(Math.round(n), 365) : 0)
+
+function planReducer(state: ReviewState, action: Action): ReviewState | null {
+  const p: PlanEdits = { ...NO_PLAN_EDITS, ...state.plan }
+  const set = (plan: PlanEdits): ReviewState => ({ ...state, plan })
+  const isExtraPhase = (id: string) => p.extraPhases.some((x) => x.id === id)
+  const isExtraTask = (id: string) => p.extraTasks.some((x) => x.id === id)
+  switch (action.type) {
+    case 'plan_set_method':
+      return set({ ...p, method: action.method })
+    case 'plan_edit_phase': {
+      const change: PlanEdits['phases'][string] = {}
+      if (action.title !== undefined && cleanText(action.title)) change.title = cleanText(action.title)
+      if (action.milestone !== undefined && cleanText(action.milestone)) change.milestone = cleanText(action.milestone)
+      if (action.days !== undefined) change.days = cleanPlanDays(action.days)
+      if (isExtraPhase(action.id) && (change.title || change.days !== undefined)) {
+        const extraPhases = p.extraPhases.map((x) =>
+          x.id === action.id ? { ...x, title: change.title ?? x.title, days: change.days ?? x.days } : x,
+        )
+        delete change.title
+        delete change.days
+        const next = { ...p, extraPhases }
+        return set(change.milestone ? { ...next, phases: { ...p.phases, [action.id]: { ...p.phases[action.id], ...change } } } : next)
+      }
+      return set({ ...p, phases: { ...p.phases, [action.id]: { ...p.phases[action.id], ...change } } })
+    }
+    case 'plan_move_phase': {
+      const order = [...action.order]
+      const k = order.indexOf(action.id)
+      const j = k + action.by
+      if (k < 0 || j < 0 || j >= order.length) return state
+      ;[order[k], order[j]] = [order[j], order[k]]
+      return set({ ...p, order })
+    }
+    case 'plan_remove_phase':
+      if (isExtraPhase(action.id))
+        return set({
+          ...p,
+          extraPhases: p.extraPhases.filter((x) => x.id !== action.id),
+          extraTasks: p.extraTasks.filter((x) => x.phaseId !== action.id),
+        })
+      return set({ ...p, removedPhases: [...new Set([...p.removedPhases, action.id])] })
+    case 'plan_restore_phase':
+      return set({ ...p, removedPhases: p.removedPhases.filter((id) => id !== action.id) })
+    case 'plan_add_phase': {
+      const title = cleanText(action.title)
+      if (!title) return state
+      return set({ ...p, extraPhases: [...p.extraPhases, { id: newId('ph'), title, days: cleanPlanDays(action.days) || 1 }] })
+    }
+    case 'plan_edit_task': {
+      const text = cleanText(action.text)
+      if (!text) return state
+      if (isExtraTask(action.id)) return set({ ...p, extraTasks: p.extraTasks.map((x) => (x.id === action.id ? { ...x, text } : x)) })
+      return set({ ...p, tasks: { ...p.tasks, [action.id]: text } })
+    }
+    case 'plan_remove_task':
+      if (isExtraTask(action.id)) return set({ ...p, extraTasks: p.extraTasks.filter((x) => x.id !== action.id) })
+      return set({ ...p, removedTasks: [...new Set([...p.removedTasks, action.id])] })
+    case 'plan_restore_task':
+      return set({ ...p, removedTasks: p.removedTasks.filter((id) => id !== action.id) })
+    case 'plan_add_task': {
+      const text = cleanText(action.text)
+      if (!text) return state
+      return set({ ...p, extraTasks: [...p.extraTasks, { id: newId('pt'), phaseId: action.phaseId, text }] })
+    }
+    case 'plan_toggle_srs':
+      return set({ ...p, inSrs: !p.inSrs })
+    case 'plan_reset':
+      return set({ ...NO_PLAN_EDITS, inSrs: p.inSrs })
+    default:
+      return null
+  }
+}
+
 export function reviewReducer(state: ReviewState, action: Action): ReviewState {
   const { review } = state
   const proposal = proposalReducer(state, action)
   if (proposal) return proposal
+  const plan = planReducer(state, action)
+  if (plan) return plan
   switch (action.type) {
     case 'set_project_type':
       return withReview(state, { project_type: action.projectType })
@@ -366,6 +457,6 @@ export function reviewReducer(state: ReviewState, action: Action): ReviewState {
         ],
       })
     default:
-      return state // the proposal actions, handled above
+      return state // the proposal and plan actions, handled above
   }
 }

@@ -103,7 +103,7 @@ The first three are the "three major improvements" we name in the submission.
 | Google sign-in | FR-35, NFR-11 | ✅ Built (step 1) | Owner creates the Google OAuth client (docs/09-deploy.md §4c) |
 | Email checks at sign-up | FR-36 | ✅ Built (step 1) | |
 | Spelling help | FR-38 | Planned | Never changes the client's words |
-| Plan tab (method + delivery plan) | FR-42 | Planned | |
+| Plan tab (method + delivery plan) | FR-42 | ✅ Built (step 5) | Code rules; optional SRS section 8 |
 | Free/Pro plans, Razorpay test mode | FR-43, NFR-11 | Planned | Owner creates Razorpay test keys |
 | Round 2 bug: two money amounts / dates read as a conflict | FR-31 | ✅ Fixed (step 2) | Reported in the Round 2 submission; also the guest-checkout question asked although answered (FR-33) |
 
@@ -152,5 +152,5 @@ with a note that the AI then sees the whole image.
 | FR-39 | Clarify Chat (step 7) | planned |
 | FR-40, NFR-12 | Dual Documents (`lib/documents.ts`, `DocumentsTab.tsx`, `DocumentView.tsx`, `PrintDoc.tsx`, `pages/SharedDocument.tsx`, `backend/app/documents.py`) | `documents.test.ts` (18: sections, only client words agreed, every cited quote real, accepted answer with its date, relabels and brief edits marked as the freelancer's, FR-001 numbering, sources trace, open issues, same records in both, no private notes, Markdown, pipes in tables, overview) + `test_documents.py` (7: numbered versions never edited, server sets the version, link shows one document without login, SRS link only SRS, cancel/replace/expire/unknown, owner only 404/401, shape and size checked, contacts masked, unknown fields dropped, delete cascades) + 51 browser checks |
 | FR-41, NFR-12 | Proposal + Scope Lock (`lib/proposal.ts`, `lib/proposalApi.ts`, `ProposalTab.tsx`, `pages/ProposalAccept.tsx`, `backend/app/proposals.py`) | `proposal.test.ts` (21: rate card, rupee format, priced per unit, every line quotes the client, open points never priced, relabel = assumption, no rates → nothing priced, edits/removal/add, locked scope, document, units, included/change/conflict, budget and deadline conflicts, duplicates priced once, change request totals, removal) + `test_proposals.py` (9: rate card, send + public page shows only the proposal, accept locks (name needed, twice 409, cancel and new proposal refused, readable after expiry), a new version replaces the waiting one, cancel/expiry/unknown, change-request rules, owner only 404/401, shape and masking, delete cascades) + 59 browser checks |
-| FR-42 | Plan tab (step 5) | planned |
+| FR-42 | Plan tab (`lib/plan.ts`, `PlanTab.tsx`, SRS section in `lib/documents.ts`) | `plan.test.ts` (20: fixed / agile / design rules both ways incl. the size rule, reasons quote the numbers, phase order and milestones, open points only in Clarify, ruled-out points never built, durations, sprint packing, deadline reading (clear vs vague), fits / tight / sprints marked late, every edit, method choice marked, Readiness and items unchanged, older saves, Markdown, SRS section only when added) + 35 browser checks |
 | FR-43, NFR-11 | Payments in test mode (step 8) | planned |

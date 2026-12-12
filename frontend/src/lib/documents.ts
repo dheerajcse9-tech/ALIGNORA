@@ -12,6 +12,7 @@ import { categoryLabel, PROJECT_TYPE_LABEL, SECTIONS } from './categories'
 import { computeReadiness } from './readiness'
 import { splitForReview } from './questions'
 import { apiCall } from './api'
+import { buildPlan, planToBlocks } from './plan'
 
 export type DocKind = 'client' | 'srs'
 export type LineStatus = 'agreed' | 'assumption' | 'open'
@@ -372,6 +373,12 @@ export function buildSrs(state: ReviewState, opts: DocOptions = {}): DocModel {
   ])
   if (trace.length > 0) blocks.push({ type: 'table', head: ['Requirement', 'Evidence', 'Said by', 'Open question'], rows: trace })
   else blocks.push({ type: 'paragraph', text: 'No requirements yet.' })
+
+  // FR-42: the freelancer chose to add the suggested delivery plan (clearly marked as a suggestion)
+  if (state.plan?.inSrs) {
+    blocks.push({ type: 'heading', text: '8. Delivery plan (ALIGNORA suggestion)' })
+    blocks.push(...planToBlocks(buildPlan(state, { today: opts.date })))
+  }
 
   blocks.push({ type: 'heading', text: 'Appendix: the client’s original message' })
   blocks.push({ type: 'list', lines: review.sentences.map((s) => ({ text: `${s.id}: ${s.text}` })) })

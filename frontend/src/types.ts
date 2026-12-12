@@ -186,6 +186,23 @@ export interface ReviewState {
   review: Review
   edits: UserEdits
   proposal?: ProposalEdits // FR-41: the freelancer's changes to the priced proposal (older saves have none)
+  plan?: PlanEdits // FR-42: the freelancer's changes to the suggested delivery plan (older saves have none)
+}
+
+/** FR-42: the way of working the Plan tab suggests (chosen by code rules). */
+export type PlanMethod = 'fixed' | 'agile' | 'design'
+
+/** FR-42: the freelancer's changes to the suggested plan. Everything they change is theirs, never the client's. */
+export interface PlanEdits {
+  method?: PlanMethod | null // null/absent = the suggestion
+  phases: Record<string, { title?: string; days?: number; milestone?: string }>
+  tasks: Record<string, string>
+  removedTasks: string[]
+  removedPhases: string[]
+  order: string[] // phase ids in the freelancer's order; empty = the suggested order
+  extraTasks: { id: string; phaseId: string; text: string }[]
+  extraPhases: { id: string; title: string; days: number }[]
+  inSrs: boolean // add the plan to the SRS
 }
 
 /** FR-41: a line the freelancer added to the proposal. */

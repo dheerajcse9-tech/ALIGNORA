@@ -457,7 +457,7 @@ export const FEATURE_GROUPS: { title: string; features: Feature[] }[] = [
       { name: 'Client Project Scope Document and developer SRS, built by code; copy or save as PDF', status: 'available', note: 'Documents tab' },
       { name: 'Saved document versions (v1, v2…) and a no-login share link', status: 'available', note: 'The freelancer needs a free account' },
       { name: 'Priced proposal from your rate card, built by code; open points “priced once decided”', status: 'available', note: 'Proposal tab' },
-      { name: 'Suggested way of working and delivery plan', status: 'later', note: 'Round 3: Plan tab' },
+      { name: 'Suggested way of working and an editable delivery plan, chosen by code from the review’s numbers', status: 'available', note: 'Plan tab; can be added to the SRS' },
     ],
   },
   {

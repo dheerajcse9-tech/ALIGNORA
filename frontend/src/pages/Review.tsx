@@ -14,12 +14,13 @@ import { ChecklistTab } from '../components/ChecklistTab'
 import { QuestionsTab } from '../components/QuestionsTab'
 import { DocumentsTab } from '../components/DocumentsTab'
 import { ProposalTab } from '../components/ProposalTab'
+import { PlanTab } from '../components/PlanTab'
 import { Logo, ReadinessRing, Toast } from '../components/ui'
 import { useTitle } from '../lib/useTitle'
 import { copyText } from '../lib/clipboard'
 import { CopyIcon } from '../components/icons'
 
-export type Tab = 'review' | 'brief' | 'checklist' | 'questions' | 'documents' | 'proposal'
+export type Tab = 'review' | 'brief' | 'checklist' | 'questions' | 'documents' | 'proposal' | 'plan'
 
 interface Props {
   state: ReviewState
@@ -104,6 +105,7 @@ export function Review({ state, dispatch, onNew, toolbar, questionsExtra, docume
     { id: 'questions', label: 'Questions', count: state.review.questions.length },
     { id: 'documents', label: 'Documents' },
     { id: 'proposal', label: 'Proposal' },
+    { id: 'plan', label: 'Plan' },
   ]
 
   return (
@@ -217,6 +219,7 @@ export function Review({ state, dispatch, onNew, toolbar, questionsExtra, docume
             )}
             {tab === 'documents' && <DocumentsTab state={state} onToast={showToast} {...documentsExtra} />}
             {tab === 'proposal' && <ProposalTab state={state} dispatch={dispatch} onToast={showToast} {...documentsExtra} />}
+            {tab === 'plan' && <PlanTab state={state} dispatch={dispatch} onToast={showToast} />}
           </div>
         </section>
       </main>

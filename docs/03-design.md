@@ -199,6 +199,14 @@ Every new field has a default, so a project saved by an older version still open
   (locks; 409 twice). Scope check: the new message goes through `/api/review/stream`, then `compareToLocked` marks each
   point included / change / conflict against the latest accepted scope, and `buildChangeRequest` prices the changes.
   Page `/q/:token`.
+- **Plan tab (FR-42, `lib/plan.ts`, `PlanTab.tsx`):** code rules pick the method from the review's numbers (open
+  decisions, must-know decisions, conflicts, pages + features, project type) and build phases with milestones:
+  Clarify (open decisions and conflicts) → Design → Build (or 1-week sprints) → Test → Launch, or Brief → First draft →
+  Feedback → Final → Hand-over for design jobs. Days per point: page 1, feature 2, integration 3. A client-confirmed
+  deadline that code can read sets the available working days (fixed phases are shortened to fit; sprints keep their
+  week and later ones are marked late); anything else is an estimate. The freelancer's changes are `ReviewState.plan`
+  (method, phase and task edits, removed, order, added, `inSrs`); the plan never touches the items or Readiness.
+  `inSrs` adds “8. Delivery plan (ALIGNORA suggestion)” to the SRS. No server change.
 - **Email checks (FR-36, `email_check.py`):** format, typo of a big provider (known list + edit distance, never on real
   lookalike domains), throwaway domains, and a DNS lookup (MX, else A/AAAA; null MX = no mail). A resolver that fails or
   denies even gmail.com is “unknown” and never blocks. `POST /api/auth/check-email` gives the instant hint (no DNS);

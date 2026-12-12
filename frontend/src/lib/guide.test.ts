@@ -150,5 +150,7 @@ describe('demo guide content stays true to the app (FR-34)', () => {
     expect(available.some((n) => /rate card/.test(n))).toBe(true)
     expect(available.some((n) => /locked/.test(n))).toBe(true)
     expect(available.some((n) => /change requests/.test(n))).toBe(true)
+    // Round 3 step 5 (FR-42) is built: the Plan tab
+    expect(available.some((n) => /delivery plan/.test(n))).toBe(true)
   })
 })
