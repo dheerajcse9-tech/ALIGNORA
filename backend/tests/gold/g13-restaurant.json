@@ -1,0 +1,59 @@
+{
+  "id": "g13-restaurant",
+  "source": "Made up: restaurant site with booking",
+  "made_up": true,
+  "group": "Websites & shops",
+  "project_type": "website",
+  "text": "Hello, we run a South Indian restaurant in Hyderabad called Dosa Point. We need a website with our menu, photos, location map and a table booking form. We will give the menu and photos. Please make it work well on mobile. Our budget is ₹18,000 and we want it before 1 March.",
+  "expected": {
+    "confirmed": [
+      {
+        "category": "deliverable",
+        "quote": "We need a website"
+      },
+      {
+        "category": "platform",
+        "quote": "website"
+      },
+      {
+        "category": "features",
+        "quote": "menu, photos, location map and a table booking form",
+        "also": [
+          "pages",
+          "content"
+        ]
+      },
+      {
+        "category": "responsibilities",
+        "quote": "We will give the menu and photos",
+        "also": [
+          "content"
+        ]
+      },
+      {
+        "category": "constraints",
+        "quote": "work well on mobile",
+        "also": [
+          "platform",
+          "features"
+        ]
+      },
+      {
+        "category": "budget",
+        "quote": "budget is ₹18,000"
+      },
+      {
+        "category": "deadline",
+        "quote": "before 1 March"
+      }
+    ],
+    "unclear": [],
+    "ignore_missing": [],
+    "optional": [
+      {
+        "category": "content",
+        "quote": "Dosa Point"
+      }
+    ]
+  }
+}

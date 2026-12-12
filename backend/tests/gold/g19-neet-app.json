@@ -1,0 +1,57 @@
+{
+  "id": "g19-neet-app",
+  "source": "Made up: education app with clear numbers",
+  "made_up": true,
+  "group": "Apps & software",
+  "project_type": "app",
+  "text": "We are a coaching institute for NEET. Need an Android and iPhone app where students watch recorded lectures, take weekly tests and see their rank. Parents should get a monthly report. 3000 students. Budget 2.5 lakh, timeline 3 months.",
+  "expected": {
+    "confirmed": [
+      {
+        "category": "deliverable",
+        "quote": "Android and iPhone app",
+        "also": [
+          "platform"
+        ]
+      },
+      {
+        "category": "platform",
+        "quote": "Android and iPhone"
+      },
+      {
+        "category": "features",
+        "quote": "students watch recorded lectures, take weekly tests and see their rank",
+        "also": [
+          "users"
+        ]
+      },
+      {
+        "category": "features",
+        "quote": "Parents should get a monthly report",
+        "also": [
+          "users"
+        ]
+      },
+      {
+        "category": "users",
+        "quote": "3000 students"
+      },
+      {
+        "category": "budget",
+        "quote": "Budget 2.5 lakh"
+      },
+      {
+        "category": "deadline",
+        "quote": "timeline 3 months"
+      }
+    ],
+    "unclear": [],
+    "ignore_missing": [],
+    "optional": [
+      {
+        "category": "content",
+        "quote": "coaching institute for NEET"
+      }
+    ]
+  }
+}

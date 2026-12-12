@@ -1,0 +1,36 @@
+{
+  "id": "g34-hindi-bakery",
+  "source": "Made up: Hindi in Devanagari script",
+  "made_up": true,
+  "group": "Hinglish & mixed languages",
+  "project_type": "website",
+  "text": "मुझे अपनी बेकरी के लिए एक वेबसाइट चाहिए। मेन्यू, फोटो गैलरी और संपर्क पेज होना चाहिए। बजट 15000 रुपये है।",
+  "expected": {
+    "confirmed": [
+      {
+        "category": "deliverable",
+        "quote": "बेकरी के लिए एक वेबसाइट"
+      },
+      {
+        "category": "platform",
+        "quote": "वेबसाइट",
+        "also": [
+          "deliverable"
+        ]
+      },
+      {
+        "category": "pages",
+        "quote": "मेन्यू, फोटो गैलरी और संपर्क पेज",
+        "also": [
+          "features"
+        ]
+      },
+      {
+        "category": "budget",
+        "quote": "बजट 15000 रुपये है"
+      }
+    ],
+    "unclear": [],
+    "ignore_missing": []
+  }
+}

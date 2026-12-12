@@ -1,0 +1,48 @@
+{
+  "id": "g35-pages-change-hinglish",
+  "source": "Made up: Hinglish change of plan (3 pages → 6 pages)",
+  "made_up": true,
+  "group": "Hinglish & mixed languages",
+  "project_type": "website",
+  "text": "Website chahiye 3 page ki. Budget 25k. Actually 6 page chahiye: Home, About, Services, Gallery, Blog, Contact. Next month tak.",
+  "expected": {
+    "confirmed": [
+      {
+        "category": "deliverable",
+        "quote": "Website chahiye",
+        "label_ok": [
+          "confirmed",
+          "unclear"
+        ]
+      },
+      {
+        "category": "platform",
+        "quote": "Website"
+      },
+      {
+        "category": "budget",
+        "quote": "Budget 25k"
+      }
+    ],
+    "unclear": [
+      {
+        "category": "pages",
+        "quote": "3 page ki"
+      },
+      {
+        "category": "pages",
+        "quote": "6 page chahiye: Home, About, Services, Gallery, Blog, Contact"
+      },
+      {
+        "category": "deadline",
+        "quote": "Next month tak",
+        "label_ok": [
+          "confirmed",
+          "unclear"
+        ]
+      }
+    ],
+    "ignore_missing": [],
+    "conflicts": 1
+  }
+}

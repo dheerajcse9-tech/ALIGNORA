@@ -2,6 +2,7 @@
   "id": "g07-contradiction",
   "source": "Made up: contradictions (deck slide 8)",
   "made_up": true,
+  "group": "Tricky messages",
   "project_type": "app",
   "text": "We need a food delivery app for Android only. Budget around 50k. Actually it should work on iPhone too. Budget can't go above 40k. Launch in 6 weeks.",
   "expected": {

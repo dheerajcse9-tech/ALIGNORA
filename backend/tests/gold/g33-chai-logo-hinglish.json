@@ -1,0 +1,34 @@
+{
+  "id": "g33-chai-logo-hinglish",
+  "source": "Made up: Hinglish vague logo",
+  "made_up": true,
+  "group": "Hinglish & mixed languages",
+  "project_type": "design",
+  "text": "Mujhe apne cafe ke liye logo banwana hai, kuch ekdum mast sa, modern type. Naam hai Chai Adda. Kitne ka padega?",
+  "expected": {
+    "confirmed": [
+      {
+        "category": "deliverable",
+        "quote": "logo banwana hai"
+      },
+      {
+        "category": "content",
+        "quote": "Chai Adda"
+      }
+    ],
+    "unclear": [
+      {
+        "category": "style",
+        "quote": "ekdum mast sa"
+      },
+      {
+        "category": "style",
+        "quote": "modern type"
+      }
+    ],
+    "ignore_missing": [
+      "pages",
+      "features"
+    ]
+  }
+}

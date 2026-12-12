@@ -1,0 +1,60 @@
+{
+  "id": "g27-pet-app-ui",
+  "source": "Made up: app UI design for a hired developer",
+  "made_up": true,
+  "group": "Design & video",
+  "project_type": "design",
+  "text": "Need UI designs in Figma for a pet adoption app, around 12 screens, both light and dark mode. Developer is already hired. Please follow Material Design. Need first draft in a week.",
+  "expected": {
+    "confirmed": [
+      {
+        "category": "deliverable",
+        "quote": "UI designs in Figma for a pet adoption app",
+        "also": [
+          "platform",
+          "constraints"
+        ]
+      },
+      {
+        "category": "pages",
+        "quote": "around 12 screens",
+        "label_ok": [
+          "confirmed",
+          "unclear"
+        ]
+      },
+      {
+        "category": "style",
+        "quote": "both light and dark mode",
+        "also": [
+          "features"
+        ]
+      },
+      {
+        "category": "constraints",
+        "quote": "follow Material Design",
+        "also": [
+          "style"
+        ]
+      },
+      {
+        "category": "responsibilities",
+        "quote": "Developer is already hired",
+        "also": [
+          "constraints"
+        ]
+      },
+      {
+        "category": "deadline",
+        "quote": "first draft in a week",
+        "also": [
+          "done"
+        ]
+      }
+    ],
+    "unclear": [],
+    "ignore_missing": [
+      "features"
+    ]
+  }
+}

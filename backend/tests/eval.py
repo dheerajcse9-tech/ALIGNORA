@@ -27,6 +27,8 @@ from app.schemas import Item, Review
 
 GOLD_DIR = Path(__file__).parent / "gold"
 RESULTS_DIR = Path(__file__).parent / "results"
+# FR-19: the public /accuracy page reads the latest full run from here (built into the site, never typed by hand)
+ACCURACY_PAGE = Path(__file__).parents[2] / "frontend" / "src" / "data" / "accuracy.json"
 
 _FANCY = str.maketrans({"’": "'", "‘": "'", "“": '"', "”": '"', "–": "-", "—": "-"})
 
@@ -75,6 +77,8 @@ class Case:
     ignore_missing: list[str]
     optional: list[Expected] = field(default_factory=list)  # fine if found, not required (see gold/README.md)
     conflicts: int = 0  # M1c: how many pairs of statements contradict each other
+    group: str = ""  # FR-19: the kind of request, for results per group on /accuracy
+    made_up: bool = True
 
     @property
     def expected_missing(self) -> set[str]:
@@ -102,7 +106,7 @@ def load_case(path: Path) -> Case:
     ]
     return Case(
         raw["id"], raw["project_type"], raw["text"], items, exp.get("ignore_missing", []), optional,
-        exp.get("conflicts", 0),
+        exp.get("conflicts", 0), raw.get("group", ""), raw.get("made_up", True),
     )  # fmt: skip
 
 
@@ -209,6 +213,61 @@ def score(case: Case, review: Review, secs: float = 0.0) -> Score:
     return s
 
 
+def _ratio(n: int, d: int) -> float | None:
+    return round(100 * n / d, 1) if d else None
+
+
+def summary(scores: list[Score], cases: list[Case], models: str) -> dict:
+    """FR-19: the run as data for the public /accuracy page (numbers only; no request text beyond the case ids)."""
+    t = lambda xs, attr: sum(getattr(s, attr) for s in xs)  # noqa: E731
+    tl = lambda xs, attr: sum(len(getattr(s, attr)) for s in xs)  # noqa: E731
+    by_id = {c.id: c for c in cases}
+
+    def metrics(xs: list[Score]) -> dict:
+        secs = [s.secs for s in xs if s.secs]
+        return {
+            "cases": len(xs),
+            "quote_validity": _ratio(t(xs, "quotes_valid"), t(xs, "quotes")),
+            "invented": tl(xs, "invented"),
+            "vague_confirmed": tl(xs, "vague_confirmed"),
+            "label_accuracy": _ratio(t(xs, "label_right"), t(xs, "label_checked")),
+            "missing_caught": _ratio(t(xs, "missing_caught"), t(xs, "exp_missing")),
+            "false_missing": tl(xs, "false_missing"),
+            "precision": _ratio(t(xs, "predicted_matched"), t(xs, "predicted")),
+            "recall": _ratio(t(xs, "expected_found"), t(xs, "expected")),
+            "conflicts_expected": t(xs, "conflicts_expected"),
+            "conflicts_found": t(xs, "conflicts_found"),
+            "false_conflicts": tl(xs, "false_conflicts"),
+            "partial": sum(s.mode == "partial" for s in xs),
+            "median_secs": round(statistics.median(secs), 1) if secs else None,
+        }
+
+    groups = sorted({by_id[s.case_id].group for s in scores})
+    return {
+        "run_at": f"{datetime.now():%Y-%m-%d %H:%M}",
+        "models": models,
+        "overall": metrics(scores),
+        "groups": [{"group": g, **metrics([s for s in scores if by_id[s.case_id].group == g])} for g in groups],
+        "cases": [
+            {
+                "id": s.case_id,
+                "group": by_id[s.case_id].group,
+                "made_up": by_id[s.case_id].made_up,
+                "labels": [s.label_right, s.label_checked],
+                "found": [s.expected_found, s.expected],
+                "missing_caught": [s.missing_caught, s.exp_missing],
+                "invented": len(s.invented),
+                "vague_confirmed": len(s.vague_confirmed),
+                "false_missing": len(s.false_missing),
+                "conflicts": [s.conflicts_found, s.conflicts_expected],
+                "false_conflicts": len(s.false_conflicts),
+                "secs": round(s.secs, 1),
+            }
+            for s in scores
+        ],
+    }
+
+
 def pct(n: int, d: int) -> str:
     return f"{100 * n / d:.0f}%" if d else "n/a"
 
@@ -292,12 +351,17 @@ async def _run(cases: list[Case], save: bool) -> None:
         scores = await asyncio.gather(*(one(c) for c in cases))
     finally:
         await provider.aclose()
-    text = report(list(scores), f"A={settings.model_a}, B={settings.model_b}, C={settings.model_c}")
+    models = f"A={settings.model_a}, B={settings.model_b}, C={settings.model_c}"
+    text = report(list(scores), models)
     print("\n" + text)
     if save:
         RESULTS_DIR.mkdir(exist_ok=True)
         path = RESULTS_DIR / f"{datetime.now():%Y-%m-%d-%H%M}.md"
         path.write_text(text, encoding="utf-8")
+        data = json.dumps(summary(list(scores), cases, models), ensure_ascii=False, indent=2) + "\n"
+        path.with_suffix(".json").write_text(data, encoding="utf-8")
+        if len(cases) == len(load_cases()):  # only a full run goes on the public /accuracy page (FR-19)
+            ACCURACY_PAGE.write_text(data, encoding="utf-8")
         print(f"Saved {path.relative_to(Path.cwd()) if path.is_relative_to(Path.cwd()) else path}")
 
 

@@ -2,6 +2,7 @@
   "id": "g02-fest-app",
   "source": "Deck example (also the app's second sample)",
   "made_up": false,
+  "group": "Apps & software",
   "project_type": "app",
   "text": "Hey, we need an app for our tech fest registrations. It should look professional and students pay online. Need it before the fest. Our team will give the event list.",
   "expected": {

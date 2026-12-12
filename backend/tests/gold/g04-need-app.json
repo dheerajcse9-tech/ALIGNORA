@@ -2,6 +2,7 @@
   "id": "g04-need-app",
   "source": "Made up: almost empty request (deck slide 8 edge case)",
   "made_up": true,
+  "group": "Tricky messages",
   "project_type": "app",
   "text": "need app",
   "expected": {

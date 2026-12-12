@@ -2,6 +2,7 @@
   "id": "g09-coaching-long",
   "source": "Made up: long, messy email with contacts",
   "made_up": true,
+  "group": "Websites & shops",
   "project_type": "website",
   "text": "Dear Sir,\nI run Bright Future Classes, a coaching centre for class 10 and 12 students in Hyderabad. We currently have about 300 students. I want a website where parents can see our courses, fees and results, and students can download study material after logging in.\nMy nephew made a Facebook page but that is not enough.\nWe would like it in English and Telugu.\nThe design should be professional, with our blue and yellow colours.\nWe have hosting from GoDaddy already, domain is brightfutureclasses.in.\nPlease tell me the cost. We want it before admissions start in March.\nYou can reach me at 9876501234 or principal@brightfuture.in.\nRegards,\nRamesh",
   "expected": {

@@ -1,0 +1,77 @@
+{
+  "id": "g38-ca-firm-email",
+  "source": "Made up: long email with a signature and contacts",
+  "made_up": true,
+  "group": "Tricky messages",
+  "project_type": "website",
+  "text": "Hi Ravi,\n\nThanks for your call yesterday. As discussed, we want to redo our company website (currently on Wix). We are a CA firm with 3 partners.\n\nPages: Home, Services, Team, Careers, Blog, Contact.\nWe need a careers page where people can upload their CV.\nThe blog should be easy for our staff to update.\nPlease keep our current logo and blue colour.\nWe'd like to go live before the end of the financial year.\n\nRegards,\nMeena Iyer\nOffice Manager\nPhone: +91 98450 12345\nmeena@iyerassociates.in",
+  "expected": {
+    "confirmed": [
+      {
+        "category": "deliverable",
+        "quote": "redo our company website"
+      },
+      {
+        "category": "platform",
+        "quote": "website"
+      },
+      {
+        "category": "constraints",
+        "quote": "currently on Wix",
+        "also": [
+          "hosting",
+          "platform"
+        ],
+        "label_ok": [
+          "confirmed",
+          "unclear"
+        ]
+      },
+      {
+        "category": "pages",
+        "quote": "Home, Services, Team, Careers, Blog, Contact"
+      },
+      {
+        "category": "features",
+        "quote": "careers page where people can upload their CV"
+      },
+      {
+        "category": "features",
+        "quote": "blog should be easy for our staff to update",
+        "label_ok": [
+          "confirmed",
+          "unclear"
+        ]
+      },
+      {
+        "category": "style",
+        "quote": "keep our current logo and blue colour",
+        "also": [
+          "responsibilities",
+          "content",
+          "constraints"
+        ]
+      },
+      {
+        "category": "deadline",
+        "quote": "before the end of the financial year",
+        "label_ok": [
+          "confirmed",
+          "unclear"
+        ]
+      }
+    ],
+    "unclear": [],
+    "ignore_missing": [],
+    "optional": [
+      {
+        "category": "content",
+        "quote": "CA firm with 3 partners"
+      },
+      {
+        "category": "users",
+        "quote": "CA firm with 3 partners"
+      }
+    ]
+  }
+}

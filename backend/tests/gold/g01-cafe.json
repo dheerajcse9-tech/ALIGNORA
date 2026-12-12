@@ -2,6 +2,7 @@
   "id": "g01-cafe",
   "source": "Deck slide 11 example (also the app's first sample)",
   "made_up": false,
+  "group": "Websites & shops",
   "project_type": "website",
   "text": "Hi! Need a modern website for my café\nquickly pls, opening soon\nI'll send the logo\nCall me on 98765 43210",
   "expected": {

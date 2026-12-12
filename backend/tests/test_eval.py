@@ -6,14 +6,25 @@ from app.categories import LABEL
 from app.preprocess import preprocess
 from app.referee import check_quote
 from app.schemas import Item, Review
-from tests.eval import load_cases, quotes_overlap, score
+from tests.eval import load_cases, quotes_overlap, score, summary
 
 CASES = load_cases()
 
 
 def test_gold_set_has_enough_variety():
-    assert len(CASES) >= 10
+    assert len(CASES) == 40  # FR-19: the Accuracy Scorecard
     assert {c.project_type for c in CASES} == {"website", "app", "design", "other"}
+    groups = {c.group for c in CASES}
+    assert groups == {
+        "Websites & shops",
+        "Apps & software",
+        "Design & video",
+        "Hinglish & mixed languages",
+        "Tricky messages",
+    }
+    assert all(sum(c.group == g for c in CASES) >= 6 for g in groups)
+    assert sum(c.conflicts for c in CASES) >= 5  # clashes and changes of plan
+    assert any(not c.expected for c in CASES)  # a message with no requirement at all
 
 
 @pytest.mark.parametrize("case", CASES, ids=lambda c: c.id)
@@ -77,3 +88,21 @@ def test_scoring_catches_the_dangerous_mistakes():
     assert s.false_missing == ["deliverable"]
     assert "pages" in s.uncaught
     assert s.wrong_label == ["“modern” expected unclear, got confirmed"]
+
+
+def test_summary_for_the_accuracy_page():
+    """FR-19: the public page shows these numbers; a perfect review gives perfect numbers, per group too."""
+    picked = [c for c in CASES if c.id[:3] in ("g01", "g08", "g40")]
+    scores = []
+    for case in picked:
+        sents = preprocess(case.text)
+        items = [_item(n, e.label, e.category, e.quote, sents) for n, e in enumerate(case.expected)]
+        items += [_item(99 + n, "missing", c) for n, c in enumerate(sorted(case.expected_missing))]
+        scores.append(score(case, _review(case, items), secs=8.0))
+    data = summary(scores, picked, "test")
+    o = data["overall"]
+    assert o["cases"] == 3 and o["invented"] == 0 and o["label_accuracy"] == 100.0 and o["missing_caught"] == 100.0
+    assert o["median_secs"] == 8.0
+    assert [g["group"] for g in data["groups"]] == ["Design & video", "Tricky messages", "Websites & shops"]
+    assert [c["id"] for c in data["cases"]] == [c.id for c in picked]
+    assert "text" not in str(data["cases"])  # numbers only, never the requests themselves

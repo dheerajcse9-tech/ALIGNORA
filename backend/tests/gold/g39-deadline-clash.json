@@ -1,0 +1,49 @@
+{
+  "id": "g39-deadline-clash",
+  "source": "Made up: two deadlines that clash",
+  "made_up": true,
+  "group": "Tricky messages",
+  "project_type": "app",
+  "text": "Need a simple attendance app for my factory workers. Must be ready by 10 January. Budget 80k. Workers will mark attendance with a face scan. Also, no rush, take two months if needed.",
+  "expected": {
+    "confirmed": [
+      {
+        "category": "deliverable",
+        "quote": "attendance app for my factory workers"
+      },
+      {
+        "category": "budget",
+        "quote": "Budget 80k"
+      },
+      {
+        "category": "features",
+        "quote": "mark attendance with a face scan",
+        "also": [
+          "users"
+        ]
+      }
+    ],
+    "unclear": [
+      {
+        "category": "features",
+        "quote": "simple"
+      },
+      {
+        "category": "deadline",
+        "quote": "ready by 10 January"
+      },
+      {
+        "category": "deadline",
+        "quote": "take two months if needed"
+      }
+    ],
+    "ignore_missing": [],
+    "optional": [
+      {
+        "category": "users",
+        "quote": "factory workers"
+      }
+    ],
+    "conflicts": 1
+  }
+}

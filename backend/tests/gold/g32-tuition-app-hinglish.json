@@ -1,0 +1,44 @@
+{
+  "id": "g32-tuition-app-hinglish",
+  "source": "Made up: Hinglish app, \"Android only, no iPhone\" is not a conflict",
+  "made_up": true,
+  "group": "Hinglish & mixed languages",
+  "project_type": "app",
+  "text": "Sir ek tuition app chahiye jisme teacher homework daale aur students phone pe dekhe. Android only, iPhone ki zarurat nahi. Fees reminder bhi aana chahiye. Abhi 150 bacche hai. Budget 60k tak.",
+  "expected": {
+    "confirmed": [
+      {
+        "category": "deliverable",
+        "quote": "tuition app"
+      },
+      {
+        "category": "features",
+        "quote": "teacher homework daale aur students phone pe dekhe",
+        "also": [
+          "users"
+        ]
+      },
+      {
+        "category": "platform",
+        "quote": "Android only, iPhone ki zarurat nahi",
+        "also": [
+          "constraints"
+        ]
+      },
+      {
+        "category": "features",
+        "quote": "Fees reminder bhi aana chahiye"
+      },
+      {
+        "category": "users",
+        "quote": "150 bacche"
+      },
+      {
+        "category": "budget",
+        "quote": "Budget 60k tak"
+      }
+    ],
+    "unclear": [],
+    "ignore_missing": []
+  }
+}

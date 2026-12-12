@@ -1,0 +1,49 @@
+{
+  "id": "g20-invoice-saas",
+  "source": "Made up: SaaS MVP",
+  "made_up": true,
+  "group": "Apps & software",
+  "project_type": "app",
+  "text": "Looking for a developer to build a web-based invoicing tool for small shops. Users sign up, add customers, create GST invoices and download them as PDF. Monthly subscription via Razorpay. MVP first, rest later. Can you share a quote?",
+  "expected": {
+    "confirmed": [
+      {
+        "category": "deliverable",
+        "quote": "web-based invoicing tool"
+      },
+      {
+        "category": "platform",
+        "quote": "web-based"
+      },
+      {
+        "category": "features",
+        "quote": "Users sign up, add customers, create GST invoices and download them as PDF"
+      },
+      {
+        "category": "features",
+        "quote": "Monthly subscription via Razorpay",
+        "also": [
+          "payment"
+        ]
+      },
+      {
+        "category": "users",
+        "quote": "small shops",
+        "also": [
+          "deliverable"
+        ]
+      }
+    ],
+    "unclear": [
+      {
+        "category": "features",
+        "quote": "MVP first, rest later",
+        "also": [
+          "deliverable",
+          "done"
+        ]
+      }
+    ],
+    "ignore_missing": []
+  }
+}

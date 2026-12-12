@@ -21,6 +21,12 @@ running the AI**. `python -m tests.eval` runs the real pipeline on every file an
   conflict found there counts as a false conflict.
 - `test_eval.py` checks that every quote really exists in its request.
 
+## Groups (FR-19, 12 Dec)
+`group` sorts the cases for the public `/accuracy` page: Websites & shops, Apps & software, Design & video,
+Hinglish & mixed languages, Tricky messages. It is a label for the results only; it changes no answer.
+Cases g13–g40 were added on 12 Dec (made up, written before any AI run); the owner checks them in
+`REVIEW-g13-g40.md` before the first run.
+
 ## Changes to the key after a run (each one must have a reason)
 | Date | Case | Change | Why |
 |---|---|---|---|

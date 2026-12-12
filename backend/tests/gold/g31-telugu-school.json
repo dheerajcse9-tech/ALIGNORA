@@ -1,0 +1,48 @@
+{
+  "id": "g31-telugu-school",
+  "source": "Made up: Telugu written in English letters",
+  "made_up": true,
+  "group": "Hinglish & mixed languages",
+  "project_type": "website",
+  "text": "Namaste andi. Maa school ki website kavali. Admissions form, fee details, gallery pages undali. Parents login chesi results chudali. Budget 40 thousand. March lopala ready avvali.",
+  "expected": {
+    "confirmed": [
+      {
+        "category": "deliverable",
+        "quote": "school ki website kavali"
+      },
+      {
+        "category": "platform",
+        "quote": "website"
+      },
+      {
+        "category": "pages",
+        "quote": "Admissions form, fee details, gallery pages",
+        "also": [
+          "features"
+        ]
+      },
+      {
+        "category": "features",
+        "quote": "Parents login chesi results chudali",
+        "also": [
+          "users"
+        ]
+      },
+      {
+        "category": "budget",
+        "quote": "Budget 40 thousand"
+      },
+      {
+        "category": "deadline",
+        "quote": "March lopala ready avvali",
+        "label_ok": [
+          "confirmed",
+          "unclear"
+        ]
+      }
+    ],
+    "unclear": [],
+    "ignore_missing": []
+  }
+}

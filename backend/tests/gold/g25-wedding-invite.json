@@ -1,0 +1,62 @@
+{
+  "id": "g25-wedding-invite",
+  "source": "Made up: invitation video",
+  "made_up": true,
+  "group": "Design & video",
+  "project_type": "other",
+  "text": "Need a digital wedding invitation video, 45 seconds, with our photos and a Telugu song. Wedding is on 14 February so need it by 1 February. Royal and elegant look. 3 revisions included?",
+  "expected": {
+    "confirmed": [
+      {
+        "category": "deliverable",
+        "quote": "digital wedding invitation video"
+      },
+      {
+        "category": "constraints",
+        "quote": "45 seconds",
+        "also": [
+          "deliverable",
+          "done"
+        ]
+      },
+      {
+        "category": "content",
+        "quote": "with our photos and a Telugu song",
+        "also": [
+          "responsibilities"
+        ]
+      },
+      {
+        "category": "deadline",
+        "quote": "need it by 1 February"
+      }
+    ],
+    "unclear": [
+      {
+        "category": "style",
+        "quote": "Royal and elegant look"
+      },
+      {
+        "category": "done",
+        "quote": "3 revisions included?",
+        "also": [
+          "payment",
+          "budget",
+          "deliverable"
+        ]
+      }
+    ],
+    "ignore_missing": [
+      "pages",
+      "features",
+      "users",
+      "hosting"
+    ],
+    "optional": [
+      {
+        "category": "content",
+        "quote": "Wedding is on 14 February"
+      }
+    ]
+  }
+}

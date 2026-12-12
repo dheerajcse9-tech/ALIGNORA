@@ -1,0 +1,50 @@
+{
+  "id": "g21-grocery-change",
+  "source": "Made up: a change of plan (app → website first)",
+  "made_up": true,
+  "group": "Apps & software",
+  "project_type": "app",
+  "text": "Need a grocery delivery app for my supermarket. Customers order and pay online, delivery within 5 km by our own boys. Admin panel for stock. Launch before Diwali. Actually, let's start with only a website first, app later.",
+  "expected": {
+    "confirmed": [
+      {
+        "category": "features",
+        "quote": "Customers order and pay online"
+      },
+      {
+        "category": "features",
+        "quote": "delivery within 5 km by our own boys",
+        "also": [
+          "constraints",
+          "responsibilities"
+        ]
+      },
+      {
+        "category": "features",
+        "quote": "Admin panel for stock"
+      }
+    ],
+    "unclear": [
+      {
+        "category": "deliverable",
+        "quote": "grocery delivery app",
+        "also": [
+          "platform"
+        ]
+      },
+      {
+        "category": "platform",
+        "quote": "let's start with only a website first",
+        "also": [
+          "deliverable"
+        ]
+      },
+      {
+        "category": "deadline",
+        "quote": "before Diwali"
+      }
+    ],
+    "ignore_missing": [],
+    "conflicts": 1
+  }
+}

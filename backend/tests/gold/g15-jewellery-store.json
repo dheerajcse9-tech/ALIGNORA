@@ -1,0 +1,75 @@
+{
+  "id": "g15-jewellery-store",
+  "source": "Made up: detailed store with shop rules (false-conflict check)",
+  "made_up": true,
+  "group": "Websites & shops",
+  "project_type": "website",
+  "text": "We sell silver jewellery from Jaipur. Need an online store with about 120 products, categories for rings, earrings and necklaces. Payment by Razorpay and COD. Free shipping above ₹999. Customers can return within 7 days. Launch by 20 January, budget ₹45,000. My nephew will add the products.",
+  "expected": {
+    "confirmed": [
+      {
+        "category": "deliverable",
+        "quote": "online store"
+      },
+      {
+        "category": "content",
+        "quote": "about 120 products",
+        "also": [
+          "pages"
+        ]
+      },
+      {
+        "category": "pages",
+        "quote": "categories for rings, earrings and necklaces",
+        "also": [
+          "features",
+          "content"
+        ]
+      },
+      {
+        "category": "features",
+        "quote": "Payment by Razorpay and COD",
+        "also": [
+          "payment"
+        ]
+      },
+      {
+        "category": "features",
+        "quote": "Free shipping above ₹999",
+        "also": [
+          "constraints"
+        ]
+      },
+      {
+        "category": "features",
+        "quote": "Customers can return within 7 days",
+        "also": [
+          "constraints"
+        ]
+      },
+      {
+        "category": "deadline",
+        "quote": "Launch by 20 January"
+      },
+      {
+        "category": "budget",
+        "quote": "budget ₹45,000"
+      },
+      {
+        "category": "responsibilities",
+        "quote": "My nephew will add the products",
+        "also": [
+          "content"
+        ]
+      }
+    ],
+    "unclear": [],
+    "ignore_missing": [],
+    "optional": [
+      {
+        "category": "content",
+        "quote": "silver jewellery from Jaipur"
+      }
+    ]
+  }
+}

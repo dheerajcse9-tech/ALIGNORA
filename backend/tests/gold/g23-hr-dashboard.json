@@ -1,0 +1,55 @@
+{
+  "id": "g23-hr-dashboard",
+  "source": "Made up: internal dashboard with an existing data source",
+  "made_up": true,
+  "group": "Apps & software",
+  "project_type": "app",
+  "text": "We need an internal dashboard for our HR team (about 40 employees) to track leaves and attendance. It should pull data from our existing biometric machine. Only HR and managers should log in. Hosting on our own server. No mobile app needed.",
+  "expected": {
+    "confirmed": [
+      {
+        "category": "deliverable",
+        "quote": "internal dashboard for our HR team"
+      },
+      {
+        "category": "users",
+        "quote": "about 40 employees"
+      },
+      {
+        "category": "features",
+        "quote": "track leaves and attendance"
+      },
+      {
+        "category": "features",
+        "quote": "pull data from our existing biometric machine",
+        "also": [
+          "constraints"
+        ]
+      },
+      {
+        "category": "features",
+        "quote": "Only HR and managers should log in",
+        "also": [
+          "users"
+        ]
+      },
+      {
+        "category": "hosting",
+        "quote": "Hosting on our own server",
+        "also": [
+          "constraints"
+        ]
+      },
+      {
+        "category": "constraints",
+        "quote": "No mobile app needed",
+        "also": [
+          "platform",
+          "features"
+        ]
+      }
+    ],
+    "unclear": [],
+    "ignore_missing": []
+  }
+}

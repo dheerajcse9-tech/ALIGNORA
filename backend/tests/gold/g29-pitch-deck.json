@@ -1,0 +1,50 @@
+{
+  "id": "g29-pitch-deck",
+  "source": "Made up: pitch deck with a relative date",
+  "made_up": true,
+  "group": "Design & video",
+  "project_type": "design",
+  "text": "Need a 12-slide pitch deck for our agritech startup, investor meeting next Friday. We have the content in a Google Doc. Clean and modern look please.",
+  "expected": {
+    "confirmed": [
+      {
+        "category": "deliverable",
+        "quote": "12-slide pitch deck",
+        "also": [
+          "pages"
+        ]
+      },
+      {
+        "category": "responsibilities",
+        "quote": "We have the content in a Google Doc",
+        "also": [
+          "content"
+        ]
+      }
+    ],
+    "unclear": [
+      {
+        "category": "deadline",
+        "quote": "investor meeting next Friday",
+        "label_ok": [
+          "confirmed",
+          "unclear"
+        ]
+      },
+      {
+        "category": "style",
+        "quote": "Clean and modern"
+      }
+    ],
+    "ignore_missing": [
+      "pages",
+      "features"
+    ],
+    "optional": [
+      {
+        "category": "content",
+        "quote": "agritech startup"
+      }
+    ]
+  }
+}

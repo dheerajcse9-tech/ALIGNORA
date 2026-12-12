@@ -1,0 +1,21 @@
+{
+  "id": "g37-one-liner-combo",
+  "source": "Made up: one line, three deliverables, a price question",
+  "made_up": true,
+  "group": "Tricky messages",
+  "project_type": "other",
+  "text": "logo + website + insta page for my gym, how much?",
+  "expected": {
+    "confirmed": [
+      {
+        "category": "deliverable",
+        "quote": "logo + website + insta page for my gym",
+        "also": [
+          "platform"
+        ]
+      }
+    ],
+    "unclear": [],
+    "ignore_missing": []
+  }
+}

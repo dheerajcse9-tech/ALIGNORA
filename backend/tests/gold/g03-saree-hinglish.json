@@ -2,6 +2,7 @@
   "id": "g03-saree-hinglish",
   "source": "Made up (also the app's third sample)",
   "made_up": true,
+  "group": "Hinglish & mixed languages",
   "project_type": "website",
   "text": "Bhai ek simple sa online store chahiye mere saree business ke liye, jaldi. Payment UPI se hona chahiye. Budget 20k tak hai. Photos main bhej dunga. Mail me at priya.sarees@example.com",
   "expected": {

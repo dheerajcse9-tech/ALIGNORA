@@ -1,0 +1,60 @@
+{
+  "id": "g22-salon-booking",
+  "source": "Made up: booking app, names a tool the client already uses",
+  "made_up": true,
+  "group": "Apps & software",
+  "project_type": "app",
+  "text": "Salon booking app for my 3 branches in Chennai. Customers pick a stylist and a time slot, get an SMS reminder. Staff see their day's bookings. We use Google Sheets now for bookings. Prefer Flutter.",
+  "expected": {
+    "confirmed": [
+      {
+        "category": "deliverable",
+        "quote": "Salon booking app"
+      },
+      {
+        "category": "constraints",
+        "quote": "3 branches in Chennai",
+        "also": [
+          "users",
+          "content"
+        ]
+      },
+      {
+        "category": "features",
+        "quote": "Customers pick a stylist and a time slot"
+      },
+      {
+        "category": "features",
+        "quote": "get an SMS reminder"
+      },
+      {
+        "category": "features",
+        "quote": "Staff see their day's bookings",
+        "also": [
+          "users"
+        ]
+      },
+      {
+        "category": "constraints",
+        "quote": "We use Google Sheets now for bookings",
+        "also": [
+          "features",
+          "content"
+        ]
+      },
+      {
+        "category": "constraints",
+        "quote": "Prefer Flutter",
+        "also": [
+          "platform"
+        ],
+        "label_ok": [
+          "confirmed",
+          "unclear"
+        ]
+      }
+    ],
+    "unclear": [],
+    "ignore_missing": []
+  }
+}

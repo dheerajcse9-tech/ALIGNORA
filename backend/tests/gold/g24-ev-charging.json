@@ -1,0 +1,47 @@
+{
+  "id": "g24-ev-charging",
+  "source": "Made up: big vague startup idea",
+  "made_up": true,
+  "group": "Apps & software",
+  "project_type": "app",
+  "text": "Want to build an app like Uber but for EV charging stations. Users find nearby chargers, book and pay. Should handle lakhs of users. Need investors demo in 1 month. Budget flexible.",
+  "expected": {
+    "confirmed": [
+      {
+        "category": "deliverable",
+        "quote": "app like Uber but for EV charging stations",
+        "label_ok": [
+          "confirmed",
+          "unclear"
+        ]
+      },
+      {
+        "category": "features",
+        "quote": "Users find nearby chargers, book and pay"
+      },
+      {
+        "category": "deadline",
+        "quote": "investors demo in 1 month",
+        "also": [
+          "done",
+          "deliverable"
+        ],
+        "label_ok": [
+          "confirmed",
+          "unclear"
+        ]
+      }
+    ],
+    "unclear": [
+      {
+        "category": "users",
+        "quote": "lakhs of users"
+      },
+      {
+        "category": "budget",
+        "quote": "Budget flexible"
+      }
+    ],
+    "ignore_missing": []
+  }
+}

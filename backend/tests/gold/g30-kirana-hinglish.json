@@ -1,0 +1,59 @@
+{
+  "id": "g30-kirana-hinglish",
+  "source": "Made up: Hinglish grocery shop",
+  "made_up": true,
+  "group": "Hinglish & mixed languages",
+  "project_type": "website",
+  "text": "Bhaiya meri kirana dukaan ke liye online order wali website chahiye. Customer WhatsApp pe order bheje aur ghar tak delivery ho. Payment cash ya UPI. Jaldi chahiye, Diwali se pehle. Kharcha kam rakhna.",
+  "expected": {
+    "confirmed": [
+      {
+        "category": "deliverable",
+        "quote": "online order wali website"
+      },
+      {
+        "category": "platform",
+        "quote": "website"
+      },
+      {
+        "category": "features",
+        "quote": "Customer WhatsApp pe order bheje"
+      },
+      {
+        "category": "features",
+        "quote": "ghar tak delivery ho",
+        "also": [
+          "constraints"
+        ]
+      },
+      {
+        "category": "features",
+        "quote": "Payment cash ya UPI",
+        "also": [
+          "payment"
+        ]
+      }
+    ],
+    "unclear": [
+      {
+        "category": "deadline",
+        "quote": "Jaldi chahiye"
+      },
+      {
+        "category": "deadline",
+        "quote": "Diwali se pehle"
+      },
+      {
+        "category": "budget",
+        "quote": "Kharcha kam rakhna"
+      }
+    ],
+    "ignore_missing": [],
+    "optional": [
+      {
+        "category": "content",
+        "quote": "kirana dukaan"
+      }
+    ]
+  }
+}

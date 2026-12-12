@@ -1,0 +1,45 @@
+{
+  "id": "g14-dental-clinic",
+  "source": "Made up: small vague clinic site with a maybe",
+  "made_up": true,
+  "group": "Websites & shops",
+  "project_type": "website",
+  "text": "I am a dentist. I want a simple website for my clinic so patients can find us and book appointments online. Maybe add a blog later. Need it in 2 weeks.",
+  "expected": {
+    "confirmed": [
+      {
+        "category": "deliverable",
+        "quote": "website for my clinic"
+      },
+      {
+        "category": "platform",
+        "quote": "website"
+      },
+      {
+        "category": "features",
+        "quote": "book appointments online"
+      },
+      {
+        "category": "deadline",
+        "quote": "Need it in 2 weeks"
+      }
+    ],
+    "unclear": [
+      {
+        "category": "features",
+        "quote": "simple"
+      }
+    ],
+    "ignore_missing": [],
+    "optional": [
+      {
+        "category": "features",
+        "quote": "add a blog later"
+      },
+      {
+        "category": "users",
+        "quote": "patients"
+      }
+    ]
+  }
+}

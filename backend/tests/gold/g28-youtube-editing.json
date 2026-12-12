@@ -1,0 +1,61 @@
+{
+  "id": "g28-youtube-editing",
+  "source": "Made up: monthly video editing",
+  "made_up": true,
+  "group": "Design & video",
+  "project_type": "other",
+  "text": "I post cooking videos on YouTube. Looking for an editor for 8 videos a month, each 10-12 minutes, with subtitles in English. I'll upload raw footage to Google Drive. Paying 1500 per video.",
+  "expected": {
+    "confirmed": [
+      {
+        "category": "deliverable",
+        "quote": "editor for 8 videos a month"
+      },
+      {
+        "category": "constraints",
+        "quote": "each 10-12 minutes",
+        "also": [
+          "deliverable"
+        ]
+      },
+      {
+        "category": "features",
+        "quote": "subtitles in English",
+        "also": [
+          "deliverable",
+          "done"
+        ]
+      },
+      {
+        "category": "responsibilities",
+        "quote": "I'll upload raw footage to Google Drive",
+        "also": [
+          "content"
+        ]
+      },
+      {
+        "category": "budget",
+        "quote": "Paying 1500 per video",
+        "also": [
+          "payment"
+        ]
+      },
+      {
+        "category": "platform",
+        "quote": "YouTube"
+      }
+    ],
+    "unclear": [],
+    "ignore_missing": [
+      "pages",
+      "users",
+      "hosting"
+    ],
+    "optional": [
+      {
+        "category": "content",
+        "quote": "cooking videos"
+      }
+    ]
+  }
+}

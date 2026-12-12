@@ -1,0 +1,49 @@
+{
+  "id": "g26-juice-brand-kit",
+  "source": "Made up: brand kit",
+  "made_up": true,
+  "group": "Design & video",
+  "project_type": "design",
+  "text": "Starting a cold-pressed juice brand called Sippy. Need logo, colour palette, label design for 4 bottle flavours and Instagram post templates. Fresh, young vibe. Deliver as Canva-editable files. 15k all inclusive.",
+  "expected": {
+    "confirmed": [
+      {
+        "category": "deliverable",
+        "quote": "logo, colour palette, label design for 4 bottle flavours and Instagram post templates"
+      },
+      {
+        "category": "content",
+        "quote": "Sippy"
+      },
+      {
+        "category": "done",
+        "quote": "Deliver as Canva-editable files",
+        "also": [
+          "deliverable",
+          "constraints",
+          "platform"
+        ]
+      },
+      {
+        "category": "budget",
+        "quote": "15k all inclusive"
+      }
+    ],
+    "unclear": [
+      {
+        "category": "style",
+        "quote": "Fresh, young vibe"
+      }
+    ],
+    "ignore_missing": [
+      "pages",
+      "features"
+    ],
+    "optional": [
+      {
+        "category": "content",
+        "quote": "cold-pressed juice brand"
+      }
+    ]
+  }
+}

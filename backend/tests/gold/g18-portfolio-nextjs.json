@@ -1,0 +1,67 @@
+{
+  "id": "g18-portfolio-nextjs",
+  "source": "Made up: clear developer-style brief",
+  "made_up": true,
+  "group": "Websites & shops",
+  "project_type": "website",
+  "text": "I'm a UI designer. I need a one-page portfolio site built in Next.js, deployed on Vercel, with sections for About, Work (6 case studies), and Contact. I'll write all the text. Dark theme. Deadline: 10 days. Budget: 12k.",
+  "expected": {
+    "confirmed": [
+      {
+        "category": "deliverable",
+        "quote": "one-page portfolio site"
+      },
+      {
+        "category": "platform",
+        "quote": "portfolio site",
+        "also": [
+          "deliverable"
+        ]
+      },
+      {
+        "category": "pages",
+        "quote": "sections for About, Work (6 case studies), and Contact",
+        "also": [
+          "content",
+          "features"
+        ]
+      },
+      {
+        "category": "constraints",
+        "quote": "built in Next.js",
+        "also": [
+          "platform"
+        ]
+      },
+      {
+        "category": "hosting",
+        "quote": "deployed on Vercel",
+        "also": [
+          "constraints",
+          "platform"
+        ]
+      },
+      {
+        "category": "responsibilities",
+        "quote": "I'll write all the text",
+        "also": [
+          "content"
+        ]
+      },
+      {
+        "category": "style",
+        "quote": "Dark theme"
+      },
+      {
+        "category": "deadline",
+        "quote": "Deadline: 10 days"
+      },
+      {
+        "category": "budget",
+        "quote": "Budget: 12k"
+      }
+    ],
+    "unclear": [],
+    "ignore_missing": []
+  }
+}

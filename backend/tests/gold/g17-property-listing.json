@@ -1,0 +1,54 @@
+{
+  "id": "g17-property-listing",
+  "source": "Made up: listings site with a \"like X\" pointer and a search filter called budget",
+  "made_up": true,
+  "group": "Websites & shops",
+  "project_type": "website",
+  "text": "Need a property listing website for my real estate agency in Pune. Agents should be able to log in and add listings with photos and price. Visitors can search by area and budget and send an enquiry on WhatsApp. Make it like MagicBricks but simpler.",
+  "expected": {
+    "confirmed": [
+      {
+        "category": "deliverable",
+        "quote": "property listing website"
+      },
+      {
+        "category": "platform",
+        "quote": "website"
+      },
+      {
+        "category": "features",
+        "quote": "Agents should be able to log in and add listings with photos and price",
+        "also": [
+          "users"
+        ]
+      },
+      {
+        "category": "features",
+        "quote": "Visitors can search by area and budget",
+        "also": [
+          "users"
+        ]
+      },
+      {
+        "category": "features",
+        "quote": "send an enquiry on WhatsApp"
+      }
+    ],
+    "unclear": [
+      {
+        "category": "style",
+        "quote": "like MagicBricks but simpler",
+        "also": [
+          "features"
+        ]
+      }
+    ],
+    "ignore_missing": [],
+    "optional": [
+      {
+        "category": "content",
+        "quote": "real estate agency in Pune"
+      }
+    ]
+  }
+}

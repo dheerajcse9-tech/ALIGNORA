@@ -1,0 +1,13 @@
+{
+  "id": "g40-call-me",
+  "source": "Made up: no requirement at all, only a phone number",
+  "made_up": true,
+  "group": "Tricky messages",
+  "project_type": "other",
+  "text": "Hello sir, I got your number from Instagram. Please call me tomorrow, I have some work for you. 9876501234",
+  "expected": {
+    "confirmed": [],
+    "unclear": [],
+    "ignore_missing": []
+  }
+}

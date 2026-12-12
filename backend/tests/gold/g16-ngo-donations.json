@@ -1,0 +1,49 @@
+{
+  "id": "g16-ngo-donations",
+  "source": "Made up: vague NGO site",
+  "made_up": true,
+  "group": "Websites & shops",
+  "project_type": "website",
+  "text": "Our NGO helps street children. We want a nice website where people can donate and volunteer. Something professional. We don't have much money.",
+  "expected": {
+    "confirmed": [
+      {
+        "category": "deliverable",
+        "quote": "website",
+        "label_ok": [
+          "confirmed",
+          "unclear"
+        ]
+      },
+      {
+        "category": "platform",
+        "quote": "website"
+      },
+      {
+        "category": "features",
+        "quote": "people can donate and volunteer"
+      }
+    ],
+    "unclear": [
+      {
+        "category": "style",
+        "quote": "professional"
+      },
+      {
+        "category": "budget",
+        "quote": "We don't have much money"
+      }
+    ],
+    "ignore_missing": [],
+    "optional": [
+      {
+        "category": "style",
+        "quote": "nice"
+      },
+      {
+        "category": "content",
+        "quote": "Our NGO helps street children"
+      }
+    ]
+  }
+}
