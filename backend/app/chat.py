@@ -25,7 +25,7 @@ import time
 from collections import OrderedDict, defaultdict, deque
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
@@ -44,6 +44,7 @@ from .client_links import (
 )
 from .config import get_settings
 from .deps import client_ip, get_provider
+from .emails import answered_alert
 from .llm.provider import LLMError, LLMProvider, call_json
 from .models import ClientResponse, now
 from .preprocess import mask_contacts
@@ -382,7 +383,9 @@ def _asked(link_id: str, version: int, language: str, q: FormQuestion) -> str:
 
 
 @router.post("/reply")
-def reply(token: str, body: ReplyIn, request: Request, db: Session = Depends(get_db)) -> ReplyOut:
+def reply(
+    token: str, body: ReplyIn, request: Request, tasks: BackgroundTasks, db: Session = Depends(get_db)
+) -> ReplyOut:
     _limit(request, _HITS, REPLIES_PER_MINUTE)
     link = _open_link(token, db)
     version = check_version(link, body.version)
@@ -415,6 +418,8 @@ def reply(token: str, body: ReplyIn, request: Request, db: Session = Depends(get
             {"at": now().isoformat(), "status": "received", "note": "follow-up in the chat"},
         ]
         mark_answered(link, rows, db)
+        db.flush()
+        answered_alert(link, db, request.app.state.mailer, get_settings(), tasks)  # FR-24
         db.commit()
         return ReplyOut(saved=True)
 
@@ -432,6 +437,8 @@ def reply(token: str, body: ReplyIn, request: Request, db: Session = Depends(get
     if row is None:
         return ReplyOut(saved=False)  # empty, or already accepted by the freelancer
     mark_answered(link, rows, db)
+    db.flush()
+    answered_alert(link, db, request.app.state.mailer, get_settings(), tasks)  # FR-24: at most one an hour
     db.commit()
     return ReplyOut(saved=True, follow_up=follow)
 

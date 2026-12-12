@@ -17,13 +17,15 @@ from datetime import UTC, datetime, timedelta
 from typing import Literal
 
 import bcrypt
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from .config import Settings, get_settings
+from .deps import get_mailer
 from .email_check import check_email
+from .mailer import Mailer
 from .models import LoginSession, User, now
 
 COOKIE = "alignora_session"
@@ -120,6 +122,7 @@ class UserOut(BaseModel):
     email: str
     name: str
     profile: Profile | None = None  # None: the welcome questions were never answered or skipped
+    email_verified: bool = False  # FR-24: opened the emailed link, or signed in with Google
 
 
 class MeOut(BaseModel):
@@ -140,7 +143,7 @@ class LoginIn(BaseModel):
 
 def _out(u: User) -> UserOut:
     profile = Profile.model_validate(u.profile) if u.profile is not None else None
-    return UserOut(id=u.id, email=u.email, name=u.name, profile=profile)
+    return UserOut(id=u.id, email=u.email, name=u.name, profile=profile, email_verified=u.email_verified_at is not None)
 
 
 @router.get("/me")
@@ -184,8 +187,10 @@ def signup(
     body: SignupIn,
     request: Request,
     response: Response,
+    tasks: BackgroundTasks,
     db: Session = Depends(get_db),
     settings: Settings = Depends(get_settings),
+    mailer: Mailer = Depends(get_mailer),
 ) -> UserOut:
     _limit_attempts(request)
     name = " ".join(body.name.split())[:80]
@@ -203,6 +208,9 @@ def signup(
     db.add(user)
     db.commit()
     _start_session(user, db, response, settings)
+    from .emails import send_verification  # here, not at the top: emails.py builds on this module
+
+    send_verification(user, db, mailer, settings, tasks)  # FR-24: only when email is set up
     return _out(user)
 
 

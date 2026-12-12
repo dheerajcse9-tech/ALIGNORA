@@ -30,6 +30,8 @@ class User(Base):
     profile: Mapped[dict | None] = mapped_column(JSON, nullable=True, default=None)
     # FR-41: the freelancer's rate card ({base, page, feature, integration: {price, days}, dayRate}); None = not set
     rate_card: Mapped[dict | None] = mapped_column(JSON, nullable=True, default=None)
+    # FR-24: set when the person opened the link we emailed (or signed in with Google, which verifies addresses)
+    email_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True, default=None)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
 
 
@@ -82,6 +84,8 @@ class ClientLink(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     revoked: Mapped[bool] = mapped_column(Boolean, default=False)
+    # FR-24: the last "your client answered" email for this link (at most one an hour)
+    notified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True, default=None)
 
 
 class ClientResponse(Base):
@@ -186,3 +190,16 @@ class TeamInvite(Base):
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True, default=None)
     revoked: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+class EmailToken(Base):
+    """FR-24: a single-use link we emailed: verify the address (24 hours) or reset the password (1 hour).
+    Only the token's SHA-256 is stored, like login sessions, so a leaked database can't be used to reset anyone."""
+
+    __tablename__ = "email_tokens"
+    token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    kind: Mapped[str] = mapped_column(String(10))  # verify | reset
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True, default=None)

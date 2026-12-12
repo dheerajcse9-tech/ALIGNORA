@@ -36,6 +36,10 @@ class Settings(BaseSettings):
     google_token_url: str = "https://oauth2.googleapis.com/token"
     # FR-36: look up the email's domain in DNS at sign-up (off in tests: no network there)
     email_dns_check: bool = True
+    # FR-24 real emails through Resend. Both set → emails are sent; either empty → every feature works without them.
+    resend_api_key: str = ""
+    email_from: str = ""  # e.g. "ALIGNORA <hello@your-domain>": the domain must be verified in Resend
+    resend_url: str = "https://api.resend.com/emails"
 
     @property
     def origins(self) -> list[str]:

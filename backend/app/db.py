@@ -45,7 +45,12 @@ class Database:
     def _add_missing_columns(self) -> None:
         """A tiny migration: add columns that newer code expects to databases made before they existed."""
         wanted = {
-            "users": [("profile", "JSON"), ("google_sub", "VARCHAR(64)"), ("rate_card", "JSON")],
+            "users": [
+                ("profile", "JSON"),
+                ("google_sub", "VARCHAR(64)"),
+                ("rate_card", "JSON"),
+                ("email_verified_at", "TIMESTAMP WITH TIME ZONE"),  # FR-24
+            ],
             # FR-22: teams (old projects stay personal, version 1)
             "projects": [
                 ("team_id", "VARCHAR(32)"),
@@ -53,7 +58,11 @@ class Database:
                 ("version", "INTEGER NOT NULL DEFAULT 1"),
             ],
             # M2: question-set versions (existing links are version 1)
-            "client_links": [("version", "INTEGER NOT NULL DEFAULT 1"), ("history", "JSON")],
+            "client_links": [
+                ("version", "INTEGER NOT NULL DEFAULT 1"),
+                ("history", "JSON"),
+                ("notified_at", "TIMESTAMP WITH TIME ZONE"),  # FR-24
+            ],
             # FR-39: answers given in the Clarify Chat
             "client_responses": [
                 ("channel", "VARCHAR(10) NOT NULL DEFAULT 'form'"),

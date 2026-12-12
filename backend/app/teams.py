@@ -9,13 +9,16 @@ Invites are links for now; FR-24 also emails them once an email service is set u
 import secrets
 from datetime import UTC, datetime, timedelta
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session
 
 from .auth import current_user, get_db
+from .config import Settings, get_settings
+from .deps import get_mailer
 from .email_check import check_email
+from .mailer import Mailer
 from .models import Project, Team, TeamInvite, TeamMember, User, now
 
 INVITE_DAYS = 7
@@ -40,6 +43,7 @@ class InviteOut(BaseModel):
     email: str
     token: str
     expires_at: datetime
+    emailed: bool = False  # FR-24: also sent by email (only when email is set up)
 
 
 class TeamOut(BaseModel):
@@ -159,7 +163,13 @@ def delete_team(team_id: str, user: User = Depends(current_user), db: Session = 
 
 @router.post("/{team_id}/invites", status_code=201)
 def invite(
-    team_id: str, body: InviteIn, user: User = Depends(current_user), db: Session = Depends(get_db)
+    team_id: str,
+    body: InviteIn,
+    tasks: BackgroundTasks,
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+    mailer: Mailer = Depends(get_mailer),
+    settings: Settings = Depends(get_settings),
 ) -> InviteOut:
     team = _owner_only(team_id, user, db)
     checked = check_email(body.email, keep_typo=True, dns_check=False)
@@ -188,7 +198,13 @@ def invite(
     )
     db.add(inv)
     db.commit()
-    return InviteOut(id=inv.id, email=inv.email, token=inv.token, expires_at=inv.expires_at)
+    emailed = False
+    if mailer.available:  # FR-24: the invite is emailed as well as shown as a link
+        from .emails import invite_email
+
+        tasks.add_task(mailer.send, invite_email(team, user, inv.email, inv.token, settings))
+        emailed = True
+    return InviteOut(id=inv.id, email=inv.email, token=inv.token, expires_at=inv.expires_at, emailed=emailed)
 
 
 @router.delete("/{team_id}/invites/{invite_id}", status_code=204)

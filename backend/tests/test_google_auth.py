@@ -14,7 +14,7 @@ from sqlalchemy import select
 from app import google_auth, main
 from app.config import Settings, get_settings
 from app.google_auth import FLOW_COOKIE, claims_from
-from app.models import User
+from app.models import User, now
 
 SETTINGS = Settings(
     google_client_id="cid.apps.googleusercontent.com",
@@ -99,9 +99,9 @@ def me(c):
 
 
 def test_button_shows_only_when_keys_are_set(client):
-    assert client.get("/api/auth/providers").json() == {"google": True}
+    assert client.get("/api/auth/providers").json() == {"google": True, "email": False}
     main.app.dependency_overrides[get_settings] = lambda: Settings(google_client_id="", google_client_secret="")
-    assert client.get("/api/auth/providers").json() == {"google": False}
+    assert client.get("/api/auth/providers").json() == {"google": False, "email": False}
     assert back_to(client.get("/api/auth/google/start")) == {"google": "unavailable"}
 
 
@@ -149,6 +149,26 @@ def test_existing_password_account_is_joined_and_its_password_switched_off(clien
         assert me(stranger) is None  # every other session ended
         r = stranger.post("/api/auth/login", json={"email": "asha@gmail.com", "password": "pass word 1"})
         assert r.status_code == 401  # the unproven password no longer works
+
+
+def test_an_address_confirmed_by_our_email_keeps_its_password_when_google_joins(client, google):
+    # FR-24: the person opened our emailed link, so they already proved the address: nothing to switch off
+    with TestClient(main.app, base_url="https://testserver") as owner:
+        owner.post("/api/auth/signup", json={"name": "Asha", "email": "asha@gmail.com", "password": "pass word 1"})
+        with main.app.state.db.Session() as s:
+            s.scalar(select(User).where(User.email == "asha@gmail.com")).email_verified_at = now()
+            s.commit()
+        _, q = go_to_google(client, google)
+        assert back_to(come_back(client, q))["google"] == "ok"
+        assert me(owner) is not None  # the other session stays
+        r = owner.post("/api/auth/login", json={"email": "asha@gmail.com", "password": "pass word 1"})
+        assert r.status_code == 200 and r.json()["email_verified"] is True
+
+
+def test_google_accounts_count_as_verified(client, google):
+    _, q = go_to_google(client, google)
+    come_back(client, q)
+    assert me(client)["email_verified"] is True
 
 
 @pytest.mark.parametrize(

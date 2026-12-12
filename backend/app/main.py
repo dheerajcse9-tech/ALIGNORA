@@ -12,11 +12,12 @@ from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 
-from . import auth, chat, client_links, documents, google_auth, intake, projects, proposals, teams
+from . import auth, chat, client_links, documents, emails, google_auth, intake, projects, proposals, teams
 from .config import get_settings
 from .db import Database
 from .deps import client_ip, get_provider
 from .llm.provider import AdaptionProvider, LLMProvider
+from .mailer import make_mailer
 from .pipeline import run_review
 from .preprocess import mask_contacts, preprocess, preprocess_parts
 from .schemas import Review, ReviewRequest
@@ -30,6 +31,8 @@ settings = get_settings()
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     app.state.provider = AdaptionProvider(settings)
+    if not hasattr(app.state, "mailer"):  # tests put a fake one here
+        app.state.mailer = make_mailer(settings)
     if not hasattr(app.state, "db"):  # tests put their own in-memory database here
         app.state.db = Database(settings.database_url)
     app.state.db.create_tables()
@@ -74,6 +77,7 @@ app.include_router(proposals.owner_router)
 app.include_router(proposals.public_router)
 app.include_router(intake.router)
 app.include_router(teams.router)
+app.include_router(emails.router)
 app.include_router(teams.invites_router)
 
 

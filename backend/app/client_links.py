@@ -23,13 +23,15 @@ from collections import defaultdict, deque
 from datetime import UTC, datetime, timedelta
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from .agents.questions import build_questions
 from .auth import current_user, get_db
+from .config import Settings, get_settings
+from .emails import answered_alert
 from .followups import add_followups
 from .models import ClientLink, ClientResponse, Project, User, now
 from .preprocess import mask_contacts
@@ -581,7 +583,14 @@ def mark_answered(link: ClientLink, rows: list[ClientResponse], db: Session) -> 
 
 
 @public_router.post("/{token}/answers")
-def send_answers(token: str, body: AnswersIn, request: Request, db: Session = Depends(get_db)) -> dict:
+def send_answers(
+    token: str,
+    body: AnswersIn,
+    request: Request,
+    tasks: BackgroundTasks,
+    db: Session = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+) -> dict:
     _limit(request)
     link = _open_link(token, db)
     check_version(link, body.version)
@@ -597,5 +606,7 @@ def send_answers(token: str, body: AnswersIn, request: Request, db: Session = De
     if not added:
         raise HTTPException(400, "Please answer at least one question.")
     mark_answered(link, rows, db)
+    db.flush()
+    answered_alert(link, db, request.app.state.mailer, settings, tasks)  # FR-24: at most one email an hour
     db.commit()
     return {"ok": True, "answered": added}

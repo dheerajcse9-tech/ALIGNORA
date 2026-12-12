@@ -30,7 +30,7 @@ from sqlalchemy.orm import Session
 
 from .auth import _limit_attempts, _start_session, get_db
 from .config import Settings, get_settings
-from .models import LoginSession, User
+from .models import LoginSession, User, now
 
 ISSUERS = {"https://accounts.google.com", "accounts.google.com"}
 FLOW_COOKIE = "alignora_google"
@@ -73,9 +73,13 @@ def _to_login(result: str, next_: str = "", new: bool = False) -> RedirectRespon
 
 
 @router.get("/providers")
-def providers(settings: Settings = Depends(get_settings)) -> dict[str, bool]:
-    """Which sign-in buttons to show. Google appears only when its keys are set."""
-    return {"google": enabled(settings)}
+def providers(request: Request, settings: Settings = Depends(get_settings)) -> dict[str, bool]:
+    """Which sign-in buttons to show. Google appears only when its keys are set; `email` (FR-24): whether we can
+    send emails (password reset, address confirmation)."""
+    return {
+        "google": enabled(settings),
+        "email": bool(getattr(request.app.state, "mailer", None)) and request.app.state.mailer.available,
+    }
 
 
 @router.get("/google/start")
@@ -167,20 +171,26 @@ def sign_in_user(db: Session, claims: dict) -> tuple[User | None, bool]:
     sub, email = claims["sub"], claims["email"].strip().lower()
     user = db.scalar(select(User).where(User.google_sub == sub))
     if user:
+        if user.email_verified_at is None:  # FR-24: Google only gives verified addresses
+            user.email_verified_at = now()
+            db.commit()
         return user, False
     user = db.scalar(select(User).where(User.email == email))
     if user:
         if user.google_sub:  # this email belongs to a different Google account: refuse rather than guess
             return None, False
-        # The real owner of the address has just proved it. Nobody ever proved it for the password (Round 2 sent
-        # no emails), so switch the password off and end the account's other sessions (decision 2026-12-11).
         user.google_sub = sub
-        user.password_hash = ""
-        db.execute(delete(LoginSession).where(LoginSession.user_id == user.id))
+        if user.email_verified_at is None:
+            # The real owner of the address has just proved it, and nobody had proved it for the password, so
+            # switch the password off and end the account's other sessions (decision 2026-12-11). An address
+            # confirmed by our email (FR-24) was proved by the same person: that account keeps its password.
+            user.password_hash = ""
+            db.execute(delete(LoginSession).where(LoginSession.user_id == user.id))
+            user.email_verified_at = now()
         db.commit()
         return user, False
     name = " ".join(str(claims.get("name") or email.split("@")[0]).split())[:80] or "Friend"
-    user = User(name=name, email=email, password_hash="", google_sub=sub)
+    user = User(name=name, email=email, password_hash="", google_sub=sub, email_verified_at=now())
     db.add(user)
     db.commit()
     return user, True
