@@ -12,7 +12,7 @@ from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 
-from . import auth, chat, client_links, documents, google_auth, intake, projects, proposals
+from . import auth, chat, client_links, documents, google_auth, intake, projects, proposals, teams
 from .config import get_settings
 from .db import Database
 from .deps import client_ip, get_provider
@@ -73,6 +73,8 @@ app.include_router(proposals.rate_router)
 app.include_router(proposals.owner_router)
 app.include_router(proposals.public_router)
 app.include_router(intake.router)
+app.include_router(teams.router)
+app.include_router(teams.invites_router)
 
 
 # NFR-7: identical requests are answered from memory (saves time and credits during judging).

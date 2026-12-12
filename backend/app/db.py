@@ -46,6 +46,12 @@ class Database:
         """A tiny migration: add columns that newer code expects to databases made before they existed."""
         wanted = {
             "users": [("profile", "JSON"), ("google_sub", "VARCHAR(64)"), ("rate_card", "JSON")],
+            # FR-22: teams (old projects stay personal, version 1)
+            "projects": [
+                ("team_id", "VARCHAR(32)"),
+                ("updated_by", "VARCHAR(32)"),
+                ("version", "INTEGER NOT NULL DEFAULT 1"),
+            ],
             # M2: question-set versions (existing links are version 1)
             "client_links": [("version", "INTEGER NOT NULL DEFAULT 1"), ("history", "JSON")],
             # FR-39: answers given in the Clarify Chat

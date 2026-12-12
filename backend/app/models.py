@@ -1,4 +1,4 @@
-"""Database tables (docs/03-design.md). Teams are added in a later step."""
+"""Database tables (docs/03-design.md)."""
 
 import uuid
 from datetime import UTC, datetime
@@ -55,6 +55,12 @@ class Project(Base):
     state: Mapped[dict] = mapped_column(JSON)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    # FR-22: a project in a team is seen and edited by every member; None = personal (only the owner)
+    team_id: Mapped[str | None] = mapped_column(
+        ForeignKey("teams.id", ondelete="SET NULL"), nullable=True, index=True, default=None
+    )
+    updated_by: Mapped[str | None] = mapped_column(String(32), nullable=True, default=None)  # who saved it last
+    version: Mapped[int] = mapped_column(Integer, default=1)  # +1 on every saved change, so a stale save is refused
 
 
 class ClientLink(Base):
@@ -148,3 +154,35 @@ class ProposalVersion(Base):
     revoked: Mapped[bool] = mapped_column(Boolean, default=False)  # cancelled, or replaced by a newer version
     accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True, default=None)
     accepted_name: Mapped[str | None] = mapped_column(String(80), nullable=True, default=None)
+
+
+class Team(Base):
+    """FR-22: a small team that shares projects. The owner adds and removes members."""
+
+    __tablename__ = "teams"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    name: Mapped[str] = mapped_column(String(80))
+    owner_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class TeamMember(Base):
+    __tablename__ = "team_members"
+    team_id: Mapped[str] = mapped_column(ForeignKey("teams.id", ondelete="CASCADE"), primary_key=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True, index=True)
+    role: Mapped[str] = mapped_column(String(10), default="member")  # owner | member
+    joined_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class TeamInvite(Base):
+    """A secret link for one email address. Joining needs the link AND being signed in with that address."""
+
+    __tablename__ = "team_invites"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    team_id: Mapped[str] = mapped_column(ForeignKey("teams.id", ondelete="CASCADE"), index=True)
+    email: Mapped[str] = mapped_column(String(254))  # lower-case
+    token: Mapped[str] = mapped_column(String(64), unique=True, index=True)  # random, unguessable
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True, default=None)
+    revoked: Mapped[bool] = mapped_column(Boolean, default=False)
