@@ -124,7 +124,14 @@ export const clientForm = {
 }
 
 /** The address the client opens. */
-export const clientUrl = (token: string, asChat = false) => `${window.location.origin}/c/${token}${asChat ? '?chat=1' : ''}`
+/** The client's link. FR-39: `?chat=1` opens it as a chat; FR-18: `lang=` opens it in the client's language. */
+export const clientUrl = (token: string, asChat = false, lang = 'en') => {
+  const q = new URLSearchParams()
+  if (asChat) q.set('chat', '1')
+  if (lang !== 'en') q.set('lang', lang)
+  const s = q.toString()
+  return `${window.location.origin}/c/${token}${s ? `?${s}` : ''}`
+}
 
 /** "Under ₹10k, also UPI only" → the words that go into the brief. */
 export const answerText = (a: Pick<ClientAnswer, 'choices' | 'other'>) =>

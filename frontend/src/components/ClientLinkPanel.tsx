@@ -8,6 +8,7 @@ import { copyText } from '../lib/clipboard'
 import { shareOrder } from '../lib/profile'
 import { useAuth } from '../state/auth'
 import { CheckIcon, CopyIcon } from './icons'
+import { LANGUAGES, type ChatLanguage } from '../lib/chat'
 
 interface Props {
   projectId: string
@@ -16,15 +17,19 @@ interface Props {
   toSend: Question[]
   links: ClientLink[]
   onChange: () => void // reload links (and status) after a change
+  language?: ChatLanguage // FR-18: the client's language chosen on the Questions tab
 }
 
-export function ClientLinkPanel({ projectId, projectName, toSend, links, onChange }: Props) {
+export function ClientLinkPanel({ projectId, projectName, toSend, links, onChange, language = 'en' }: Props) {
   const sendCount = toSend.length // FR-29: the client gets the shortlist only
   const { user } = useAuth()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
   const [asChat, setAsChat] = useState(false) // FR-39: the link opens straight as a chat
+  // FR-18: the language the link opens in: the Questions tab's choice, unless changed here
+  const [langPick, setLang] = useState<ChatLanguage | null>(null)
+  const lang = langPick ?? language
   const live = links.find((l) => l.active)
 
   const run = async (job: () => Promise<unknown>) => {
@@ -64,7 +69,7 @@ export function ClientLinkPanel({ projectId, projectName, toSend, links, onChang
       </section>
     )
 
-  const url = clientUrl(live.token, asChat)
+  const url = clientUrl(live.token, asChat, lang)
   const message = `Hi! A few quick questions about your ${projectName}, so I can plan the work and give you an accurate price. Takes about a minute, no sign-up: ${url}`
 
   return (
@@ -95,6 +100,22 @@ export function ClientLinkPanel({ projectId, projectName, toSend, links, onChang
             }`}
           >
             {text}
+          </button>
+        ))}
+      </div>
+      <div className="mt-2 flex flex-wrap items-center gap-2 text-sm" role="group" aria-label="Language the link opens in">
+        <span className="text-muted">Language:</span>
+        {LANGUAGES.map((l) => (
+          <button
+            key={l.id}
+            type="button"
+            aria-pressed={lang === l.id}
+            onClick={() => setLang(l.id)}
+            className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+              lang === l.id ? 'border-brand-600 bg-white text-brand-700' : 'border-line text-muted hover:text-ink'
+            }`}
+          >
+            {l.name}
           </button>
         ))}
       </div>

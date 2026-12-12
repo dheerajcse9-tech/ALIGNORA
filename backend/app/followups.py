@@ -325,19 +325,23 @@ TRIGGERS: tuple[Trigger, ...] = (
         r"|\bpay\s+online\b|\bcheckout\b|\bupi\b|\baccept(ing)?\s+payments?\b|\bmake\s+(online\s+)?payments?\b"
         r"|\bpayment\s+(gateway|options?)\b"
         r"|\b(students|customers|users|buyers|people|members|clients|parents|guests)\s+"
-        r"(can\s+|should\s+|will\s+|must\s+|to\s+)?(pay|paying|make\s+payments?)\b",
+        r"(can\s+|should\s+|will\s+|must\s+|to\s+)?(pay|paying|make\s+payments?)\b"
+        # Hinglish (FR-18): "payment online lena hai", "pay kar sake", "online paise"
+        r"|\bpay(ment)?\s+kar\s+(sake|sakein|saken|sakte|paye|payein)\b|\bonline\s+paise\b|\bpayment\s+(lena|le\s+sake)\b",
         (PAYMENT_METHODS, PAYMENT_PROVIDER, REFUNDS),
     ),
     Trigger(
         "login",
-        r"\blog ?in\b|\blogins?\b|\bsign ?(in|up)\b|\buser accounts?\b|\bcreate (an |their )?accounts?\b",
+        r"\blog ?in\b|\blogins?\b|\bsign ?(in|up)\b|\buser accounts?\b|\bcreate (an |their )?accounts?\b"
+        r"|\baccount\s+bana\w*\b",
         (LOGIN_METHOD, ROLES, ACCOUNT_RECOVERY),
     ),
     Trigger(
         "order delivery",
         # "delivery" alone is often the project's delivery date, so only order/food/home delivery counts
         r"\bshipping\b|\b(home|food|order|product|parcel|doorstep|grocery)\s+deliver(y|ies)\b"
-        r"|\bdeliver(y|ies)?\s+(to|of)\s+(customers|orders|products|food|groceries)\b",
+        r"|\bdeliver(y|ies)?\s+(to|of)\s+(customers|orders|products|food|groceries)\b"
+        r"|\bghar\s+(tak|pe|par)\s+deliver\w*\b",
         (DELIVERY_PARTNER,),
     ),
     Trigger(
@@ -351,10 +355,15 @@ TRIGGERS: tuple[Trigger, ...] = (
         r"\bonline\s+(store|shop|dukaan)\b|\be-?commerce\b|\bsell\s+(my\s+|our\s+)?(products|online|items)\b"
         r"|\bbuy\s+(our\s+|my\s+|the\s+)?products\b|\bproduct catalog(ue)?\b|\badd to cart\b|\bshopping cart\b"
         r"|\b(like|similar to)\s+(myntra|amazon|flipkart|meesho|nykaa|ajio)\b"
-        r"|\b(order|buy|shop)\w*\s+(\w+\s+){0,2}online\b",
+        r"|\b(order|buy|shop)\w*\s+(\w+\s+){0,2}online\b"
+        r"|\bonline\s+bech\w*\b|\bonline\s+(order|mangwa)\w*\b",
         (CATALOGUE, STOCK, PAYMENT_METHODS, PAYMENT_PROVIDER, SHIPPING, RETURNS, CHECKOUT),
     ),
-    Trigger("notifications", r"\bnotifications?\b|\bnotify\b|\breminders?\b|\balerts?\b", (NOTIFY_CHANNEL,)),
+    Trigger(
+        "notifications",
+        r"\bnotifications?\b|\bnotify\b|\breminders?\b|\balerts?\b|\b(message|msg|sms)\s+(aaye|aye|jaye|jaaye|bheje?)\b",
+        (NOTIFY_CHANNEL,),
+    ),
     Trigger(
         "bookings",
         r"\bbookings?\b|\bbook\s+(a|an|their|appointments?|slots?|tables?|rooms?|sessions?)\b|\bappointments?\b"
@@ -393,8 +402,18 @@ HEDGE = re.compile(r"\b(might|maybe|perhaps|possibly|in (the )?future|later on|s
 PLACEHOLDER = re.compile(r"\[(email|phone)\]", re.I)  # masked contacts must not look like "email" the channel
 
 
-def _negated(sentence: str, start: int) -> bool:
-    return bool(NEGATION.search(sentence[:start]))
+# Hinglish puts the "no" after the feature: "online payment nahi chahiye", "login nahi rakhna".
+NEGATION_AFTER = re.compile(
+    r"^\s*(\w+\s+){0,2}(nahi|nahin|nai)\s+(chahiye|chaiye|chahie|karna|rakhna|lena|hona|dena|hai)\b"
+    r"|^\s*(\w+\s+){0,2}mat\s+(karo|rakho|dalo|daalo)\b",
+    re.I,
+)
+
+
+def _negated(sentence: str, start: int, end: int | None = None) -> bool:
+    if NEGATION.search(sentence[:start]):
+        return True
+    return end is not None and bool(NEGATION_AFTER.search(sentence[end:]))
 
 
 @dataclass(frozen=True)
@@ -412,7 +431,7 @@ def find_triggers(sentences: list[Sentence], skip: set[str] | frozenset[str] = f
         for s in sentences:
             if s.id in skip or HEDGE.search(s.text):
                 continue
-            m = next((m for m in rx.finditer(s.text) if not _negated(s.text, m.start())), None)
+            m = next((m for m in rx.finditer(s.text) if not _negated(s.text, m.start(), m.end())), None)
             if m:
                 found.append(Found(t, m.group(0), s.id))
                 break

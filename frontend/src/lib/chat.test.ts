@@ -1,5 +1,11 @@
-import { describe, expect, it } from 'vitest'
-import { afterReply, beginChat, CHAT_TEXT, LANGUAGES, optionsNow, replyText, say, type ChatFollowUp, type ChatStart } from './chat'
+import { describe, expect, it, vi } from 'vitest'
+import { afterReply, beginChat, CHAT_TEXT, isLanguage, LANGUAGES, optionsNow, replyText, say, type ChatFollowUp, type ChatStart } from './chat'
+import { mockReview } from './mockReview'
+import { questionsToMarkdownIn } from './markdown'
+import { splitForReview } from './questions'
+import { clientUrl } from './clientForm'
+import { reviewReducer } from '../state/reviewReducer'
+import type { ReviewState } from '../types'
 
 const start = (language: ChatStart['language'] = 'hi'): ChatStart => ({
   language,
@@ -73,5 +79,47 @@ describe('Clarify Chat (FR-39)', () => {
     expect(replyText(['1 हफ़्ते में'], ' जल्दी ', false, 'hi')).toBe('1 हफ़्ते में, जल्दी')
     expect(replyText([], '', true, 'te')).toBe('ఇంకా తెలీదు')
     expect(replyText([], '', false, 'hinglish')).toBe('(skip kiya)')
+  })
+})
+
+describe('Hinglish mode (FR-18)', () => {
+  const review = mockReview('Hi! I need a modern website for my café, quickly pls. Budget is low. I will send the logo.')
+  const state: ReviewState = { review, edits: { projectName: null, summary: null, sections: {} } }
+  const shortlist = splitForReview(review).shortlist
+
+  it('copies the questions in the client’s language, keeping English where a translation failed', () => {
+    const [first, second] = shortlist
+    const translated = [
+      { id: first.id, text: 'Pehla sawaal?', options: first.options.map((o) => `${o} (H)`) },
+      { id: second.id, text: 'Doosra sawaal?', options: ['only one'] }, // wrong number of options: English options
+    ]
+    const md = questionsToMarkdownIn(state, 'hinglish', translated)
+    expect(md.split('\n')[0]).toContain('ke baare mein kuch chhote sawaal')
+    expect(md).toContain('1. Pehla sawaal?')
+    expect(md).toContain('2. Doosra sawaal?')
+    if (second.options.length) expect(md).toContain(second.options.join(' / '))
+    expect(md).toContain(`3. ${shortlist[2].text}`) // not translated: English
+    expect(md.trim().endsWith('Chhote answers bhi perfect hain.')).toBe(true)
+  })
+
+  it('remembers the language in the review, English by default', () => {
+    expect(state.clientLanguage).toBeUndefined()
+    const hi = reviewReducer(state, { type: 'set_client_language', language: 'hi' })
+    expect(hi.clientLanguage).toBe('hi')
+    expect(reviewReducer(hi, { type: 'set_client_language', language: 'en' }).clientLanguage).toBeUndefined()
+  })
+
+  it('puts the language in the client link', () => {
+    vi.stubGlobal('window', { location: { origin: 'https://alignora.test' } })
+    expect(clientUrl('tok')).toMatch(/\/c\/tok$/)
+    expect(clientUrl('tok', true, 'te')).toMatch(/\/c\/tok\?chat=1&lang=te$/)
+    expect(clientUrl('tok', false, 'hinglish')).toMatch(/\/c\/tok\?lang=hinglish$/)
+    expect(isLanguage('hi') && !isLanguage('fr') && !isLanguage(null)).toBe(true)
+    vi.unstubAllGlobals()
+  })
+
+  it('has every new fixed line in every language', () => {
+    for (const key of ['next', 'sendAll', 'tapMany', 'other', 'copyIntro', 'copyOptions', 'copyThanks'] as const)
+      for (const l of LANGUAGES) expect(CHAT_TEXT[key][l.id].length).toBeGreaterThan(0)
   })
 })

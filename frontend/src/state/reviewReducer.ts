@@ -1,6 +1,6 @@
 // All the edits a user can make on the Review screen (FR-9, FR-14, FR-20).
 // A reducer is a pure function: (old state, action) → new state. No side effects, so it is easy to test.
-import type { Category, Conflict, Item, Label, PlanEdits, PlanMethod, ProjectType, ProposalEdits, Question, Review, ReviewState, SectionKey } from '../types'
+import type { Category, ClientLanguage, Conflict, Item, Label, PlanEdits, PlanMethod, ProjectType, ProposalEdits, Question, Review, ReviewState, SectionKey } from '../types'
 import { NO_PLAN_EDITS } from '../lib/plan'
 import { CATEGORY_LABEL } from '../lib/categories'
 import { answerItemId, byRank, isSettled, SHORTLIST } from '../lib/questions'
@@ -52,6 +52,7 @@ export type Action =
   | { type: 'plan_add_task'; phaseId: string; text: string }
   | { type: 'plan_toggle_srs' }
   | { type: 'plan_reset' }
+  | { type: 'set_client_language'; language: ClientLanguage } // FR-18
 
 let counter = 0
 export const newId = (prefix: string) => `${prefix}-${Date.now().toString(36)}-${(counter++).toString(36)}`
@@ -287,6 +288,8 @@ export function reviewReducer(state: ReviewState, action: Action): ReviewState {
   const plan = planReducer(state, action)
   if (plan) return plan
   switch (action.type) {
+    case 'set_client_language':
+      return { ...state, clientLanguage: action.language === 'en' ? undefined : action.language }
     case 'set_project_type':
       return withReview(state, { project_type: action.projectType })
 

@@ -10,6 +10,7 @@ import type { Thread } from '../lib/answers'
 import { categoryLabel } from '../lib/categories'
 import { splitForReview } from '../lib/questions'
 import { AnswerThread } from './AnswerThread'
+import { ClientLanguageCopy } from './ClientLanguageCopy'
 import { EditableText } from './ui'
 import { CopyIcon, DownIcon, PlusIcon, TrashIcon, UpIcon } from './icons'
 
@@ -184,6 +185,8 @@ export function QuestionsTab({ state, dispatch, onCopy, client, hint }: Props) {
           <CopyIcon width={14} height={14} /> Copy {shortlist.length} questions
         </button>
       </div>
+
+      <ClientLanguageCopy state={state} dispatch={dispatch} />
 
       <ol className="space-y-3" aria-label="Questions to ask first">
         {shortlist.map(card(true, 0))}

@@ -214,7 +214,11 @@ export interface ReviewState {
   edits: UserEdits
   proposal?: ProposalEdits // FR-41: the freelancer's changes to the priced proposal (older saves have none)
   plan?: PlanEdits // FR-42: the freelancer's changes to the suggested delivery plan (older saves have none)
+  clientLanguage?: ClientLanguage // FR-18: the language the client gets the questions in (absent = English)
 }
+
+/** FR-18 / FR-39: the languages the client can get the questions in. */
+export type ClientLanguage = 'en' | 'hi' | 'te' | 'hinglish'
 
 /** FR-42: the way of working the Plan tab suggests (chosen by code rules). */
 export type PlanMethod = 'fixed' | 'agile' | 'design'

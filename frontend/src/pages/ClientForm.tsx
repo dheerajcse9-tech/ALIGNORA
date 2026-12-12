@@ -4,6 +4,8 @@
 // the page sends the question version it shows, and if the freelancer changed the questions meanwhile, the
 // answers are NOT saved: the client is asked to reload, so an answer never lands on a different question.
 // FR-39: the same link can open as a chat instead (the client picks, or the link ends in ?chat=1).
+// FR-18: the questions can be read in Hinglish, Hindi or Telugu (the link's `lang=` or the client's pick), translated
+// by the AI and checked by code on the server; the English stays under each, and the answers saved are the same.
 import { useEffect, useState } from 'react'
 import { useParams, useSearchParams } from 'react-router'
 import { clientForm, type ClientAnswer, type ClientFormData } from '../lib/clientForm'
@@ -13,6 +15,7 @@ import { useTitle } from '../lib/useTitle'
 import { Logo } from '../components/ui'
 import { AlertIcon, ArrowRightIcon, CheckIcon, ShieldIcon } from '../components/icons'
 import { ClientChat } from './ClientChat'
+import { isLanguage, LANGUAGES, say, translateApi, type ChatLanguage, type TranslatedQuestion } from '../lib/chat'
 
 type Step = 'intro' | number | 'done'
 
@@ -42,6 +45,10 @@ export function ClientForm() {
   const [search] = useSearchParams()
   const [chat, setChat] = useState(search.get('chat') === '1')
   const [notice, setNotice] = useState<string | null>(null)
+  const asked = search.get('lang')
+  const [lang, setLang] = useState<ChatLanguage>(isLanguage(asked) ? asked : 'en')
+  const [words, setWords] = useState<Record<string, TranslatedQuestion>>({})
+  const [loaded, setLoaded] = useState<ChatLanguage>('en') // the language `words` are in
   useTitle(form ? `Questions from ${form.freelancer}` : 'Questions from your freelancer')
 
   useEffect(() => {
@@ -53,6 +60,29 @@ export function ClientForm() {
       })
       .catch((e) => setError(e instanceof ApiError ? e.message : 'Could not open the questions. Please try again.'))
   }, [token])
+
+  // FR-18: the questions in the client's language (English needs no AI). If it fails, the form stays in English.
+  useEffect(() => {
+    if (lang === 'en' || !form) return
+    let current = true
+    translateApi
+      .form(token, lang)
+      .then((out) => {
+        if (!current) return
+        setWords(Object.fromEntries(out.questions.map((q) => [q.id, q])))
+        setLoaded(lang)
+      })
+      .catch((e) => {
+        if (!current) return
+        setLang('en')
+        setNotice(e instanceof ApiError ? e.message : 'The translation isn’t available right now. The questions are shown in English.')
+      })
+    return () => {
+      current = false
+    }
+  }, [lang, token, form])
+  const shownLang: ChatLanguage = lang !== 'en' && loaded === lang ? lang : 'en'
+  const translating = lang !== 'en' && loaded !== lang
 
   if (error)
     return (
@@ -115,6 +145,7 @@ export function ClientForm() {
       <Shell>
         <ClientChat
           token={token}
+          initial={isLanguage(asked) && asked !== 'en' ? asked : undefined}
           onForm={(why) => {
             setChat(false)
             setNotice(why || null)
@@ -170,6 +201,35 @@ export function ClientForm() {
           Answer in a chat instead
           <span className="block text-sm font-normal text-muted">English · हिन्दी · తెలుగు · Hinglish</span>
         </button>
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-sm" role="group" aria-label="Language of the questions">
+          <span className="text-muted">Questions in:</span>
+          {LANGUAGES.map((l) => (
+            <button
+              key={l.id}
+              type="button"
+              aria-pressed={lang === l.id}
+              onClick={() => {
+                setNotice(null)
+                setLang(l.id)
+              }}
+              className={`rounded-full border px-3 py-1 font-semibold ${
+                lang === l.id ? 'border-brand-600 bg-white text-brand-700' : 'border-line text-muted hover:text-ink'
+              }`}
+            >
+              {l.name}
+            </button>
+          ))}
+        </div>
+        {translating && (
+          <p role="status" className="mt-2 text-center text-sm text-muted">
+            Translating the questions…
+          </p>
+        )}
+        {notice && (
+          <p role="status" className="mt-2 text-center text-sm text-warn">
+            {notice}
+          </p>
+        )}
       </Shell>
     )
 
@@ -198,6 +258,9 @@ export function ClientForm() {
 
   const q = todo[step]
   const a = get(q.id)
+  const t = shownLang !== 'en' ? words[q.id] : undefined
+  const tr = t?.translated ? t : undefined // the question in the client's language, when it passed the checks
+  const labelOf = (opt: string) => (tr && tr.options.length === q.options.length ? tr.options[q.options.indexOf(opt)] : opt)
   const last = step === total - 1
   const next = () => (last ? send() : setStep(step + 1))
 
@@ -210,9 +273,7 @@ export function ClientForm() {
       )}
       <div aria-live="polite">
         <div className="flex items-center justify-between text-sm font-medium text-muted">
-          <span>
-            Question {step + 1} of {total}
-          </span>
+          <span>{say('progress', shownLang, { n: step + 1, total })}</span>
           <button type="button" onClick={() => setStep(step === 0 ? 'intro' : step - 1)} className="hover:text-ink">
             ← Back
           </button>
@@ -240,8 +301,18 @@ export function ClientForm() {
             )}
           </div>
         )}
-        <h1 className={`${q.follow_up_to ? 'mt-4' : 'mt-8'} font-display text-2xl leading-snug font-bold`}>{q.text}</h1>
-        {q.options.length > 0 && <p className="mt-1 text-sm text-muted">Tap one or more.</p>}
+        <h1
+          lang={tr ? (shownLang === 'hinglish' ? 'en' : shownLang) : 'en'}
+          className={`${q.follow_up_to ? 'mt-4' : 'mt-8'} font-display text-2xl leading-snug font-bold`}
+        >
+          {tr ? tr.text : q.text}
+        </h1>
+        {tr && (
+          <p lang="en" className="mt-1 text-sm text-muted">
+            {say('inEnglish', shownLang)} {q.text}
+          </p>
+        )}
+        {q.options.length > 0 && <p className="mt-1 text-sm text-muted">{say('tapMany', shownLang)}</p>}
       </div>
 
       <div className="mt-5 space-y-2.5">
@@ -270,7 +341,7 @@ export function ClientForm() {
               >
                 {on && <CheckIcon width={14} height={14} strokeWidth={3} />}
               </span>
-              {opt}
+              {labelOf(opt)}
             </button>
           )
         })}
@@ -279,7 +350,7 @@ export function ClientForm() {
           <textarea
             value={a.other}
             onChange={(e) => set({ ...a, not_sure: false, other: e.target.value })}
-            placeholder={q.options.length ? 'Something else? Type it here' : 'Type your answer'}
+            placeholder={q.options.length ? say('other', shownLang) : say('placeholder', shownLang)}
             rows={q.options.length ? 2 : 3}
             maxLength={1000}
             className="w-full resize-none rounded-2xl border-2 border-line bg-white px-4 py-3 text-[17px] outline-none focus:border-brand-500"
@@ -296,7 +367,7 @@ export function ClientForm() {
             a.not_sure ? 'border-warn-line bg-warn-bg text-warn' : 'border-dashed border-line bg-white text-muted hover:text-ink'
           }`}
         >
-          Not sure yet
+          {say('notSure', shownLang)}
         </button>
       </div>
 
@@ -321,7 +392,7 @@ export function ClientForm() {
         disabled={sending}
         className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-ink py-4 text-lg font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
       >
-        {sending ? 'Sending…' : last ? 'Send my answers' : hasAnswer(a) ? 'Next' : 'Skip'}
+        {sending ? 'Sending…' : last ? say('sendAll', shownLang) : hasAnswer(a) ? say('next', shownLang) : say('skip', shownLang)}
         {!sending && <ArrowRightIcon />}
       </button>
     </Shell>

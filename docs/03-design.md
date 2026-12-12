@@ -254,6 +254,16 @@ Every new field has a default, so a project saved by an older version still open
   line, so the review splits one message per sentence; `fitFrom` keeps the newest days that fit the limit and an
   earlier first day can be picked. The text is a request part labelled “WhatsApp chat” (`RequestPart.label` allows it;
   at most 7 parts: typed + chat + 5 images), so sentences show “WhatsApp chat · S2–S7”. Sender names never leave the page.
+- **Hinglish mode (FR-18, `vague_words.py`, `followups.py`, `chat.py` `form_router` + `copy_router`,
+  `ClientLanguageCopy.tsx`):** more Hinglish vague words (each pattern lists the longest phrase first, so “jaldi se
+  jaldi” is one hit) and Hinglish feature words for follow-ups; `NEGATION_AFTER` reads a “nahi chahiye / mat rakho”
+  right after a feature as ruling it out. `ReviewState.clientLanguage` (absent = English) is set on the Questions tab.
+  `POST /api/translate/questions {language, questions}` (no login, 6 AI calls a minute per visitor, cached by the
+  questions' hash) and `POST /api/c/{token}/translate {language}` (the link's open questions, cached per link version
+  and shared with the chat) use the chat's `_translate` and `check_translation`; each question comes back with
+  `original` and `translated`. `questionsToMarkdownIn` copies them with fixed lines from the chat's word list. The
+  link gets `lang=` (`clientUrl`); the form translates question, options and fixed words, shows the English under
+  each, and still sends the freelancer's own option words; `?chat=1&lang=…` starts the chat in that language.
 - **Spelling help (FR-38, `spelling.py`, `SpellingHelp.tsx`):** `find_aids(sentences, off)` on the masked sentences →
   `ReadingAid {word, suggestion, kind: spelling|short|hinglish, sentence_ids}`. Short forms, Hinglish words and known
   misspellings come from fixed lists; other typos only when `pyspellchecker` finds a word one typing slip away

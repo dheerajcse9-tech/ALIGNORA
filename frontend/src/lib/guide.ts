@@ -383,7 +383,7 @@ export const SCENARIOS: Scenario[] = [
     observe: [
       'The logo gets design questions (where it will be used, how many versions, file formats), not pages or app stores.',
       'The gym app gets app and dashboard decisions (for example how members log in, reminders, app stores, where the dashboard’s numbers come from).',
-      'Common Hinglish vague words such as “jaldi” are caught; a full Hinglish mode is planned for later.',
+      'Hinglish vague words such as “jaldi se jaldi” or “ekdum mast” stay Unclear, and “payment online lena hai” brings its own payment decisions. On a saved project, pick Hinglish under “Client’s language” on the Questions tab to copy the questions in Hinglish.',
     ],
   },
 ]
@@ -413,7 +413,7 @@ export const FEATURE_GROUPS: { title: string; features: Feature[] }[] = [
       { name: 'Confirmed / Unclear / Missing labels on every point', status: 'available' },
       { name: 'Vague words with tick-box options', status: 'available' },
       { name: 'Readiness percentage with the missing must-know decisions', status: 'available' },
-      { name: 'Hinglish', status: 'partial', note: 'Common Hinglish vague words only; a full Hinglish mode is planned' },
+      { name: 'Hinglish mode: Hinglish words understood; questions, client form and chat in Hinglish, Hindi or Telugu', status: 'available', note: '“Client’s language” on the Questions tab' },
       { name: 'Project types', status: 'partial', note: 'Website, app, design and other; auto-detected, can be changed' },
     ],
   },

@@ -5,6 +5,7 @@ import { buildBrief, shortDate } from './brief'
 import { computeReadiness } from './readiness'
 import { categoryLabel } from './categories'
 import { splitForReview } from './questions'
+import { say, type ChatLanguage } from './chat'
 
 export function briefToMarkdown(state: ReviewState): string {
   const brief = buildBrief(state)
@@ -89,6 +90,28 @@ export function briefToMarkdown(state: ReviewState): string {
   lines.push('## Original request')
   for (const s of review.sentences) lines.push(`> ${s.id}: ${s.text}`)
   lines.push('', '_Prepared with ALIGNORA: every confirmed point quotes the client’s own words._')
+  return lines.join('\n')
+}
+
+/**
+ * FR-18: the same questions in the client's language. `translated` comes from the server (AI, checked by code);
+ * a question it could not translate is copied in English. The fixed lines come from the chat's own word list.
+ */
+export function questionsToMarkdownIn(
+  state: ReviewState,
+  language: ChatLanguage,
+  translated: { id: string; text: string; options: string[] }[],
+): string {
+  const name = state.edits.projectName ?? state.review.project_name
+  const by = new Map(translated.map((t) => [t.id, t]))
+  const lines = [say('copyIntro', language, { project: name }), '']
+  splitForReview(state.review).shortlist.forEach((q, n) => {
+    const t = by.get(q.id)
+    lines.push(`${n + 1}. ${t?.text ?? q.text}`)
+    const options = t && t.options.length === q.options.length ? t.options : q.options
+    if (options.length > 0) lines.push(`   ${say('copyOptions', language)} ${options.join(' / ')}`)
+  })
+  lines.push('', say('copyThanks', language))
   return lines.join('\n')
 }
 

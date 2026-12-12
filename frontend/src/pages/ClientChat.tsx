@@ -21,9 +21,11 @@ interface Props {
   token: string
   /** Switch to the normal form, with a message saying why. */
   onForm: (notice: string) => void
+  /** FR-18: the link asked for this language (`lang=`): the chat starts in it straight away. */
+  initial?: ChatLanguage
 }
 
-export function ClientChat({ token, onForm }: Props) {
+export function ClientChat({ token, onForm, initial }: Props) {
   const [start, setStart] = useState<ChatStart | null>(null)
   const [state, setState] = useState<ChatState | null>(null)
   const [starting, setStarting] = useState<ChatLanguage | null>(null)
@@ -54,6 +56,14 @@ export function ClientChat({ token, onForm }: Props) {
       setStarting(null)
     }
   }
+
+  // FR-18: a link made in the client's language starts the chat in it straight away
+  const autoStarted = useRef(false)
+  useEffect(() => {
+    if (!initial || autoStarted.current) return
+    autoStarted.current = true
+    void choose(initial)
+  })
 
   if (!start || !state)
     return (

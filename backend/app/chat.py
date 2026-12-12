@@ -17,6 +17,7 @@ What the AI does, and what code does:
 - Contacts are masked before any text reaches the AI. Replies are kept as the client wrote them (like the form).
 """
 
+import hashlib
 import json
 import logging
 import re
@@ -511,3 +512,98 @@ async def finish(
             done += 1
     db.commit()
     return {"summarized": done}
+
+
+# ---------- Hinglish mode (FR-18): questions in the client's language outside the chat ----------
+# The same translation and the same code checks as the chat, for two more places: the client form (public, on the
+# link's token) and "Copy questions" in the client's language (no login: works for guests too). The English text is
+# always returned beside the translation; a question that fails the checks stays in English.
+form_router = APIRouter(prefix="/api/c/{token}", tags=["clarify chat"])
+copy_router = APIRouter(prefix="/api/translate", tags=["clarify chat"])
+
+
+class TranslateIn(BaseModel):
+    language: Literal["hi", "te", "hinglish"]
+
+
+class QuestionIn(BaseModel):
+    id: str = Field(max_length=80)
+    text: str = Field(min_length=1, max_length=400)
+    options: list[str] = Field(default_factory=list, max_length=8)
+
+
+class CopyIn(TranslateIn):
+    questions: list[QuestionIn] = Field(min_length=1, max_length=24)
+
+
+class TranslatedQuestion(BaseModel):
+    id: str
+    text: str  # in the client's language (or the English, when that question could not be translated)
+    original: str
+    options: list[str]  # labels in the same order as the original options
+    translated: bool
+
+
+class TranslateOut(BaseModel):
+    language: str
+    questions: list[TranslatedQuestion]
+
+
+def _out(language: str, asked: list[FormQuestion], words: dict[str, tuple[str, list[str]]]) -> TranslateOut:
+    return TranslateOut(
+        language=language,
+        questions=[
+            TranslatedQuestion(
+                id=q.id,
+                text=words.get(q.id, (q.text, q.options))[0],
+                original=q.text,
+                options=words.get(q.id, (q.text, q.options))[1],
+                translated=q.id in words,
+            )
+            for q in asked
+        ],
+    )
+
+
+@form_router.post("/translate")
+async def translate_form(
+    token: str,
+    body: TranslateIn,
+    request: Request,
+    db: Session = Depends(get_db),
+    provider: LLMProvider = Depends(get_provider),
+) -> TranslateOut:
+    """The client form in Hinglish, Hindi or Telugu: the link's open questions, translated once per version."""
+    _limit(request, _HITS, REPLIES_PER_MINUTE)
+    link = _open_link(token, db)
+    shown, _ = client_questions(link, db)
+    asked = [FormQuestion(id=q.id, text=q.text, options=q.options) for q in shown if not q.done]
+    if not asked:
+        return TranslateOut(language=body.language, questions=[])
+    if (link.id, link.version or 1, body.language) not in _TRANSLATIONS:
+        _limit(request, _AI_HITS, AI_CALLS_PER_MINUTE)
+    try:
+        words = await _translate(link.id, link.version or 1, body.language, asked, provider)
+    except LLMError as e:
+        msg = "The translation isn’t available right now. The questions are shown in English."
+        raise HTTPException(503, msg) from e
+    return _out(body.language, asked, words)
+
+
+@copy_router.post("/questions")
+async def translate_for_copy(
+    body: CopyIn,
+    request: Request,
+    provider: LLMProvider = Depends(get_provider),
+) -> TranslateOut:
+    """“Copy questions” in the client's language. No login (guests can copy too); nothing is stored."""
+    asked = [FormQuestion(id=q.id, text=q.text, options=q.options) for q in body.questions]
+    key = hashlib.sha256(json.dumps([q.model_dump() for q in body.questions], ensure_ascii=False).encode()).hexdigest()
+    if (key, 0, body.language) not in _TRANSLATIONS:
+        _limit(request, _AI_HITS, AI_CALLS_PER_MINUTE)
+    try:
+        words = await _translate(key, 0, body.language, asked, provider)
+    except LLMError as e:
+        msg = "The translation isn’t available right now. Try again, or copy them in English."
+        raise HTTPException(503, msg) from e
+    return _out(body.language, asked, words)

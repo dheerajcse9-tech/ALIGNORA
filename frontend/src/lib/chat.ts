@@ -2,8 +2,9 @@
 // Mirrors backend/app/chat.py. The server decides follow-ups (code rules) and saves every reply word for word;
 // this file holds the fixed words of the chat (no AI) and the pure steps of the conversation, unit-tested.
 import { apiCall } from './api'
+import type { ClientLanguage } from '../types'
 
-export type ChatLanguage = 'en' | 'hi' | 'te' | 'hinglish'
+export type ChatLanguage = ClientLanguage
 
 export const LANGUAGES: { id: ChatLanguage; name: string; english: string }[] = [
   { id: 'en', name: 'English', english: 'English' },
@@ -55,6 +56,28 @@ export interface ChatReply {
 const path = (token: string, step: string) => `/api/c/${encodeURIComponent(token)}/chat/${step}`
 const post = (body: unknown): RequestInit => ({ method: 'POST', body: JSON.stringify(body) })
 
+/** FR-18 Hinglish mode: one question in the client's language, with the English kept beside it. */
+export interface TranslatedQuestion {
+  id: string
+  text: string
+  original: string
+  options: string[] // labels, in the same order as the original options
+  translated: boolean
+}
+
+/** Copy questions in the client's language: translated by the AI on the server, checked by code there. */
+export const translateApi = {
+  form: (token: string, language: Exclude<ChatLanguage, 'en'>) =>
+    apiCall<{ language: string; questions: TranslatedQuestion[] }>(
+      `/api/c/${encodeURIComponent(token)}/translate`,
+      post({ language }),
+    ),
+  copy: (language: Exclude<ChatLanguage, 'en'>, questions: { id: string; text: string; options: string[] }[]) =>
+    apiCall<{ language: string; questions: TranslatedQuestion[] }>('/api/translate/questions', post({ language, questions })),
+}
+
+export const isLanguage = (v: string | null): v is ChatLanguage => LANGUAGES.some((l) => l.id === v)
+
 export const chatApi = {
   start: (token: string, language: ChatLanguage) => apiCall<ChatStart>(path(token, 'start'), post({ language })),
   reply: (token: string, body: ChatReply) =>
@@ -87,6 +110,28 @@ export const CHAT_TEXT = {
   send: { en: 'Send', hi: 'भेजें', te: 'పంపండి', hinglish: 'Bhejo' },
   notSure: { en: 'Not sure yet', hi: 'अभी पक्का नहीं', te: 'ఇంకా తెలీదు', hinglish: 'Abhi pakka nahi' },
   skip: { en: 'Skip', hi: 'छोड़ें', te: 'వదిలేయండి', hinglish: 'Skip karo' },
+  next: { en: 'Next', hi: 'आगे', te: 'తర్వాత', hinglish: 'Aage' },
+  sendAll: { en: 'Send my answers', hi: 'मेरे जवाब भेजें', te: 'నా జవాబులు పంపండి', hinglish: 'Mere answers bhejo' },
+  tapMany: { en: 'Tap one or more.', hi: 'एक या ज़्यादा चुनें।', te: 'ఒకటి లేదా ఎక్కువ ఎంచుకోండి.', hinglish: 'Ek ya zyada choose karo.' },
+  other: {
+    en: 'Something else? Type it here',
+    hi: 'कुछ और? यहाँ लिखें',
+    te: 'ఇంకేమైనా? ఇక్కడ రాయండి',
+    hinglish: 'Kuch aur? Yahan likho',
+  },
+  copyIntro: {
+    en: 'Hi! A few quick questions about the {project}, so I can quote and plan it correctly:',
+    hi: 'नमस्ते! {project} के बारे में कुछ छोटे सवाल, ताकि मैं सही कीमत और प्लान बता सकूँ:',
+    te: 'నమస్కారం! {project} గురించి కొన్ని చిన్న ప్రశ్నలు, సరైన ధర మరియు ప్లాన్ చెప్పడానికి:',
+    hinglish: 'Hi! {project} ke baare mein kuch chhote sawaal, taaki main sahi price aur plan bata sakoon:',
+  },
+  copyOptions: { en: 'Options:', hi: 'विकल्प:', te: 'ఎంపికలు:', hinglish: 'Options:' },
+  copyThanks: {
+    en: 'Thanks! Short answers are perfect.',
+    hi: 'धन्यवाद! छोटे जवाब भी बिल्कुल ठीक हैं।',
+    te: 'ధన్యవాదాలు! చిన్న జవాబులు చాలు.',
+    hinglish: 'Thank you! Chhote answers bhi perfect hain.',
+  },
   skipped: { en: '(skipped)', hi: '(छोड़ दिया)', te: '(వదిలేశారు)', hinglish: '(skip kiya)' },
   progress: {
     en: 'Question {n} of {total}',

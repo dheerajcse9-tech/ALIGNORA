@@ -165,6 +165,7 @@ export function ProjectPage() {
           toSend={splitForReview(state.review).shortlist}
           links={links}
           onChange={loadLinks}
+          language={state.clientLanguage ?? 'en'}
         />
       ),
     },
