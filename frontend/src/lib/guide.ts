@@ -468,7 +468,7 @@ export const FEATURE_GROUPS: { title: string; features: Feature[] }[] = [
       { name: 'Email + password accounts, My work dashboard, autosave, delete', status: 'available' },
       { name: 'Project status: Draft, Questions sent, Client answered, Ready to quote', status: 'available' },
       { name: 'Welcome questions that shape the dashboard', status: 'available' },
-      { name: 'Teams and shared projects', status: 'later' },
+      { name: 'Teams and shared projects: invite link + matching email, “Edited by”, a teammate’s newer save never overwritten', status: 'available', note: 'My work → Teams; share a project from its “Shared with” menu' },
       { name: 'Google sign-in, and “Did you mean …@gmail.com?” at sign-up', status: 'available', note: 'The Google button shows once the site’s Google keys are set' },
       { name: 'Screenshots and photos of client chats as input (up to 5), read and understood by the AI; you check the text first', status: 'available', note: 'On New review; read on your device if the AI is busy' },
       { name: 'A screenshot of a website or app the client wants theirs “like”: the AI describes it, and the client is asked which parts they want', status: 'available', note: 'On New review: add the screenshot, then “Understand with AI”. Never counted as the client’s words' },

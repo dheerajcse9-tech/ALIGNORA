@@ -51,6 +51,7 @@ class ProjectSummary(BaseModel):
     team_name: str | None = None
     owner_id: str = ""
     owner_name: str | None = None
+    updated_by: str | None = None
     updated_by_name: str | None = None  # who saved it last (shown as "Edited by …" when it was someone else)
 
 

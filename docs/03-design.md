@@ -264,6 +264,19 @@ Every new field has a default, so a project saved by an older version still open
   `original` and `translated`. `questionsToMarkdownIn` copies them with fixed lines from the chat's word list. The
   link gets `lang=` (`clientUrl`); the form translates question, options and fixed words, shows the English under
   each, and still sends the freelancer's own option words; `?chat=1&lang=…` starts the chat in that language.
+- **Teams (FR-22, `teams.py`, `pages/Teams.tsx`, `pages/JoinTeam.tsx`):** tables `teams` (name, owner) ·
+  `team_members` (team, user, role owner|member) · `team_invites` (team, email, 24-byte token, 7 days, used,
+  revoked); `projects` gains `team_id` (NULL = personal), `updated_by` and `version` (added to old databases at
+  start-up). Every project endpoint (client links, documents, proposals, chat answers) goes through `_own`, which now
+  lets in the owner or a member of the project's team; anyone else gets 404. `GET/POST /api/teams`,
+  `PATCH/DELETE /api/teams/{id}` (owner; deleting keeps the projects, personal again), `POST/DELETE …/invites`
+  (owner; one live link per address), `DELETE …/members/{user}` (owner removes, a member leaves, the owner can't),
+  `PUT /api/projects/{id}/team {team_id|null}` (the project's owner). Public `GET /api/invites/{token}` → team, who
+  invited, `s•••@example.com`, status; `POST …/accept` needs login and the invited email (403 otherwise, 410 used,
+  cancelled or expired). Stale saves: the page sends the `version` it opened with; a different one on the server →
+  409 “Sana changed this project after you opened it” (“You … in another tab”), and the page stops autosaving and
+  offers Reload. Saves go one after another (a promise queue), so a page never clashes with itself. A status change
+  carries no state and never clashes. Delete: the project's owner or the team's owner; members edit only.
 - **Accuracy Scorecard (FR-19, `tests/eval.py` `summary`, `lib/accuracy.ts`, `pages/Accuracy.tsx`):** 40 gold
   requests (g01–g12 + 28 made up, `made_up: true`), each with a `group` (Websites & shops, Apps & software, Design &
   video, Hinglish & mixed languages, Tricky messages). A full run writes `<date>.md`, `<date>.json` and

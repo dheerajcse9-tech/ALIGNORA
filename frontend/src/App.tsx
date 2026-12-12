@@ -22,6 +22,8 @@ import { ProposalAccept } from './pages/ProposalAccept'
 import { Welcome } from './pages/Welcome'
 import { Guide } from './pages/Guide'
 import { Accuracy } from './pages/Accuracy'
+import { Teams } from './pages/Teams'
+import { JoinTeam } from './pages/JoinTeam'
 import { AuthProvider } from './components/AuthProvider'
 import { useAuth } from './state/auth'
 import { SiteFooter, SiteHeader } from './components/SiteHeader'
@@ -214,6 +216,8 @@ function Pages() {
         <Route path="/guide" element={<Guide />} />
         <Route path="/accuracy" element={<Accuracy />} />
         <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/teams" element={<Teams />} />
+        <Route path="/join/:token" element={<JoinTeam />} />
         <Route path="/p/:id" element={<ProjectPage />} />
         <Route path="/c/:token" element={<ClientForm />} />
         <Route path="/d/:token" element={<SharedDocument />} />

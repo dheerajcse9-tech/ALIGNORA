@@ -94,7 +94,7 @@ Order agreed with the owner on 11 Dec. Promised improvements are R3-M; the owner
   - [x] 28 new made-up requests (g13–g40) with keys written before any run, `group` on all 40, `summary()` → `accuracy.json`; `test_eval.py` 45 tests
   - [x] `/accuracy` page (no login) from the saved file only, pending state, linked from the landing page, footer and guide; 6 unit tests in `accuracy.test.ts` (166 in all), 13 browser checks (`e2e-accuracy`: pending shows no numbers, a full run's layout, 40 rows, 28 marked made up, targets missed in words, phone width)
   - [ ] Owner checks the 28 keys (`backend/tests/gold/REVIEW-g13-g40.md`), then the first 40-request run with the real AI
-- [ ] 8c. Teams (FR-22)
+- [x] 8c. Teams (FR-22): create a team, invite by email (link + matching account), shared projects with “Edited by”, roles (owner removes, member leaves), move a project into a team, a teammate's newer save refused with their name (409, never overwritten), outsiders 404. 8 tests in `test_teams.py` (370 backend in all), 4 unit tests in `teams.test.ts` (169 in all), 31 browser checks (`e2e-teams`: two browsers, join on a phone by sign-up, filter, refused stale save + reload, outsider, used / wrong-account / cancelled invites, removal); accounts 22, client 23, documents, clarify re-run
 - [ ] 8d. Real emails with Resend (FR-24)
 - [ ] 8e. Date reader (FR-44)
 Cut line (owner, 12 Dec): whatever is not finished by 14 Dec 12:00 IST is left out; then step 9 starts. Order: 8a, 8b, 8c, 8d, 8, 8e.

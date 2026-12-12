@@ -108,7 +108,8 @@ The first three are the "three major improvements" we name in the submission.
 | WhatsApp chat import (owner, 12 Dec: Round 1 promise brought back) | FR-18 | ✅ Built (step 8a) | Newest days that fit instead of “analyse in parts” (07) |
 | Hinglish mode | FR-18 | ✅ Built (step 8a-2) | Questions, form and chat in the client's language; the brief stays English |
 | 40-request Accuracy Scorecard + `/accuracy` | FR-19 | ⚠️ Built (step 8b); first 40-request run waits for the owner's key check | 28 of 40 made up and marked (07) |
-| Teams, emails, date reader | FR-22, FR-24, FR-44 | Planned (12 Dec) | Cut line 14 Dec 12:00 IST |
+| Teams | FR-22 | ✅ Built (step 8c) | Invite link + matching email; stale saves refused |
+| Emails, date reader | FR-24, FR-44 | Planned (12 Dec) | Cut line 14 Dec 12:00 IST |
 | Round 2 bug: two money amounts / dates read as a conflict | FR-31 | ✅ Fixed (step 2) | Reported in the Round 2 submission; also the guest-checkout question asked although answered (FR-33) |
 
 **Decided 2026-12-11 for FR-37: option (c).**  NFR-4 says phones and emails are masked before any language model sees the text, but an image
@@ -142,7 +143,7 @@ it is added; `/new` says before an image is picked that the AI sees it whole; th
 | NFR-4 | `preprocess.py`, logging | `test_preprocess.py`, code review |
 | FR-16, NFR-10 | Accounts + dashboard | `test_auth.py`, `test_projects.py` (planned) |
 | FR-17 | Client form | `test_client_links.py` (7 tests: privacy, expiry, cancel, only offered options, status) + `logic.test.ts` (accept/undo) + 22 browser checks at phone width |
-| FR-22 | Teams | `test_teams.py` (planned) |
+| FR-22 | Teams (`teams.py`, `_own` in `projects.py`, `Teams.tsx`, `JoinTeam.tsx`, `ProjectPage.tsx` save queue) | `test_teams.py` (8: link + matching email, shared projects private from outsiders incl. links/documents/proposals, stale save 409 naming who, roles, move, delete keeps projects, invites cancel/expire/check, no login, old database columns) + `teams.test.ts` (4) + 31 browser checks (`e2e-teams`) |
 | FR-28 | Follow-up decisions (`followups.py`) | `test_followups.py` (11 tests: triggers, already answered, ruled out / maybe, false alarms, de-duplication, injection sentences, partial mode, eval) + `logic.test.ts` (readiness, brief, accept/undo) + 18 browser checks |
 | FR-29 | Questions for every open decision, shortlist | `test_questions.py`, `test_followups.py`, `logic.test.ts` (shortlist, move, copy) + browser checks (8 + others, copy sends 8) |
 | FR-30 | Atomic requirements (`atomic.py`) | `test_atomic.py` (9 tests: compound, nested, “or”, shared object, fixed pairs, negation “but no…”, hedges, duplicates, quotes/sentence ids) + gold eval 12:20 |

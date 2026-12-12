@@ -141,8 +141,10 @@ describe('demo guide content stays true to the app (FR-34)', () => {
     const later = all.filter((f) => f.status === 'later').map((f) => f.name)
     const available = all.filter((f) => f.status === 'available').map((f) => f.name)
     expect(available.some((n) => /short chat/.test(n))).toBe(true) // built in Round 3 (FR-39)
-    expect(later.some((n) => /Teams/.test(n))).toBe(true)
-    expect(available.some((n) => /Teams/.test(n))).toBe(false)
+    expect(later.some((n) => /Emails/.test(n))).toBe(true) // FR-24 not built yet
+    expect(available.some((n) => /Emails/.test(n))).toBe(false)
+    // 12 Dec (FR-22): teams are built
+    expect(available.some((n) => /Teams and shared projects/.test(n))).toBe(true)
     // 12 Dec (FR-18): WhatsApp chat import is built
     expect(available.some((n) => /WhatsApp chat export/.test(n))).toBe(true)
     // Round 3 step 3 (FR-40) is built: the guide must say so
