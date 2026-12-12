@@ -7,12 +7,12 @@
 - [x] Owner approves the open decisions in 08-traceability.md, then update 02-requirements.md
 - [x] Get the AI API key (Adaption, hackathon credits) and choose models by spike (see docs/spikes/)
 - [ ] Read Adaption's terms of service on training with customer data (owner)
-- [ ] Backend skeleton: FastAPI + `/api/health` + first pytest, `.env.example`, runs locally
+- [x] Backend skeleton: FastAPI + `/api/health` + first pytest, `.env.example`, runs locally
 - [x] Frontend skeleton: Vite + React + TS (strict) + Tailwind v4 + Vitest
 - [x] Frontend calls `/api/health` (warm-up ping) and `/api/review`; slow-server message after 15 s
 - [x] CI: frontend lint + tests + build on every push
 - [x] CI: add backend pytest + ruff
-- [ ] **M1 walking skeleton live:** backend on Render, frontend on Vercel, "API: ok" shows in incognito
+- [x] **M1 walking skeleton live:** backend on Render, frontend on Vercel, "API: ok" shows in incognito
 
 ## Day 1 — core runs end to end (5 Dec)
 - [x] **Main interface on demo data (contract-first)**: Home (paste box, 3 samples, project type, limits, privacy note) and Review
@@ -28,7 +28,7 @@
 - [x] Gold set: 12 requests written by hand
 - [x] Frontend: Home (paste box + samples) and Review (numbered original | labelled items) (FR-1, FR-2, FR-11)
 - [x] **Live AI pipeline end to end locally** (Gemma → referee → rules → gaps → DeepSeek verify ‖ Gemma questions): 5–11 s, 4 parallel requests OK, injection ignored. 38 backend tests
-- [ ] Deploy: backend to Render, frontend to Vercel, CORS set, live link works in incognito
+- [x] Deploy: backend to Render, frontend to Vercel, CORS set, live link works in incognito (re-checked 12 Dec, step 9)
 
 ## Day 2 — every required capability (6 Dec)
 - [x] `agents/gaps.py` + vague words (FR-5, FR-14 rules part)
@@ -45,7 +45,7 @@
 - [x] 2. Real website structure: landing `/`, `/new` (with `?sample=`), `/review`, 404, simple view with "Show evidence" (FR-23). 35 browser checks pass
 - [x] 3. Email sign-in, "My work" dashboard, saved projects with autosave and status, delete (FR-16, NFR-10). 70 backend tests, 22 + 35 browser checks. Vercel `/api` rewrite is written in docs/09-deploy.md (added at deploy)
 - [x] 4. Client question form `/c/:token`; answers flow into the brief (FR-17). 77 backend tests, 21 unit tests, 22 + 35 browser checks (client on a phone, accept/undo, cancelled link)
-- [ ] 5. Teams: invite link + email match, shared projects (FR-22); cut line → Round 3
+- [x] 5. Teams: invite link + email match, shared projects (FR-22); cut in Round 2, built in Round 3 (step 8c)
 - [ ] 6. Deploy: Neon + Render + Vercel, checked in incognito
 - [x] 7. Live “AI agents at work” view from real step reports (FR-26). 96 backend tests, browser check of the live panel
 - [x] 8. Review screen redesign: overview tiles, “Ask this first”, grouped lists, “How this review was made” (FR-23). 35 demo + 22 + 22 browser checks
@@ -60,9 +60,9 @@
 - [x] 10. Calmer review screen + plainer words after owner feedback (FR-23, FR-15 wording). 35 demo + 22 + 22 + 27 browser checks, 26 unit tests
 
 ## Day 3 — reliable and usable (7 Dec)
-- [ ] Meaning Picker (FR-14) + Readiness Score (FR-15)
+- [x] Meaning Picker (FR-14) + Readiness Score (FR-15) (built with the main interface on Day 1)
 - [ ] Loading, error and cold-start states (NFR-2, NFR-3)
-- [ ] Mobile layout check (NFR-5)
+- [x] Mobile layout check (NFR-5) (phone width in every browser suite and on the live site)
 - [x] Improve prompts until the gold-set targets are met; save results (6 runs)
 - [ ] 3–5 user tests, fix the top issues
 - [ ] README: what, live link, screenshots, run locally, architecture, accuracy results, AI-use disclosure
@@ -99,6 +99,9 @@ Order agreed with the owner on 11 Dec. Promised improvements are R3-M; the owner
 - [x] 8e. Date reader (FR-44): `lib/dates.ts` reads a client-confirmed deadline (“by 20 January”, “20/01/2027”, “in 6 weeks”) into its calendar date, shown on the point; warnings when it has passed or the client sends content on, after or fewer than 10 working days before it; vague dates never read; no label, item or Readiness changes. The Plan tab uses the same reader (now with years). 7 unit tests in `dates.test.ts` (179 in all), 11 browser checks (`e2e-dates`, real AI: date and “3 working days” warning, still Confirmed, Plan tab agrees, past date warned, “before Diwali” untouched, phone width)
 Cut line (owner, 12 Dec): whatever is not finished by 14 Dec 12:00 IST is left out; then step 9 starts. Order: 8a, 8b, 8c, 8d, 8, 8e.
 - [ ] 9. Full test run (pytest, unit, every browser suite, gold-set eval), deploy, check every link in incognito
+  - [x] Full test run, 12 Dec 16:00: ruff clean; pytest 393 passed; vitest 179, `tsc`, lint and build OK; every browser suite passes (samples 70, guide 61, accuracy 13, welcome 27, accounts 22, client 23, clarify 35, followups 22, conflicts 18, documents 48, proposal 59, plan 35, dates 11, intake 36, design 37, spelling 17, whatsapp 25, hinglish 25, chat 32, teams 31, emails 26, payments 36 + live key switched off, google 26); gold eval 2026-12-12 16:03 (12 cases) all NFR-1 targets met. Two test scripts fixed, not the app: the guide check still expected a “Coming later” feature (all are built now), and the email check typed before the lazily loaded forgot page showed
+  - [x] Live site (Vercel + Render) runs the latest code; judge check in a fresh browser with no login, 21 checks: landing, sample review in 11 s (full, not partial), the three labels, “Verified by 2 models”, Copy brief / Copy questions, every tab, `/guide`, `/accuracy`, `/pricing`, `/login`, 404, phone width with no sideways scroll, no page errors. Live settings: Google on, Razorpay test key on, email off
+  - [ ] Owner: on the live site, create an account and sign in with Google once (no test accounts made on production by the builder); add Resend (`RESEND_API_KEY`, `EMAIL_FROM`) when the domain is ready
 - [ ] 10. Updated PDF, completed-improvements list, technical details, testing notes, contributions; submit before 14 Dec 23:59 IST
 
 Owner to do: create the Google OAuth client (step 1), Razorpay test keys (step 8) and a Resend account with the domain's DNS records (step 8d); put the secrets only in Render's environment.
