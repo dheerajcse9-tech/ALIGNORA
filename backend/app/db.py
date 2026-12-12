@@ -50,6 +50,8 @@ class Database:
                 ("google_sub", "VARCHAR(64)"),
                 ("rate_card", "JSON"),
                 ("email_verified_at", "TIMESTAMP WITH TIME ZONE"),  # FR-24
+                ("pro_until", "TIMESTAMP WITH TIME ZONE"),  # FR-43
+                ("branding", "JSON"),  # FR-43
             ],
             # FR-22: teams (old projects stay personal, version 1)
             "projects": [

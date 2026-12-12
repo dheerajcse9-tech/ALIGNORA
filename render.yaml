@@ -23,6 +23,14 @@ services:
         sync: false
       - key: PUBLIC_URL # the Vercel address, e.g. https://alignora.vercel.app (Google sends people back there)
         sync: false
+      - key: RESEND_API_KEY # FR-24 (docs/09-deploy.md step 4d); without it and EMAIL_FROM no emails are sent
+        sync: false
+      - key: EMAIL_FROM # e.g. ALIGNORA <hello@your-domain>
+        sync: false
+      - key: RAZORPAY_KEY_ID # FR-43 (docs/09-deploy.md step 4e): a rzp_test_ key only; live keys are refused
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
       - key: ALLOWED_ORIGIN_REGEX
         value: https://alignora.*\.vercel\.app
       - key: MODEL_A

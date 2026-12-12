@@ -21,7 +21,8 @@ from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from .auth import current_user, get_db
-from .models import DocumentLink, DocumentVersion, User, now
+from .models import DocumentLink, DocumentVersion, Project, User, now
+from .payments import branding_of
 from .preprocess import mask_contacts
 from .projects import _own
 
@@ -123,6 +124,7 @@ class SharedOut(BaseModel):
     version: int
     saved_at: datetime
     expires_at: datetime
+    branding: dict | None = None  # FR-43: the freelancer's business name and logo, only while their Pro is on
 
 
 # ---------- helpers ----------
@@ -263,4 +265,10 @@ def open_document(token: str, db: Session = Depends(get_db)) -> SharedOut:
         version=v.number,
         saved_at=v.created_at,
         expires_at=link.expires_at,
+        branding=_branding(v, db),
     )
+
+
+def _branding(v: DocumentVersion, db: Session) -> dict | None:
+    project = db.get(Project, v.project_id)
+    return branding_of(db.get(User, project.owner_id)) if project else None

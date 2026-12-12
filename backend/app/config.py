@@ -40,6 +40,11 @@ class Settings(BaseSettings):
     resend_api_key: str = ""
     email_from: str = ""  # e.g. "ALIGNORA <hello@your-domain>": the domain must be verified in Resend
     resend_url: str = "https://api.resend.com/emails"
+    # FR-43 payments in Razorpay TEST MODE: both set and the key id starts with rzp_test_ → Pro can be bought.
+    # Live keys are refused. The secret lives only in env vars.
+    razorpay_key_id: str = ""
+    razorpay_key_secret: str = ""
+    razorpay_url: str = "https://api.razorpay.com/v1"  # changed only to point local browser tests at a fake
 
     @property
     def origins(self) -> list[str]:

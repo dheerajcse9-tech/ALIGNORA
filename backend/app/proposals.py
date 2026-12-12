@@ -23,6 +23,7 @@ from sqlalchemy.orm import Session
 from .auth import current_user, get_db
 from .client_links import _limit
 from .models import Project, ProposalVersion, User, now
+from .payments import branding_of
 from .preprocess import mask_contacts
 from .projects import _own
 
@@ -142,6 +143,7 @@ class PublicOut(BaseModel):
     expires_at: datetime
     accepted_at: datetime | None
     accepted_name: str | None
+    branding: dict | None = None  # FR-43: the freelancer's business name and logo, only while their Pro is on
 
 
 class AcceptIn(BaseModel):
@@ -275,6 +277,7 @@ def _public(v: ProposalVersion, db: Session) -> PublicOut:
         expires_at=v.expires_at,
         accepted_at=v.accepted_at,
         accepted_name=v.accepted_name,
+        branding=branding_of(owner),
     )
 
 

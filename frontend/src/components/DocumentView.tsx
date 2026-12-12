@@ -4,6 +4,7 @@
 import { Fragment } from 'react'
 import type { DocLine, DocModel, LineStatus } from '../lib/documents'
 import { TBC } from '../lib/brief'
+import { safeLogo, useBranding } from '../lib/billing'
 import { CheckIcon, QuestionIcon, UserIcon } from './icons'
 
 /** Requirement ids (FR-001, NFR-002) read best in a fixed-width font; words don't. */
@@ -25,7 +26,9 @@ function statusText(status: LineStatus, kind: DocModel['kind']): string {
 export function StatusChip({ status, kind }: { status: LineStatus; kind: DocModel['kind'] }) {
   const { cls, Icon } = STATUS_STYLE[status]
   return (
-    <span className={`doc-chip inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${cls}`}>
+    <span
+      className={`doc-chip inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${cls}`}
+    >
       <Icon width={11} height={11} strokeWidth={3} />
       {statusText(status, kind)}
     </span>
@@ -47,9 +50,30 @@ function Line({ line, kind }: { line: DocLine; kind: DocModel['kind'] }) {
   )
 }
 
+/** FR-43 (Pro): the freelancer's business name and logo at the top of the document. */
+function BrandBar() {
+  const branding = useBranding()
+  const logo = safeLogo(branding?.logo)
+  const name = branding?.name?.trim()
+  if (!logo && !name) return null
+  return (
+    <div className="mb-4 flex items-center gap-3 border-b border-line pb-4" data-testid="doc-branding">
+      {logo && (
+        <img src={logo} alt={name ? `${name} logo` : 'Business logo'} className="h-10 w-auto max-w-40 object-contain" />
+      )}
+      {name && <p className="font-display text-lg font-semibold">{name}</p>}
+    </div>
+  )
+}
+
 export function DocumentView({ doc, id }: { doc: DocModel; id?: string }) {
   return (
-    <article id={id} className="doc rounded-2xl border border-line bg-white p-5 text-[15px] leading-relaxed sm:p-8" aria-label={doc.title}>
+    <article
+      id={id}
+      className="doc rounded-2xl border border-line bg-white p-5 text-[15px] leading-relaxed sm:p-8"
+      aria-label={doc.title}
+    >
+      <BrandBar />
       <header className="border-b border-line pb-4">
         <p className="text-xs font-semibold tracking-[0.12em] text-muted uppercase">{doc.title}</p>
         <h2 className="mt-1 font-display text-2xl font-bold sm:text-3xl">{doc.projectName}</h2>
@@ -82,7 +106,10 @@ export function DocumentView({ doc, id }: { doc: DocModel; id?: string }) {
             )
           if (b.type === 'note')
             return (
-              <p key={n} className="mt-3 rounded-lg border-l-4 border-brand-500 bg-brand-50/60 px-3 py-2 text-sm text-ink">
+              <p
+                key={n}
+                className="mt-3 rounded-lg border-l-4 border-brand-500 bg-brand-50/60 px-3 py-2 text-sm text-ink"
+              >
                 {b.text}
               </p>
             )
@@ -114,7 +141,11 @@ export function DocumentView({ doc, id }: { doc: DocModel; id?: string }) {
                   <thead className="bg-canvas">
                     <tr>
                       {b.head.map((h) => (
-                        <th key={h} scope="col" className="border-b border-line px-3 py-2 font-semibold whitespace-nowrap">
+                        <th
+                          key={h}
+                          scope="col"
+                          className="border-b border-line px-3 py-2 font-semibold whitespace-nowrap"
+                        >
                           {h}
                         </th>
                       ))}
@@ -124,7 +155,10 @@ export function DocumentView({ doc, id }: { doc: DocModel; id?: string }) {
                     {b.rows.map((r, i) => (
                       <tr key={i} className="align-top odd:bg-white even:bg-canvas/50">
                         {r.map((c, j) => (
-                          <td key={j} className={`border-b border-line px-3 py-2 ${j === 0 && ID.test(c) ? 'font-mono whitespace-nowrap' : ''}`}>
+                          <td
+                            key={j}
+                            className={`border-b border-line px-3 py-2 ${j === 0 && ID.test(c) ? 'font-mono whitespace-nowrap' : ''}`}
+                          >
                             {c}
                           </td>
                         ))}

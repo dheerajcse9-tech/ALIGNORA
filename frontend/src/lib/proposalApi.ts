@@ -1,4 +1,5 @@
 // FR-41: talking to the server about rate cards and sent proposals. Mirrors backend/app/proposals.py.
+import type { Branding } from './billing'
 import { apiCall } from './api'
 import { hasRates, readRates, type ProposalSnapshot, type RateCard } from './proposal'
 
@@ -26,6 +27,7 @@ export interface PublicProposal {
   expires_at: string
   accepted_at: string | null
   accepted_name: string | null
+  branding?: Branding | null // FR-43: the freelancer's business name and logo (Pro)
 }
 
 const GUEST_RATES = 'alignora:rates'

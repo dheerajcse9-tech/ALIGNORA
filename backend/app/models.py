@@ -32,6 +32,10 @@ class User(Base):
     rate_card: Mapped[dict | None] = mapped_column(JSON, nullable=True, default=None)
     # FR-24: set when the person opened the link we emailed (or signed in with Google, which verifies addresses)
     email_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True, default=None)
+    # FR-43: Pro is on while this is in the future (bought in Razorpay test mode); None = always Free
+    pro_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True, default=None)
+    # FR-43: {name, logo (data: URL)} shown on documents and proposals while Pro is on
+    branding: Mapped[dict | None] = mapped_column(JSON, nullable=True, default=None)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
 
 
@@ -203,3 +207,18 @@ class EmailToken(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True, default=None)
+
+
+class Payment(Base):
+    """FR-43: one Razorpay test-mode order. Pro is added only after its signature is checked ("paid")."""
+
+    __tablename__ = "payments"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    order_id: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    amount: Mapped[int] = mapped_column(Integer)  # paise
+    currency: Mapped[str] = mapped_column(String(3))
+    status: Mapped[str] = mapped_column(String(10), default="created")  # created | paid
+    payment_id: Mapped[str | None] = mapped_column(String(64), nullable=True, default=None)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    paid_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True, default=None)

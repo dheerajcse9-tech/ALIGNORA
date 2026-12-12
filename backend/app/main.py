@@ -12,12 +12,13 @@ from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 
-from . import auth, chat, client_links, documents, emails, google_auth, intake, projects, proposals, teams
+from . import auth, chat, client_links, documents, emails, google_auth, intake, payments, projects, proposals, teams
 from .config import get_settings
 from .db import Database
 from .deps import client_ip, get_provider
 from .llm.provider import AdaptionProvider, LLMProvider
 from .mailer import make_mailer
+from .payments import make_gateway
 from .pipeline import run_review
 from .preprocess import mask_contacts, preprocess, preprocess_parts
 from .schemas import Review, ReviewRequest
@@ -33,6 +34,8 @@ async def lifespan(app: FastAPI):
     app.state.provider = AdaptionProvider(settings)
     if not hasattr(app.state, "mailer"):  # tests put a fake one here
         app.state.mailer = make_mailer(settings)
+    if not hasattr(app.state, "payments"):  # tests put their own gateway here
+        app.state.payments = make_gateway(settings)
     if not hasattr(app.state, "db"):  # tests put their own in-memory database here
         app.state.db = Database(settings.database_url)
     app.state.db.create_tables()
@@ -79,6 +82,7 @@ app.include_router(intake.router)
 app.include_router(teams.router)
 app.include_router(emails.router)
 app.include_router(teams.invites_router)
+app.include_router(payments.router)
 
 
 # NFR-7: identical requests are answered from memory (saves time and credits during judging).

@@ -66,6 +66,9 @@ export function SiteHeader() {
             <span className="sm:hidden">Guide</span>
             <span className="hidden sm:inline">Demo guide</span>
           </NavLink>
+          <NavLink to="/pricing" className={(a) => `${navLink(a)} hidden md:inline`}>
+            Pricing
+          </NavLink>
           <AccountLinks />
           <NavLink
             to="/new"
@@ -90,6 +93,10 @@ export function SiteFooter() {
         <span aria-hidden> · </span>
         <Link to="/accuracy" className="font-semibold text-brand-700 hover:underline">
           Accuracy scorecard
+        </Link>
+        <span aria-hidden> · </span>
+        <Link to="/pricing" className="font-semibold text-brand-700 hover:underline">
+          Plans (test mode)
         </Link>
       </p>
       <p className="mt-1">

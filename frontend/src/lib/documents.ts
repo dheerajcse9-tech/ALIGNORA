@@ -6,6 +6,7 @@
 // the freelancer's choices are marked as assumptions; everything else is "to be confirmed".
 // A document is plain data (headings, paragraphs, lists, tables), so the same JSON is shown in the app, saved as
 // a version, shown on the no-login share page, printed to PDF and copied as Markdown.
+import type { Branding } from './billing'
 import type { Category, Conflict, Item, ReviewState, SectionKey } from '../types'
 import { buildBrief, shortDate, TBC, type BriefSection } from './brief'
 import { categoryLabel, PROJECT_TYPE_LABEL, SECTIONS } from './categories'
@@ -443,6 +444,7 @@ export interface SharedDoc {
   version: number
   saved_at: string
   expires_at: string
+  branding?: Branding | null // FR-43: the freelancer's business name and logo (Pro)
 }
 
 const docsBase = (projectId: string) => `/api/projects/${encodeURIComponent(projectId)}/documents`

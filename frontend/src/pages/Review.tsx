@@ -14,6 +14,8 @@ import { ChecklistTab } from '../components/ChecklistTab'
 import { QuestionsTab } from '../components/QuestionsTab'
 import { DocumentsTab } from '../components/DocumentsTab'
 import { ProposalTab } from '../components/ProposalTab'
+import { BrandingContext, useMyBranding } from '../lib/billing'
+import { useAuth } from '../state/auth'
 import { PlanTab } from '../components/PlanTab'
 import { Logo, ReadinessRing, Toast } from '../components/ui'
 import { useTitle } from '../lib/useTitle'
@@ -46,7 +48,11 @@ function Readiness({ state }: { state: ReviewState }) {
       className="inline-flex items-center gap-1.5 text-sm text-muted"
       title={blocking ? `Missing: ${blocking}` : 'No must-know decision is missing'}
     >
-      <ReadinessRing percent={r.percent} size={16} label={`${r.settled} of ${r.total} key decisions confirmed by the client`} />
+      <ReadinessRing
+        percent={r.percent}
+        size={16}
+        label={`${r.settled} of ${r.total} key decisions confirmed by the client`}
+      />
       <span className="font-semibold text-ink">{r.percent}% ready</span>
       <span>· {r.blocking.length ? 'don’t quote yet' : 'safe to quote'}</span>
     </span>
@@ -67,14 +73,30 @@ function EvidenceSwitch({ on, onChange }: { on: boolean; onChange: (on: boolean)
       title="Show sentence numbers and how each point was checked"
     >
       <span className={`relative h-4 w-7 rounded-full transition ${on ? 'bg-brand-600' : 'bg-line'}`}>
-        <span className={`absolute top-0.5 size-3 rounded-full bg-white shadow transition-all ${on ? 'left-3.5' : 'left-0.5'}`} />
+        <span
+          className={`absolute top-0.5 size-3 rounded-full bg-white shadow transition-all ${on ? 'left-3.5' : 'left-0.5'}`}
+        />
       </span>
       Show evidence
     </button>
   )
 }
 
-export function Review({ state, dispatch, onNew, toolbar, questionsExtra, documentsExtra, initialTab = 'review' }: Props) {
+/** FR-43: the signed-in user's business name and logo on their documents and proposals (Pro only). */
+function MyBranding({ children }: { children: ReactNode }) {
+  const { user } = useAuth()
+  return <BrandingContext.Provider value={useMyBranding(user)}>{children}</BrandingContext.Provider>
+}
+
+export function Review({
+  state,
+  dispatch,
+  onNew,
+  toolbar,
+  questionsExtra,
+  documentsExtra,
+  initialTab = 'review',
+}: Props) {
   useTitle(`${state.review.project_name} · ALIGNORA`)
   const [tab, setTab] = useState<Tab>(initialTab)
   const [showEvidence, setShowEvidence] = useState(() => localStorage.getItem(EVIDENCE_KEY) === '1')
@@ -89,7 +111,11 @@ export function Review({ state, dispatch, onNew, toolbar, questionsExtra, docume
 
   const copy = async (what: 'brief' | 'questions') => {
     const ok = await copyText(what === 'brief' ? briefToMarkdown(state) : questionsToMarkdown(state))
-    setToast(ok ? `Copied the ${what}. Paste it into WhatsApp, email or Notes.` : 'Copy failed: select the text and copy it manually.')
+    setToast(
+      ok
+        ? `Copied the ${what}. Paste it into WhatsApp, email or Notes.`
+        : 'Copy failed: select the text and copy it manually.',
+    )
     setTimeout(() => setToast(null), 2600)
   }
 
@@ -219,8 +245,12 @@ export function Review({ state, dispatch, onNew, toolbar, questionsExtra, docume
             {tab === 'questions' && (
               <QuestionsTab state={state} dispatch={dispatch} onCopy={() => copy('questions')} {...questionsExtra} />
             )}
-            {tab === 'documents' && <DocumentsTab state={state} onToast={showToast} {...documentsExtra} />}
-            {tab === 'proposal' && <ProposalTab state={state} dispatch={dispatch} onToast={showToast} {...documentsExtra} />}
+            <MyBranding>
+              {tab === 'documents' && <DocumentsTab state={state} onToast={showToast} {...documentsExtra} />}
+              {tab === 'proposal' && (
+                <ProposalTab state={state} dispatch={dispatch} onToast={showToast} {...documentsExtra} />
+              )}
+            </MyBranding>
             {tab === 'plan' && <PlanTab state={state} dispatch={dispatch} onToast={showToast} />}
           </div>
         </section>

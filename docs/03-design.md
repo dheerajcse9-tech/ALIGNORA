@@ -294,6 +294,21 @@ Every new field has a default, so a project saved by an older version still open
   409 “Sana changed this project after you opened it” (“You … in another tab”), and the page stops autosaving and
   offers Reload. Saves go one after another (a promise queue), so a page never clashes with itself. A status change
   carries no state and never clashes. Delete: the project's owner or the team's owner; members edit only.
+- **Plans and payments (FR-43, `payments.py`, `lib/billing.ts`, `pages/Pricing.tsx`):** `make_gateway` gives a
+  `RazorpayGateway` only when `RAZORPAY_KEY_ID` starts with `rzp_test_` and `RAZORPAY_KEY_SECRET` is set; a live key
+  or none gives `NoGateway` (`available = False` with a reason), so nothing can be charged. `app.state.payments`;
+  tests put one with a fake transport. `GET /api/billing` (no login) → `{available, reason, test_mode, price 49900
+  paise, days 30, key_id (public), plan free|pro|null, pro_until, branding}`. `POST /api/billing/order` (login; 5 per
+  10 minutes) asks Razorpay's Orders API for an order (Basic auth with the key pair, price set by the server) and keeps
+  a `payments` row (order, amount, status created|paid). The page loads `checkout.js` only on “Buy”, and Razorpay's
+  window returns order id, payment id and signature. `POST /api/billing/verify` recomputes HMAC-SHA256 of
+  “order|payment” with the secret (`compare_digest`); only for the user's own unpaid order does it set
+  `users.pro_until` = max(now, pro_until) + 30 days. Paid twice → unchanged; wrong signature → 400; someone else's
+  order → 404. `POST /api/billing/branding {name, logo}` (Pro only, 403 otherwise): logo a data URL, PNG/JPEG/WebP
+  checked by its first bytes, ≤ 150 KB (the page shrinks it to 320 px first); stored in `users.branding`.
+  `branding_of(owner)` adds it to `GET /api/d/{token}` and `/api/q/{token}` while Pro is on. In the app,
+  `BrandingContext` feeds `DocumentView`'s business bar (the tabs, share pages and print use the same component);
+  `safeLogo` lets only such data images into an `<img>`. Card and UPI details go to Razorpay only.
 - **Accuracy Scorecard (FR-19, `tests/eval.py` `summary`, `lib/accuracy.ts`, `pages/Accuracy.tsx`):** 40 gold
   requests (g01–g12 + 28 made up, `made_up: true`), each with a `group` (Websites & shops, Apps & software, Design &
   video, Hinglish & mixed languages, Tricky messages). A full run writes `<date>.md`, `<date>.json` and

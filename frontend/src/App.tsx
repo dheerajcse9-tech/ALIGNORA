@@ -22,6 +22,7 @@ import { ProposalAccept } from './pages/ProposalAccept'
 import { Welcome } from './pages/Welcome'
 import { Guide } from './pages/Guide'
 import { Accuracy } from './pages/Accuracy'
+import { Pricing } from './pages/Pricing'
 import { Teams } from './pages/Teams'
 import { JoinTeam } from './pages/JoinTeam'
 import { ForgotPassword, ResetPassword, VerifyEmail } from './pages/EmailPages'
@@ -216,6 +217,7 @@ function Pages() {
         <Route path="/welcome" element={<Welcome />} />
         <Route path="/guide" element={<Guide />} />
         <Route path="/accuracy" element={<Accuracy />} />
+        <Route path="/pricing" element={<Pricing />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/teams" element={<Teams />} />
         <Route path="/join/:token" element={<JoinTeam />} />

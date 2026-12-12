@@ -82,6 +82,17 @@ Without the two keys the button is simply hidden and email sign-in works as befo
 Without the two settings every feature works as before: invites stay links and “Forgot password” says email isn't
 available.
 
+## 4e. Payments in Razorpay test mode (FR-43, Round 3)
+1. https://dashboard.razorpay.com → sign up → stay in **Test Mode** (the switch at the top).
+2. **Account & Settings → API Keys → Generate Test Key**. You get a Key Id (`rzp_test_…`) and a Key Secret.
+3. Render → `alignora-api` → **Environment**: `RAZORPAY_KEY_ID` = the `rzp_test_…` id, `RAZORPAY_KEY_SECRET` = the
+   secret (here only, never in chat or git). Save → it redeploys.
+4. Check: `https://<your-site>/api/billing` → `"available": true`; incognito → create an account → **Pricing** →
+   **Buy Pro** → in Razorpay's window pay with UPI `success@razorpay` → “Payment verified. Pro is on.” → add a business
+   name and logo → a project's Documents tab shows them.
+A live key (`rzp_live_…`) is refused on purpose: the page says payments are switched off, and every feature still
+works on Free. Without the keys the same happens.
+
 ## 5. Check like a judge (every time you deploy)
 - [ ] Incognito window → Vercel URL → click a sample → **Review request** → result in ~10 s
 - [ ] Paste your own message → review → edit a field → **Copy brief** → paste into Notes
