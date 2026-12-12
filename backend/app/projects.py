@@ -15,7 +15,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from .auth import current_user, get_db
-from .models import ClientLink, ClientResponse, DocumentLink, DocumentVersion, Project, User, now
+from .models import ClientLink, ClientResponse, DocumentLink, DocumentVersion, Project, ProposalVersion, User, now
 from .preprocess import mask_contacts
 from .schemas import Review
 
@@ -137,5 +137,6 @@ def delete_project(project_id: str, user: User = Depends(current_user), db: Sess
     versions = select(DocumentVersion.id).where(DocumentVersion.project_id == p.id)
     db.execute(delete(DocumentLink).where(DocumentLink.version_id.in_(versions)))  # FR-40: shared documents
     db.execute(delete(DocumentVersion).where(DocumentVersion.project_id == p.id))
+    db.execute(delete(ProposalVersion).where(ProposalVersion.project_id == p.id))  # FR-41: proposals, locked or not
     db.delete(p)
     db.commit()

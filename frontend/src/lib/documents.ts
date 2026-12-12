@@ -78,13 +78,13 @@ export function statusOf(i: Item): LineStatus {
 }
 
 /** A point's value in plain words: the Meaning Picker choice if there is one, else its title. */
-function valueOf(i: Item): string {
+export function valueOf(i: Item): string {
   const picked = i.selected_options.length > 0 ? i.selected_options.join(', ') : null
   const title = i.title.replace(NOT_INCLUDED, '')
   return picked ?? title
 }
 
-const isExcluded = (i: Item) => NOT_INCLUDED.test(i.title)
+export const isExcluded = (i: Item) => NOT_INCLUDED.test(i.title)
 const inCats = (i: Item, cats: Category[]) => cats.includes(i.category)
 
 /** Points that can be written as part of the scope: agreed or assumed, never open ones, never follow-ups. */

@@ -99,7 +99,7 @@ The first three are the "three major improvements" we name in the submission.
 | Improvement 1: Smart Intake (screenshots and photos) | FR-37 | Planned | **Open decision:** how images are read (see below) |
 | Improvement 1: Clarify Chat on the client link | FR-39 | Planned | Reuses FR-17/FR-32 answers and statuses |
 | Improvement 2: Dual Documents (client doc + SRS) | FR-40, NFR-12 | ✅ Built (step 3) | Built by code from the review's records; versions + no-login share links |
-| Improvement 3: Instant Proposal + Scope Lock | FR-41 | Planned | Absorbs the deck's FR-25 (signed brief + change requests) |
+| Improvement 3: Instant Proposal + Scope Lock | FR-41, NFR-12 | ✅ Built (step 4) | Absorbs the deck's FR-25 (signed brief + change requests) |
 | Google sign-in | FR-35, NFR-11 | ✅ Built (step 1) | Owner creates the Google OAuth client (docs/09-deploy.md §4c) |
 | Email checks at sign-up | FR-36 | ✅ Built (step 1) | |
 | Spelling help | FR-38 | Planned | Never changes the client's words |
@@ -151,6 +151,6 @@ with a note that the AI then sees the whole image.
 | FR-37, FR-38 | Smart Intake + spelling help (step 6) | planned |
 | FR-39 | Clarify Chat (step 7) | planned |
 | FR-40, NFR-12 | Dual Documents (`lib/documents.ts`, `DocumentsTab.tsx`, `DocumentView.tsx`, `PrintDoc.tsx`, `pages/SharedDocument.tsx`, `backend/app/documents.py`) | `documents.test.ts` (18: sections, only client words agreed, every cited quote real, accepted answer with its date, relabels and brief edits marked as the freelancer's, FR-001 numbering, sources trace, open issues, same records in both, no private notes, Markdown, pipes in tables, overview) + `test_documents.py` (7: numbered versions never edited, server sets the version, link shows one document without login, SRS link only SRS, cancel/replace/expire/unknown, owner only 404/401, shape and size checked, contacts masked, unknown fields dropped, delete cascades) + 51 browser checks |
-| FR-41 | Proposal + Scope Lock (step 4) | planned |
+| FR-41, NFR-12 | Proposal + Scope Lock (`lib/proposal.ts`, `lib/proposalApi.ts`, `ProposalTab.tsx`, `pages/ProposalAccept.tsx`, `backend/app/proposals.py`) | `proposal.test.ts` (21: rate card, rupee format, priced per unit, every line quotes the client, open points never priced, relabel = assumption, no rates → nothing priced, edits/removal/add, locked scope, document, units, included/change/conflict, budget and deadline conflicts, duplicates priced once, change request totals, removal) + `test_proposals.py` (9: rate card, send + public page shows only the proposal, accept locks (name needed, twice 409, cancel and new proposal refused, readable after expiry), a new version replaces the waiting one, cancel/expiry/unknown, change-request rules, owner only 404/401, shape and masking, delete cascades) + 59 browser checks |
 | FR-42 | Plan tab (step 5) | planned |
 | FR-43, NFR-11 | Payments in test mode (step 8) | planned |

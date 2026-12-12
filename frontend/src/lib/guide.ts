@@ -291,7 +291,7 @@ export const WORKFLOW: { label: string; by: 'code' | 'ai' | 'person'; later?: bo
   { label: 'Ranked questions with reasons', by: 'code' },
   { label: 'Client answers on a phone', by: 'person' },
   { label: 'Editable brief to copy', by: 'code' },
-  { label: 'Client signs off the brief', by: 'person', later: true },
+  { label: 'Client accepts a priced scope, which locks', by: 'person' },
 ]
 
 export interface Scenario {
@@ -442,7 +442,8 @@ export const FEATURE_GROUPS: { title: string; features: Feature[] }[] = [
       { name: 'Versioned questions: an old page must reload before it can send', status: 'available' },
       { name: 'Links expire after 14 days and can be cancelled', status: 'available' },
       { name: 'Emails and “your client answered” alerts', status: 'later' },
-      { name: 'Client signs off a locked brief; change requests with price effect', status: 'later', note: 'Round 3: Instant Proposal + Scope Lock' },
+      { name: 'Client accepts the proposal on a no-login link by typing their name; that version is locked', status: 'available', note: 'Proposal tab; the freelancer needs a free account' },
+      { name: 'A later client message checked against the locked scope: included, change or conflict; priced change requests (v2, v3…)', status: 'available', note: 'Proposal tab' },
       { name: 'Client answers in a short chat, in their own language', status: 'later', note: 'Round 3: Clarify Chat' },
     ],
   },
@@ -455,7 +456,7 @@ export const FEATURE_GROUPS: { title: string; features: Feature[] }[] = [
       { name: 'Deliverables checklist', status: 'available' },
       { name: 'Client Project Scope Document and developer SRS, built by code; copy or save as PDF', status: 'available', note: 'Documents tab' },
       { name: 'Saved document versions (v1, v2…) and a no-login share link', status: 'available', note: 'The freelancer needs a free account' },
-      { name: 'Priced proposal from your rate card', status: 'later', note: 'Round 3: Instant Proposal' },
+      { name: 'Priced proposal from your rate card, built by code; open points “priced once decided”', status: 'available', note: 'Proposal tab' },
       { name: 'Suggested way of working and delivery plan', status: 'later', note: 'Round 3: Plan tab' },
     ],
   },

@@ -166,7 +166,7 @@ Every new field has a default, so a project saved by an older version still open
 9. **readiness:** settled key decisions out of the total.
 
 ## Accounts, teams and client form (FR-16, FR-17, FR-22, FR-23; built after the gold set)
-- **Pages (React Router):** `/` landing · `/new` paste a request · `/dashboard` My work · `/p/:id` a project · `/c/:token` client form (no login) · `/d/:token` shared document (no login, FR-40) · `/login`. `/guide` Hackathon Demo Guide (FR-34, no login): content in `lib/guide.ts`, progress in `localStorage`; its samples open `/new?sample=<id>`.
+- **Pages (React Router):** `/` landing · `/new` paste a request · `/dashboard` My work · `/p/:id` a project · `/c/:token` client form (no login) · `/d/:token` shared document (no login, FR-40) · `/q/:token` proposal to accept (no login, FR-41) · `/login`. `/guide` Hackathon Demo Guide (FR-34, no login): content in `lib/guide.ts`, progress in `localStorage`; its samples open `/new?sample=<id>`.
 - **Tables (SQLAlchemy; SQLite locally, Neon Postgres online):** `users` (email, name, password hash) · `sessions` · `teams` · `team_members` (role) ·
   `invites` (team, email, token) · `projects` (owner *or* team, status, the Review JSON + the user's edits JSON, updated_by) ·
   `client_links` (project, token, expires, revoked, questions, **version**, **history** of question sets) ·
@@ -188,6 +188,17 @@ Every new field has a default, so a project saved by an older version still open
   (version, kind, token, expires 30 days, revoked). Owner only: `POST/GET /api/projects/{id}/documents`,
   `GET …/documents/{v}`, `POST …/documents/{v}/links {kind}`, `DELETE …/links/{l}`. Public: `GET /api/d/{token}` →
   `{document, version, saved_at, expires_at}` (404 unknown, 410 cancelled or expired). Page `/d/:token`.
+- **Instant Proposal + Scope Lock (FR-41, `lib/proposal.ts` + `proposals.py`):** the rate card `{base, page, feature,
+  integration: {price, days}, dayRate}` lives in `users.rate_card` (JSON) or, for guests, in localStorage. The browser
+  builds the proposal by code (`buildProposal`): base line, one line per agreed page/feature with its quote, open points
+  “priced once decided”, the freelancer's edits in `ReviewState.proposal` (`lines`, `removed`, `extra`). A snapshot
+  `{kind: proposal|change, lines, open, excluded, included, scope, total, days, basedOn}` is sent and shown with the
+  document renderer (`proposalToDoc`). Table `proposals` (project, number, kind, snapshot, token, expires 30 days, revoked,
+  accepted_at, accepted_name). Owner only: `GET/PUT /api/rate-card`, `GET/POST /api/projects/{id}/proposals`,
+  `DELETE …/proposals/{v}` (not an accepted one). Public: `GET /api/q/{token}`, `POST /api/q/{token}/accept {name}`
+  (locks; 409 twice). Scope check: the new message goes through `/api/review/stream`, then `compareToLocked` marks each
+  point included / change / conflict against the latest accepted scope, and `buildChangeRequest` prices the changes.
+  Page `/q/:token`.
 - **Email checks (FR-36, `email_check.py`):** format, typo of a big provider (known list + edit distance, never on real
   lookalike domains), throwaway domains, and a DNS lookup (MX, else A/AAAA; null MX = no mail). A resolver that fails or
   denies even gmail.com is “unknown” and never blocks. `POST /api/auth/check-email` gives the instant hint (no DNS);

@@ -185,4 +185,20 @@ export interface UserEdits {
 export interface ReviewState {
   review: Review
   edits: UserEdits
+  proposal?: ProposalEdits // FR-41: the freelancer's changes to the priced proposal (older saves have none)
+}
+
+/** FR-41: a line the freelancer added to the proposal. */
+export interface ExtraLine {
+  id: string
+  text: string
+  price: number
+  days: number
+}
+
+/** FR-41: what the freelancer changed in the proposal that code built. Every change is marked as theirs. */
+export interface ProposalEdits {
+  lines: Record<string, { text?: string; price?: number; days?: number }>
+  removed: string[]
+  extra: ExtraLine[]
 }

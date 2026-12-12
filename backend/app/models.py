@@ -28,6 +28,8 @@ class User(Base):
     google_sub: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True, default=None)
     # FR-27: answers to the welcome questions ({role, builds, sources}); None = not asked yet
     profile: Mapped[dict | None] = mapped_column(JSON, nullable=True, default=None)
+    # FR-41: the freelancer's rate card ({base, page, feature, integration: {price, days}, dayRate}); None = not set
+    rate_card: Mapped[dict | None] = mapped_column(JSON, nullable=True, default=None)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
 
 
@@ -120,3 +122,22 @@ class DocumentLink(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     revoked: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+class ProposalVersion(Base):
+    """FR-41: one version of a priced proposal (or a change request) sent to the client on a no-login link.
+    The snapshot is built by code in the browser from the review and the rate card. Once the client accepts it,
+    it is LOCKED: no endpoint can change it again; a later change is a new version (a change request)."""
+
+    __tablename__ = "proposals"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
+    project_id: Mapped[str] = mapped_column(ForeignKey("projects.id", ondelete="CASCADE"), index=True)
+    number: Mapped[int] = mapped_column(Integer)  # v1, v2…
+    kind: Mapped[str] = mapped_column(String(10))  # proposal | change
+    snapshot: Mapped[dict] = mapped_column(JSON)
+    token: Mapped[str] = mapped_column(String(64), unique=True, index=True)  # random, unguessable
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    revoked: Mapped[bool] = mapped_column(Boolean, default=False)  # cancelled, or replaced by a newer version
+    accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True, default=None)
+    accepted_name: Mapped[str | None] = mapped_column(String(80), nullable=True, default=None)

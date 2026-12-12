@@ -1,6 +1,6 @@
 // All the edits a user can make on the Review screen (FR-9, FR-14, FR-20).
 // A reducer is a pure function: (old state, action) → new state. No side effects, so it is easy to test.
-import type { Category, Conflict, Item, Label, ProjectType, Question, Review, ReviewState, SectionKey } from '../types'
+import type { Category, Conflict, Item, Label, ProjectType, ProposalEdits, Question, Review, ReviewState, SectionKey } from '../types'
 import { CATEGORY_LABEL } from '../lib/categories'
 import { answerItemId, byRank, isSettled, SHORTLIST } from '../lib/questions'
 
@@ -32,6 +32,12 @@ export type Action =
   | { type: 'resolve_conflict'; id: string; resolution: string; at: string }
   | { type: 'dismiss_conflict'; id: string; note: string; at: string }
   | { type: 'reopen_conflict'; id: string; at: string }
+  // FR-41: the freelancer's changes to the priced proposal (code builds it; every change is marked as theirs)
+  | { type: 'proposal_edit_line'; id: string; text?: string; price?: number; days?: number }
+  | { type: 'proposal_remove_line'; id: string }
+  | { type: 'proposal_restore_line'; id: string }
+  | { type: 'proposal_add_line'; text: string; price: number; days: number }
+  | { type: 'proposal_reset' }
 
 let counter = 0
 export const newId = (prefix: string) => `${prefix}-${Date.now().toString(36)}-${(counter++).toString(36)}`
@@ -150,8 +156,45 @@ function reopen(state: ReviewState, id: string, at: string, note: string): Revie
   }))
 }
 
+const NO_PROPOSAL_EDITS: ProposalEdits = { lines: {}, removed: [], extra: [] }
+const cleanMoney = (n: number) => (Number.isFinite(n) && n >= 0 ? Math.min(Math.round(n), 100_000_000) : 0)
+const cleanDays = (n: number) => (Number.isFinite(n) && n >= 0 ? Math.min(Math.round(n * 10) / 10, 3650) : 0)
+
+function proposalReducer(state: ReviewState, action: Action): ReviewState | null {
+  const p = state.proposal ?? NO_PROPOSAL_EDITS
+  const set = (proposal: ProposalEdits): ReviewState => ({ ...state, proposal })
+  switch (action.type) {
+    case 'proposal_edit_line': {
+      const change: ProposalEdits['lines'][string] = {}
+      if (action.text !== undefined && action.text.trim()) change.text = action.text.trim().slice(0, 300)
+      if (action.price !== undefined) change.price = cleanMoney(action.price)
+      if (action.days !== undefined) change.days = cleanDays(action.days)
+      const extra = p.extra.find((x) => x.id === action.id)
+      if (extra) return set({ ...p, extra: p.extra.map((x) => (x.id === action.id ? { ...x, ...change } : x)) })
+      return set({ ...p, lines: { ...p.lines, [action.id]: { ...p.lines[action.id], ...change } } })
+    }
+    case 'proposal_remove_line':
+      if (p.extra.some((x) => x.id === action.id)) return set({ ...p, extra: p.extra.filter((x) => x.id !== action.id) })
+      return set({ ...p, removed: [...new Set([...p.removed, action.id])] })
+    case 'proposal_restore_line':
+      return set({ ...p, removed: p.removed.filter((id) => id !== action.id) })
+    case 'proposal_add_line':
+      if (!action.text.trim()) return state
+      return set({
+        ...p,
+        extra: [...p.extra, { id: newId('x'), text: action.text.trim().slice(0, 300), price: cleanMoney(action.price), days: cleanDays(action.days) }],
+      })
+    case 'proposal_reset':
+      return set(NO_PROPOSAL_EDITS)
+    default:
+      return null
+  }
+}
+
 export function reviewReducer(state: ReviewState, action: Action): ReviewState {
   const { review } = state
+  const proposal = proposalReducer(state, action)
+  if (proposal) return proposal
   switch (action.type) {
     case 'set_project_type':
       return withReview(state, { project_type: action.projectType })
@@ -322,5 +365,7 @@ export function reviewReducer(state: ReviewState, action: Action): ReviewState {
           },
         ],
       })
+    default:
+      return state // the proposal actions, handled above
   }
 }

@@ -12,7 +12,7 @@ from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 
-from . import auth, client_links, documents, google_auth, projects
+from . import auth, client_links, documents, google_auth, projects, proposals
 from .config import get_settings
 from .db import Database
 from .llm.provider import AdaptionProvider, LLMProvider
@@ -64,6 +64,9 @@ app.include_router(client_links.public_router)
 app.include_router(client_links.project_router)
 app.include_router(documents.owner_router)
 app.include_router(documents.public_router)
+app.include_router(proposals.rate_router)
+app.include_router(proposals.owner_router)
+app.include_router(proposals.public_router)
 
 
 def get_provider(request: Request) -> LLMProvider:

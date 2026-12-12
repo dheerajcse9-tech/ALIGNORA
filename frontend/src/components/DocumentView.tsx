@@ -1,9 +1,13 @@
 // FR-40: shows one document (client Project Scope Document or developer SRS). The same component is used in
 // the Documents tab, on the no-login share page (/d/:token) and for printing to PDF.
 // Text is rendered as plain text only (NFR-8): React escapes it, nothing is ever injected as HTML.
+import { Fragment } from 'react'
 import type { DocLine, DocModel, LineStatus } from '../lib/documents'
 import { TBC } from '../lib/brief'
 import { CheckIcon, QuestionIcon, UserIcon } from './icons'
+
+/** Requirement ids (FR-001, NFR-002) read best in a fixed-width font; words don't. */
+const ID = /^[A-Z]+-\d+$/
 
 const STATUS_STYLE: Record<LineStatus, { cls: string; Icon: typeof CheckIcon }> = {
   agreed: { cls: 'bg-ok-bg text-ok', Icon: CheckIcon },
@@ -91,30 +95,45 @@ export function DocumentView({ doc, id }: { doc: DocModel; id?: string }) {
               </ul>
             )
           return (
-            <div key={n} className="doc-table mt-3 overflow-x-auto rounded-lg border border-line">
-              <table className="w-full min-w-[36rem] border-collapse text-left text-[13px]">
-                <thead className="bg-canvas">
-                  <tr>
-                    {b.head.map((h) => (
-                      <th key={h} scope="col" className="border-b border-line px-3 py-2 font-semibold whitespace-nowrap">
-                        {h}
-                      </th>
+            <Fragment key={n}>
+              {/* phone: one small card per row, so no column (like the price) hides off-screen */}
+              <div className="mt-3 space-y-2 sm:hidden print:hidden">
+                {b.rows.map((r, i) => (
+                  <dl key={i} className="rounded-lg border border-line bg-white px-3 py-2 text-[13px]">
+                    {r.map((c, j) => (
+                      <div key={j} className={j === 0 ? 'font-semibold' : 'mt-1 flex gap-2'}>
+                        {j > 0 && <dt className="w-24 shrink-0 text-muted">{b.head[j]}</dt>}
+                        <dd className={ID.test(c) ? 'font-mono' : ''}>{c}</dd>
+                      </div>
                     ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {b.rows.map((r, i) => (
-                    <tr key={i} className="align-top odd:bg-white even:bg-canvas/50">
-                      {r.map((c, j) => (
-                        <td key={j} className={`border-b border-line px-3 py-2 ${j === 0 ? 'font-mono whitespace-nowrap' : ''}`}>
-                          {c}
-                        </td>
+                  </dl>
+                ))}
+              </div>
+              <div className="doc-table mt-3 hidden overflow-x-auto rounded-lg border border-line sm:block print:block">
+                <table className="w-full min-w-[36rem] border-collapse text-left text-[13px]">
+                  <thead className="bg-canvas">
+                    <tr>
+                      {b.head.map((h) => (
+                        <th key={h} scope="col" className="border-b border-line px-3 py-2 font-semibold whitespace-nowrap">
+                          {h}
+                        </th>
                       ))}
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody>
+                    {b.rows.map((r, i) => (
+                      <tr key={i} className="align-top odd:bg-white even:bg-canvas/50">
+                        {r.map((c, j) => (
+                          <td key={j} className={`border-b border-line px-3 py-2 ${j === 0 && ID.test(c) ? 'font-mono whitespace-nowrap' : ''}`}>
+                            {c}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </Fragment>
           )
         })}
       </div>

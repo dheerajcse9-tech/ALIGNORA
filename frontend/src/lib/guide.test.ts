@@ -139,12 +139,16 @@ describe('demo guide content stays true to the app (FR-34)', () => {
   it('marks planned work as coming later, never as available', () => {
     const all = FEATURE_GROUPS.flatMap((g) => g.features)
     const later = all.filter((f) => f.status === 'later').map((f) => f.name)
-    expect(later.some((n) => /signs off/.test(n))).toBe(true)
+    expect(later.some((n) => /short chat/.test(n))).toBe(true)
     expect(later.some((n) => /Teams/.test(n))).toBe(true)
     expect(later.some((n) => /WhatsApp/.test(n))).toBe(true)
     const available = all.filter((f) => f.status === 'available').map((f) => f.name)
     expect(available.some((n) => /WhatsApp|Teams/.test(n))).toBe(false)
     // Round 3 step 3 (FR-40) is built: the guide must say so
     expect(available.some((n) => /Scope Document.*SRS.*PDF/.test(n))).toBe(true)
+    // Round 3 step 4 (FR-41) is built: proposal, lock and change requests
+    expect(available.some((n) => /rate card/.test(n))).toBe(true)
+    expect(available.some((n) => /locked/.test(n))).toBe(true)
+    expect(available.some((n) => /change requests/.test(n))).toBe(true)
   })
 })
