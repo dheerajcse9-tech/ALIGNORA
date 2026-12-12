@@ -4,7 +4,7 @@
 // When logged in, every new review is saved to My work automatically.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router'
-import type { ProjectType, ReviewState } from './types'
+import type { DesignRef, ProjectType, ReviewState } from './types'
 import { ApiError, LIVE, reviewRequest, warmUp } from './lib/api'
 import { projects } from './lib/account'
 import { initialState, reviewReducer, type Action } from './state/reviewReducer'
@@ -85,7 +85,13 @@ function Pages() {
   const played = useRef<(() => void) | null>(null)
   const onPlayed = useCallback(() => played.current?.(), [])
 
-  const start = async (text: string, projectType: ProjectType | 'auto', parts?: RequestPart[], aidsOff?: string[]) => {
+  const start = async (
+    text: string,
+    projectType: ProjectType | 'auto',
+    parts?: RequestPart[],
+    aidsOff?: string[],
+    references?: DesignRef[],
+  ) => {
     setBusy(true)
     setError(null)
     setRun({ events: [], finished: false, cached: false, startedAt: Date.now() })
@@ -100,6 +106,7 @@ function Pages() {
         },
         parts,
         aidsOff,
+        references,
       )
       // A remembered review: show the steps recorded when it really ran.
       if (cached) setRun((r) => r && { ...r, cached: true, events: replayEvents(review.steps ?? []) })

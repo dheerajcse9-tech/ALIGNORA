@@ -1,4 +1,4 @@
-"""FR-37 Smart Intake: sentences remember their image, and "Read again with AI" is checked and private."""
+"""FR-37 Smart Intake: sentences remember their image, and "Understand with AI" is checked and private."""
 
 import base64
 import copy
@@ -138,7 +138,7 @@ def test_empty_image_gives_empty_text_and_failure_falls_back(setup):
     assert client.post("/api/intake/read", json={"image": png()}).json()["text"] == ""
     fake.script["reader"] = [LLMError("model-a: HTTP 500"), "```\nhello there\n```"]
     r = client.post("/api/intake/read", json={"image": png()})
-    assert r.json() == {"text": "hello there", "model": main.settings.model_c}
+    assert r.json() == {"text": "hello there", "model": main.settings.model_c, "kind": "message", "design": None}
     fake.script["reader"] = LLMError("down")
     r = client.post("/api/intake/read", json={"image": png()})
     assert r.status_code == 503 and "type or correct the text yourself" in r.json()["detail"]

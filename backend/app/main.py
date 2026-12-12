@@ -111,7 +111,8 @@ def _validate(body: ReviewRequest) -> str:
 
 def _cache_key(body: ReviewRequest) -> str:
     off = ",".join(sorted({w.lower() for w in body.aids_off}))
-    return hashlib.sha256(f"{off}\n{_text_key(body)}".encode()).hexdigest()
+    examples = json.dumps([r.model_dump() for r in body.references], sort_keys=True, ensure_ascii=False)
+    return hashlib.sha256(f"{off}\n{examples}\n{_text_key(body)}".encode()).hexdigest()
 
 
 def _text_key(body: ReviewRequest) -> str:
@@ -160,7 +161,13 @@ async def review(body: ReviewRequest, request: Request, provider: LLMProvider = 
     check_rate_limit(client_ip(request))
     try:
         result = await run_review(
-            text, body.project_type, provider, settings, parts=_parts(body), aids_off=body.aids_off
+            text,
+            body.project_type,
+            provider,
+            settings,
+            parts=_parts(body),
+            aids_off=body.aids_off,
+            references=body.references,
         )
     except ValueError as e:
         raise HTTPException(400, NO_WORDS) from e
@@ -196,6 +203,7 @@ async def review_stream(
                     emit=lambda step: queue.put_nowait({"type": "step", "step": step.model_dump(mode="json")}),
                     parts=_parts(body),
                     aids_off=body.aids_off,
+                    references=body.references,
                 )
                 _remember(key, result)
             queue.put_nowait({"type": "result", "review": result.model_dump(mode="json")})

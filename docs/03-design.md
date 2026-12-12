@@ -211,9 +211,18 @@ Every new field has a default, so a project saved by an older version still open
   held in the page's memory only. Each is read in the browser by Tesseract.js (files in `public/ocr/`, copied at build by
   `scripts/copy-ocr.mjs`; small images are drawn bigger first), and the user checks its text. `ReviewRequest.parts`
   `[{label: "Image N" | null, text}]` (max 6) rebuilds `text`; `preprocess_parts` masks and splits each part on its own
-  and sets `Sentence.origin`; the client's message shows headings like “Image 2 · S4–S6”. “Read again with AI”:
+  and sets `Sentence.origin`; the client's message shows headings like “Image 2 · S4–S6”. “Understand with AI”:
   `POST /api/intake/read {image: base64}` (no login, 10 a minute, type from the first bytes, ≤ 5 MB) → a model that
-  can see images (`MODEL_A`, then `MODEL_C`) → `{text, model}`; nothing stored or logged.
+  can see images (`MODEL_A`, then `MODEL_C`) → `{text, model, kind, design}`; nothing stored or logged. The browser
+  first shrinks the image (JPEG, longest side ≤ 1600 px): Adaption refuses big images with a “rate limit” answer.
+  Design examples (12 Dec, `references.py`): the AI answers JSON `{kind: message|design, text, design: {what,
+  sections, style, elements}}` (plain text still works as a message). A design card is not a request part; it is sent
+  as `ReviewRequest.references [{label, what, sections, style, elements, words}]` (max 5, masked, in the cache key),
+  given to the extractor in a `<design_reference>` block after the client's text (“not the client's words, never
+  quote”), returned as `Review.references`. Code then makes a Confirmed point quoting a pointer (“like this”, “similar
+  to this”, “isi tarah”) Unclear and adds one question per example (basis `reference`, after the essential ones:
+  the look, the layout, up to 4 of its features, or everything). `looksLikeDesign` (mostly Capitalised labels and
+  prices, no “I / need / pls”) shows a hint to use “Understand with AI” on the device's read.
   Reading quality (12 Dec, `lib/ocrLayout.ts`): a photo (few pixels share one grey, `flatShare` < 0.25) is flattened
   (each pixel divided by its local background, dark parts turned around) and contrast-stretched; screenshots are only
   drawn bigger. `tidyLines` uses each line's and word's box: a wrapped bubble goes back on one line (small gap, same

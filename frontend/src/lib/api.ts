@@ -1,5 +1,5 @@
 // One place for every backend call. The UI never calls fetch() directly.
-import type { ProjectType, ReadingAid, Review, Step } from '../types'
+import type { DesignInfo, DesignRef, ProjectType, ReadingAid, Review, Step } from '../types'
 import { mockReview } from './mockReview'
 
 export const MAX_CHARS = 15000 // FR-1
@@ -59,17 +59,25 @@ export function validateRequest(text: string): string | null {
 }
 
 /**
- * FR-37 "Read again with AI": sends ONE image to the server, which asks a model that can see images to copy
+ * FR-37 "Understand with AI": sends ONE image to the server, which asks a model that can see images to copy
  * its text. Only on the user's request (the AI then sees the whole image); the server never stores it.
  */
-export async function readImageWithAi(image: string, name: string): Promise<string> {
-  if (!LIVE) throw new ApiError('Reading with AI needs the server, which is not connected in this preview.')
-  const res = await apiCall<{ text: string }>(
+/** FR-37: what the AI made of one image: a message's words, or a description of a design example. */
+export interface AiRead {
+  text: string
+  kind: 'message' | 'design'
+  design: DesignInfo | null
+}
+
+export async function readImageWithAi(image: string, name: string): Promise<AiRead> {
+  if (!LIVE) throw new ApiError('Understanding images needs the server, which is not connected in this preview.')
+  const res = await apiCall<{ text: string; kind?: string; design?: DesignInfo | null }>(
     '/api/intake/read',
     { method: 'POST', body: JSON.stringify({ image, name }) },
     60_000,
   )
-  return res.text
+  const design = res.kind === 'design' && res.design ? res.design : null
+  return { text: res.text, kind: design ? 'design' : 'message', design }
 }
 
 /** FR-38: the spelling hints for a request, worked out by code on the server (no AI). Empty in the preview. */
@@ -105,6 +113,7 @@ export async function reviewRequest(
   onEvent: (e: ReviewEvent) => void = () => {},
   parts?: { label: string | null; text: string }[], // FR-37: typed text + each image's checked text
   aidsOff: string[] = [], // FR-38: spelling hints the user switched off
+  references: DesignRef[] = [], // FR-37: design examples the client shared (the AI's description)
 ): Promise<Review> {
   const problem = validateRequest(text)
   if (problem) throw new ApiError(problem)
@@ -125,6 +134,7 @@ export async function reviewRequest(
         project_type: projectType,
         ...(parts?.length ? { parts } : {}),
         ...(aidsOff.length ? { aids_off: aidsOff } : {}),
+        ...(references.length ? { references } : {}),
       }),
       signal: AbortSignal.timeout(120_000),
     })

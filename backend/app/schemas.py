@@ -1,6 +1,6 @@
 """The data contract. Mirrors frontend/src/types.ts and docs/03-design.md: change them together."""
 
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, model_validator
 
@@ -129,7 +129,7 @@ class Conflict(BaseModel):
 QuestionKind = Literal["functional", "technical", "content", "planning"]
 # FR-33: where it comes from: the client's own (vague) words, two statements that disagree, a feature the client
 # asked for (a dependency of it), a decision every project of this type needs, or the freelancer
-QuestionBasis = Literal["client_words", "conflict", "feature", "project", "freelancer"]
+QuestionBasis = Literal["client_words", "conflict", "feature", "project", "freelancer", "reference"]
 
 
 class Question(BaseModel):
@@ -170,6 +170,26 @@ class Step(BaseModel):
     secs: float | None = None
 
 
+Short = Annotated[str, Field(max_length=160)]
+
+
+class DesignInfo(BaseModel):
+    """What an AI saw in a screenshot of a website, app or design the client shared as an example ("like this").
+    It is ALIGNORA's description, never the client's words: nothing in it can be quoted or Confirmed."""
+
+    what: str = Field(default="", max_length=200)  # "Home page of an online clothing store"
+    sections: list[Short] = Field(default_factory=list, max_length=12)  # top to bottom
+    style: list[Short] = Field(default_factory=list, max_length=8)  # colours, fonts, spacing, mood
+    elements: list[Short] = Field(default_factory=list, max_length=12)  # things a visitor can use
+    words: str = Field(default="", max_length=1500)  # main headings and labels read in it (not the client's words)
+
+
+class DesignRef(DesignInfo):
+    """A design example attached to a request: which image card it was."""
+
+    label: str = Field(pattern=r"^Image [1-5]$")
+
+
 class Review(BaseModel):
     project_type: ProjectType
     project_name: str
@@ -184,6 +204,7 @@ class Review(BaseModel):
     steps: list[Step] = Field(default_factory=list)  # FR-26: how this review was made
     conflicts: list[Conflict] = Field(default_factory=list)  # M1c: statements that can't both be true
     reading_aids: list[ReadingAid] = Field(default_factory=list)  # FR-38: spelling help given to the extractor
+    references: list[DesignRef] = Field(default_factory=list)  # FR-37: design examples the client shared (masked)
 
 
 class RequestPart(BaseModel):
@@ -201,6 +222,8 @@ class ReviewRequest(BaseModel):
     parts: list[RequestPart] = Field(default_factory=list, max_length=6)
     # FR-38: spelling hints the user switched off (lower case). The hints themselves are always worked out here.
     aids_off: list[str] = Field(default_factory=list, max_length=100)
+    # FR-37: screenshots of a website, app or design the client shared as an example, as the AI described them.
+    references: list[DesignRef] = Field(default_factory=list, max_length=5)
 
     @model_validator(mode="after")
     def _join_parts(self) -> "ReviewRequest":

@@ -1,8 +1,8 @@
 // FR-37: the images added on /new, held in this page's memory only (never in storage). Each one is read in the
-// browser as soon as it is added; "Read again with AI" sends one image to the server on the user's request.
+// browser as soon as it is added; "Understand with AI" sends one image to the server on the user's request.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ApiError, readImageWithAi } from './api'
-import { checkImage, cleanRead, fileToBase64, readNote, type IntakeImage } from './intake'
+import { checkImage, cleanRead, fileToBase64, readNote, shrinkForAi, type IntakeImage } from './intake'
 import { readInBrowser } from './ocr'
 
 export interface ImageIntakeApi {
@@ -12,6 +12,7 @@ export interface ImageIntakeApi {
   setText: (id: string, text: string) => void
   remove: (id: string) => void
   readWithAi: (id: string) => Promise<void>
+  setKind: (id: string, kind: IntakeImage['kind']) => void
 }
 
 let nextId = 0
@@ -48,7 +49,7 @@ export function useImageIntake(): ImageIntakeApi {
         const url = URL.createObjectURL(file)
         urls.current.add(url)
         files.current.set(id, file)
-        added.push({ id, name: file.name || 'Pasted image', url, status: 'reading', progress: 0, text: '', confidence: null, readBy: null, note: null })
+        added.push({ id, name: file.name || 'Pasted image', url, status: 'reading', progress: 0, text: '', confidence: null, readBy: null, note: null, kind: 'message', design: null })
       }
       setErrors(problems)
       if (!added.length) return
@@ -63,7 +64,7 @@ export function useImageIntake(): ImageIntakeApi {
             patch(img.id, {
               status: 'failed',
               readBy: null,
-              note: 'This image could not be read on your device. Try “Read again with AI”, type its text, or remove it.',
+              note: 'This image could not be read on your device. Try “Understand with AI”, type its text, or remove it.',
             }),
           )
       }
@@ -90,9 +91,19 @@ export function useImageIntake(): ImageIntakeApi {
       if (!file) return
       patch(id, { status: 'reading', progress: 0, note: null })
       try {
-        const text = cleanRead(await readImageWithAi(await fileToBase64(file), file.name))
+        const read = await readImageWithAi(await fileToBase64(await shrinkForAi(file)), file.name)
+        const text = cleanRead(read.text)
         if (!files.current.has(id)) return
-        patch(id, { status: 'done', progress: 1, text, confidence: null, readBy: 'ai', note: readNote(text, null, 'ai') })
+        patch(id, {
+          status: 'done',
+          progress: 1,
+          text,
+          confidence: null,
+          readBy: 'ai',
+          kind: read.kind,
+          design: read.design,
+          note: read.kind === 'design' ? null : readNote(text, null, 'ai'),
+        })
       } catch (e) {
         patch(id, { status: 'done', note: e instanceof ApiError ? e.message : 'The AI could not read this image. Please try again.' })
       }
@@ -101,8 +112,9 @@ export function useImageIntake(): ImageIntakeApi {
   )
 
   const setText = useCallback((id: string, text: string) => patch(id, { text }), [patch])
+  const setKind = useCallback((id: string, kind: IntakeImage['kind']) => patch(id, { kind }), [patch])
 
-  return { images, errors, add, setText, remove, readWithAi }
+  return { images, errors, add, setText, remove, readWithAi, setKind }
 }
 
 /** Image files in a paste or drop (anything else is left alone, so pasting text still works). */

@@ -1,7 +1,8 @@
 // FR-2 + FR-12: the original request, numbered S1..Sn, always visible.
 // Quotes are highlighted; the selected item's words get a strong outline (Evidence Lock).
 import { Fragment, useEffect, useRef } from 'react'
-import type { Conflict, Item, ReadingAid, Sentence } from '../types'
+import type { Conflict, DesignRef, Item, ReadingAid, Sentence } from '../types'
+import { DesignCard } from './ImageIntake'
 import { ReadingAidList } from './SpellingHelp'
 import { segmentSentence } from '../lib/evidence'
 import { sourceGroups } from '../lib/intake'
@@ -22,9 +23,10 @@ interface Props {
   onNew?: () => void
   conflicts?: Conflict[]
   aids?: ReadingAid[]
+  references?: DesignRef[] // FR-37: design examples the client shared, as the AI described them
 }
 
-export function OriginalRequest({ sentences, items, selectedId, onSelect, showEvidence, onNew, conflicts = [], aids = [] }: Props) {
+export function OriginalRequest({ sentences, items, selectedId, onSelect, showEvidence, onNew, conflicts = [], aids = [], references = [] }: Props) {
   const selectedRef = useRef<HTMLElement | null>(null)
 
   useEffect(() => {
@@ -128,6 +130,16 @@ export function OriginalRequest({ sentences, items, selectedId, onSelect, showEv
           )
         })}
       </ol>
+      {references.length > 0 && (
+        <section aria-labelledby="examples-heading" className="mt-5 border-t border-line pt-4">
+          <h3 id="examples-heading" className="flex items-center gap-1.5 text-sm font-semibold">
+            <ImageIcon width={15} height={15} className="text-muted" /> Examples the client shared
+          </h3>
+          {references.map((r) => (
+            <DesignCard key={r.label} label={r.label} design={r} compact />
+          ))}
+        </section>
+      )}
       <ReadingAidList aids={aids} />
       <p className="mt-6 flex items-center gap-1.5 border-t border-line pt-4 text-xs text-muted">
         <ShieldIcon width={14} height={14} />

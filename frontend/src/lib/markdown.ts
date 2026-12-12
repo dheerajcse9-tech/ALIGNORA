@@ -73,6 +73,19 @@ export function briefToMarkdown(state: ReviewState): string {
     lines.push('')
   }
 
+  // FR-37: design examples the client shared. The AI's description, marked as such: never the client's words.
+  const examples = review.references ?? []
+  if (examples.length > 0) {
+    lines.push('## Examples the client shared')
+    for (const r of examples) {
+      lines.push(`- ${r.label}: ${r.what || 'a design example'} (ALIGNORA’s description of the picture, not the client’s words)`)
+      if (r.sections.length) lines.push(`  - Sections: ${r.sections.join('; ')}`)
+      if (r.style.length) lines.push(`  - Look: ${r.style.join('; ')}`)
+      if (r.elements.length) lines.push(`  - Things a visitor can use: ${r.elements.join('; ')}`)
+    }
+    lines.push('- Which parts the client wants is not settled yet: see the questions.', '')
+  }
+
   lines.push('## Original request')
   for (const s of review.sentences) lines.push(`> ${s.id}: ${s.text}`)
   lines.push('', '_Prepared with ALIGNORA: every confirmed point quotes the client’s own words._')

@@ -1,8 +1,11 @@
 // FR-37 Smart Intake: add screenshots or photos on /new. Each image is read in the browser first; the user checks
-// and corrects its text before anything is reviewed. "Read again with AI" sends one image to the server, only
+// and corrects its text before anything is reviewed. "Understand with AI" sends one image to the server, only
 // after a note that the AI then sees the whole image. Images live in this page's memory only, never in storage.
+// The AI also tells a design example (a website or app screenshot: "make it like this") apart from a message and
+// describes it; that description is shown as ALIGNORA's words, never the client's.
 import { useRef, useState } from 'react'
-import type { IntakeImage } from '../lib/intake'
+import { DESIGN_HINT, looksLikeDesign, type IntakeImage } from '../lib/intake'
+import type { DesignInfo } from '../types'
 import type { ImageIntakeApi } from '../lib/useImageIntake'
 import { AlertIcon, ImageIcon, SparkIcon, TrashIcon } from './icons'
 
@@ -35,8 +38,8 @@ export function ImageIntake({ api }: { api: ImageIntakeApi }) {
               Or add screenshots and photos
             </h3>
             <p className="text-xs text-muted">
-              Up to 5 PNG, JPEG or WebP images, 5 MB each. Drop them here, paste one, or pick files. They are read on
-              your device, and you check the text before anything is reviewed.
+              Up to 5 PNG, JPEG or WebP images, 5 MB each: chats, emails, notes, or a website the client wants yours to
+              look like. They are read on your device, and you check the text before anything is reviewed.
             </p>
           </div>
           <button
@@ -86,14 +89,18 @@ export function ImageIntake({ api }: { api: ImageIntakeApi }) {
 function ImageCard({ img, number, api }: { img: IntakeImage; number: number; api: ImageIntakeApi }) {
   const [asking, setAsking] = useState(false)
   const label = `Image ${number}`
+  const asDesign = img.kind === 'design' && img.design !== null
   const status =
     img.status === 'reading'
       ? `Reading… ${Math.round(img.progress * 100)}%`
       : img.status === 'failed'
         ? 'Could not read'
-        : img.readBy === 'ai'
-          ? 'Read by AI'
-          : 'Read on your device'
+        : asDesign
+          ? 'Design example · understood by AI'
+          : img.readBy === 'ai'
+            ? 'Read by AI'
+            : 'Read on your device'
+  const hint = img.status === 'done' && img.readBy === 'browser' && !img.note && looksLikeDesign(img.text)
 
   return (
     <li aria-label={label} className="rounded-xl border border-line bg-white p-3">
@@ -113,6 +120,11 @@ function ImageCard({ img, number, api }: { img: IntakeImage; number: number; api
               <AlertIcon width={14} height={14} className="mt-px shrink-0 text-warn" /> {img.note}
             </p>
           )}
+          {hint && (
+            <p className="mt-1.5 flex items-start gap-1 rounded-md bg-brand-50 px-2 py-1.5 text-xs text-ink">
+              <SparkIcon width={14} height={14} className="mt-px shrink-0 text-brand-600" /> {DESIGN_HINT}
+            </p>
+          )}
           <div className="mt-2 flex flex-wrap gap-2">
             <button
               type="button"
@@ -120,8 +132,17 @@ function ImageCard({ img, number, api }: { img: IntakeImage; number: number; api
               disabled={img.status === 'reading'}
               className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-brand-700 hover:bg-brand-50 disabled:opacity-50"
             >
-              <SparkIcon width={13} height={13} /> Read again with AI
+              <SparkIcon width={13} height={13} /> Understand with AI
             </button>
+            {img.design && (
+              <button
+                type="button"
+                onClick={() => api.setKind(img.id, asDesign ? 'message' : 'design')}
+                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-muted hover:bg-canvas hover:text-ink"
+              >
+                {asDesign ? 'Use its words as the client’s message instead' : 'Use it as a design example'}
+              </button>
+            )}
             <button
               type="button"
               onClick={() => api.remove(img.id)}
@@ -136,8 +157,9 @@ function ImageCard({ img, number, api }: { img: IntakeImage; number: number; api
         <div role="group" aria-label="Send this image to the AI?" className="mt-3 rounded-lg border border-brand-100 bg-brand-50 p-3 text-xs">
           <p>
             <strong>The AI will see the whole image</strong>, including any names, phone numbers or emails in it.
-            (Normally they are hidden before any AI reads the text.) The image is not stored. Use this for handwriting
-            or a photo the device could not read.
+            (Normally they are hidden before any AI reads the text.) The image is not stored. Use this for handwriting,
+            a photo the device could not read, or a screenshot of a website or app the client shared as an example:
+            the AI then describes what it shows.
           </p>
           <div className="mt-2 flex gap-2">
             <button
@@ -156,6 +178,10 @@ function ImageCard({ img, number, api }: { img: IntakeImage; number: number; api
           </div>
         </div>
       )}
+      {asDesign && img.design ? (
+        <DesignCard label={label} design={img.design} />
+      ) : (
+        <>
       <label className="mt-3 block text-xs font-semibold text-muted" htmlFor={`${img.id}-text`}>
         Text from {label.toLowerCase()}: check it and fix any mistakes
       </label>
@@ -171,6 +197,44 @@ function ImageCard({ img, number, api }: { img: IntakeImage; number: number; api
         placeholder={img.status === 'reading' ? 'Reading…' : 'Type what this image says'}
         className="mt-1 w-full resize-y rounded-lg border border-line bg-canvas/50 p-2.5 text-sm leading-relaxed outline-none focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-100 disabled:opacity-60"
       />
+        </>
+      )}
     </li>
+  )
+}
+
+/** The AI's description of a design example. Shown as ALIGNORA's words: it is never quoted or Confirmed. */
+export function DesignCard({ label, design, compact = false }: { label: string; design: DesignInfo; compact?: boolean }) {
+  const rows: [string, string[]][] = [
+    ['Sections, top to bottom', design.sections],
+    ['Look', design.style],
+    ['Things a visitor can use', design.elements],
+  ]
+  return (
+    <div role="group" aria-label={`${label}: design example`} className={`${compact ? 'mt-2' : 'mt-3'} rounded-lg border border-brand-100 bg-brand-50/60 p-3 text-xs`}>
+      <p className="font-semibold text-ink">
+        {compact ? `${label} · ` : ''}Design example · {design.what || 'a design the client shared'}
+      </p>
+      <p className="mt-0.5 text-muted">
+        ALIGNORA’s description of the picture, not the client’s words. It helps the review understand “like this”;
+        nothing in it is marked Confirmed, and the client is asked which parts they want.
+      </p>
+      <dl className="mt-2 space-y-1.5">
+        {rows
+          .filter(([, list]) => list.length > 0)
+          .map(([name, list]) => (
+            <div key={name}>
+              <dt className="font-semibold text-muted">{name}</dt>
+              <dd>
+                <ul className="mt-0.5 list-disc space-y-0.5 pl-4 text-ink">
+                  {list.map((x) => (
+                    <li key={x}>{x}</li>
+                  ))}
+                </ul>
+              </dd>
+            </div>
+          ))}
+      </dl>
+    </div>
   )
 }

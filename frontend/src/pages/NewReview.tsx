@@ -2,11 +2,11 @@
 // /new?sample=cafe fills the box with a sample (the landing page's "Try an example", the demo guide's "Try it").
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import type { ProjectType, ReadingAid, Step } from '../types'
+import type { DesignRef, ProjectType, ReadingAid, Step } from '../types'
 import { AgentPipeline } from '../components/AgentPipeline'
 import { MAX_CHARS, spellingAids } from '../lib/api'
 import { SpellingHelp } from '../components/SpellingHelp'
-import { buildParts, checkIntake, joinParts, type RequestPart } from '../lib/intake'
+import { buildParts, buildReferences, checkIntake, joinParts, type RequestPart } from '../lib/intake'
 import { ImageIntake } from '../components/ImageIntake'
 import { imageFiles, useImageIntake } from '../lib/useImageIntake'
 import { countWords, findSample, sampleText, type LibrarySample } from '../lib/samples'
@@ -31,7 +31,13 @@ interface Props {
   run: ReviewRun | null // FR-26: the live steps of the review that is running
   onPlayed: () => void
   error: string | null
-  onSubmit: (text: string, projectType: ProjectType | 'auto', parts?: RequestPart[], aidsOff?: string[]) => void
+  onSubmit: (
+    text: string,
+    projectType: ProjectType | 'auto',
+    parts?: RequestPart[],
+    aidsOff?: string[],
+    references?: DesignRef[],
+  ) => void
 }
 
 export function NewReview({ busy, run, onPlayed, error, onSubmit }: Props) {
@@ -108,7 +114,7 @@ export function NewReview({ busy, run, onPlayed, error, onSubmit }: Props) {
   const submit = () => {
     setTouched(true)
     if (checkIntake(text, images)) return
-    if (images.length) onSubmit(joinParts(parts), projectType, parts, offNow)
+    if (images.length) onSubmit(joinParts(parts), projectType, parts, offNow, buildReferences(images))
     else onSubmit(text, projectType, undefined, offNow)
   }
 

@@ -1,6 +1,6 @@
 // FR-37 Smart Intake: the rules for adding screenshots and photos, kept as plain functions so they can be tested.
 // The images themselves stay in the page's memory only: never saved in the browser's storage or on the server.
-import type { Sentence } from '../types'
+import type { DesignInfo, DesignRef, Sentence } from '../types'
 import { MAX_CHARS } from './api'
 
 export const MAX_IMAGES = 5
@@ -25,6 +25,10 @@ export interface IntakeImage {
   confidence: number | null // the browser reader's own score; null for the AI or a failed read
   readBy: 'browser' | 'ai' | null
   note: string | null // a clear message about this image (blank, hard to read, failed)
+  // What the image is: the client's words ('message'), or a website / app / design shown as an example ('design').
+  // Only the AI can tell a design example apart and describe it; the browser reader always gives 'message'.
+  kind: 'message' | 'design'
+  design: DesignInfo | null // the AI's description of a design example: ALIGNORA's words, never the client's
 }
 
 /** Why a file can't be added, or null when it can. `count` = images already added. */
@@ -56,9 +60,9 @@ export function readNote(
   if (!text.trim())
     return readBy === 'ai'
       ? 'The AI found no text in this image. Type what it says, or remove it.'
-      : 'No text found. It may be blurry, too small or a photo without words. Try “Read again with AI”, type the text, or remove it.'
+      : 'No text found. It may be blurry, too small or a photo without words. Try “Understand with AI”, type the text, or remove it.'
   if (readBy === 'browser' && confidence !== null && confidence < LOW_CONFIDENCE)
-    return 'Hard to read: some words may be wrong. Check the text below, or try “Read again with AI”.'
+    return 'Hard to read: some words may be wrong. Check the text below, or try “Understand with AI”.'
   // The reader on the device has no “₹” sign: it shows another currency or drops it. Never replaced by code: a guess.
   if (readBy === 'browser' && (moneyDoubt || /[£€¥]/.test(text)))
     return 'Check the money amounts: the reader on your device can’t see “₹”, so it may be missing or shown as another sign.'
@@ -69,14 +73,40 @@ export function readNote(
  * The request as parts, in order: the typed message first (if any), then each image that has text.
  * An image keeps its card number ("Image 2") even when an earlier image is empty, so labels match the cards.
  */
-export function buildParts(typed: string, images: Pick<IntakeImage, 'text'>[]): RequestPart[] {
+export function buildParts(typed: string, images: Pick<IntakeImage, 'text' | 'kind'>[]): RequestPart[] {
   const parts: RequestPart[] = []
   if (typed.trim()) parts.push({ label: null, text: typed })
   images.forEach((img, n) => {
-    if (img.text.trim()) parts.push({ label: `Image ${n + 1}`, text: img.text })
+    // A design example's words are the example's (“SUMMER SALE”), not the client's: never part of the message.
+    if (img.kind !== 'design' && img.text.trim()) parts.push({ label: `Image ${n + 1}`, text: img.text })
   })
   return parts
 }
+
+/** The design examples the client shared, with their card numbers, as the AI described them. */
+export function buildReferences(images: Pick<IntakeImage, 'kind' | 'design'>[]): DesignRef[] {
+  const refs: DesignRef[] = []
+  images.forEach((img, n) => {
+    if (img.kind === 'design' && img.design) refs.push({ ...img.design, label: `Image ${n + 1}` })
+  })
+  return refs
+}
+
+/**
+ * True when the text read on the device looks like a website or app screen, not a message: mostly Capitalised
+ * labels, menu words and prices (“New In Women Men Sale Cart (2) 1,499”), and none of the words people write in a
+ * message (“I need”, “my”, “pls”). Then the card suggests “Understand with AI”. Only a hint: the AI decides.
+ */
+export function looksLikeDesign(text: string): boolean {
+  const words = text.match(/[\p{L}\p{N}][\p{L}\p{N}'’.,%₹()-]*/gu) ?? []
+  if (words.length < 12) return false
+  const labels = words.filter((w) => /^[\p{Lu}\p{N}(₹]/u.test(w)).length / words.length
+  const personal = (text.match(/\b(i|i'm|i’m|we|my|me|need|want|please|pls|chahiye|hai|kya|can you)\b/gi) ?? []).length
+  return labels >= 0.45 && personal < 2
+}
+
+export const DESIGN_HINT =
+  'This looks like a screenshot of a website or app. If the client shared it as an example (“make it like this”), use “Understand with AI” so the review knows what it shows.'
 
 /** All parts as one text, the way the server joins them (used for the length limit and older code paths). */
 export function joinParts(parts: RequestPart[]): string {
@@ -87,6 +117,8 @@ export function joinParts(parts: RequestPart[]): string {
 export function checkIntake(typed: string, images: IntakeImage[]): string | null {
   if (images.some((i) => i.status === 'reading')) return 'Wait a moment: the images are still being read.'
   const parts = buildParts(typed, images)
+  if (!parts.length && images.some((i) => i.kind === 'design'))
+    return 'Add what the client wrote about the example, even just “make it like this”. The example alone is not the client’s words.'
   if (!parts.length)
     return images.length
       ? 'No text to review yet. Type what the images say, or paste the client’s message.'
@@ -119,7 +151,40 @@ export function sentenceLabel(sentences: Sentence[], id: string): string {
   return origin ? `${origin} · ${id}` : id
 }
 
-/** The file as base64 (no "data:" prefix), for “Read again with AI”. */
+/** The AI refuses large images (it answers “rate limit”, checked 12 Dec): send at most 1600 px on the long side. */
+export const AI_MAX_SIDE = 1600
+
+/** The size an image is sent to the AI at: never bigger than it is, longest side at most AI_MAX_SIDE. */
+export function aiSize(width: number, height: number): { width: number; height: number } {
+  const scale = Math.min(1, AI_MAX_SIDE / Math.max(width, height, 1))
+  return { width: Math.max(1, Math.round(width * scale)), height: Math.max(1, Math.round(height * scale)) }
+}
+
+/**
+ * A smaller copy for “Understand with AI”: a JPEG with the longest side at most 1600 px (a 440 KB screenshot
+ * becomes about 70 KB; text stays sharp). The user's file is never changed; if anything fails, the file is sent.
+ */
+export async function shrinkForAi(file: Blob): Promise<Blob> {
+  try {
+    if (typeof OffscreenCanvas === 'undefined') return file
+    const bitmap = await createImageBitmap(file)
+    const { width, height } = aiSize(bitmap.width, bitmap.height)
+    const canvas = new OffscreenCanvas(width, height)
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return file
+    ctx.fillStyle = '#fff' // JPEG has no see-through parts
+    ctx.fillRect(0, 0, width, height)
+    ctx.imageSmoothingQuality = 'high'
+    ctx.drawImage(bitmap, 0, 0, width, height)
+    bitmap.close()
+    const small = await canvas.convertToBlob({ type: 'image/jpeg', quality: 0.85 })
+    return small.size < file.size ? small : file
+  } catch {
+    return file
+  }
+}
+
+/** The file as base64 (no "data:" prefix), for “Understand with AI”. */
 export function fileToBase64(file: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader()

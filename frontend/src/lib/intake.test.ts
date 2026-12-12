@@ -7,6 +7,9 @@ import {
   cleanRead,
   joinParts,
   readNote,
+  aiSize,
+  buildReferences,
+  looksLikeDesign,
   sentenceLabel,
   sourceGroups,
   type IntakeImage,
@@ -23,6 +26,8 @@ const img = (text: string, status: IntakeImage['status'] = 'done'): IntakeImage 
   confidence: 90,
   readBy: 'browser',
   note: null,
+  kind: 'message',
+  design: null,
 })
 
 describe('checkImage', () => {
@@ -44,7 +49,7 @@ describe('reading results', () => {
   })
 
   it('gives a clear message for a blank or hard-to-read image, none for a clear one', () => {
-    expect(readNote('', 0, 'browser')).toMatch(/No text found.*Read again with AI/)
+    expect(readNote('', 0, 'browser')).toMatch(/No text found.*Understand with AI/)
     expect(readNote('  ', null, 'ai')).toMatch(/AI found no text/)
     expect(readNote('Need a shop', 35, 'browser')).toMatch(/Hard to read/)
     expect(readNote('Need a shop', 92, 'browser')).toBeNull()
@@ -88,5 +93,48 @@ describe('where each sentence came from', () => {
     expect(sourceGroups(sentences).map((g) => g.label)).toEqual(['Typed message · S1', 'Image 1 · S2–S3', 'Image 2 · S4'])
     expect(sentenceLabel(sentences, 'S4')).toBe('Image 2 · S4')
     expect(sentenceLabel(sentences, 'S1')).toBe('S1')
+  })
+})
+
+describe('design examples (a website or app the client wants theirs to look like)', () => {
+  const design = { what: 'Home page of a clothing store', sections: ['Top menu'], style: ['White and orange'], elements: ['Search'], words: 'SUMMER SALE' }
+  const example: IntakeImage = { ...img('SUMMER SALE\nShop now'), readBy: 'ai', kind: 'design', design }
+
+  it('never puts the example’s words into the client’s message, but sends it as a reference with its card number', () => {
+    expect(buildParts('Make my site like this', [img('Need a shop'), example])).toEqual([
+      { label: null, text: 'Make my site like this' },
+      { label: 'Image 1', text: 'Need a shop' },
+    ])
+    expect(buildReferences([img('Need a shop'), example])).toEqual([{ ...design, label: 'Image 2' }])
+    // switched back to a message: its words are the client's again, and it is no longer a reference
+    const asMessage = { ...example, kind: 'message' as const }
+    expect(buildParts('', [asMessage])).toEqual([{ label: 'Image 1', text: 'SUMMER SALE\nShop now' }])
+    expect(buildReferences([asMessage])).toEqual([])
+  })
+
+  it('needs some words from the client besides the example', () => {
+    expect(checkIntake('', [example])).toMatch(/what the client wrote about the example/)
+    expect(checkIntake('make it like this', [example])).toBeNull()
+  })
+
+  it('suggests “Understand with AI” for text that looks like a website screen, not for a chat', () => {
+    // what the device really read from a shop's home page, and from two chat screenshots (12 Dec)
+    const shop =
+      'LOOMHOUSE Newin Women Men Sale Account Cart (2)\nSummer Collection\nLight cotton for warm days. Up to 40% off.\nBest sellers\nAl Dresses Kutas Under 999\nLinen Dress Cotton Kurta Printed Top Wide Pants 1,499 899 699 1,199\nFree shipping above 999 Subscribe to our newsletter WhatsApp us'
+    expect(looksLikeDesign(shop)).toBe(true)
+    expect(looksLikeDesign('Home\nShop\nNew Arrivals\nSale\nSearch\n₹1,299\nAdd to Cart\nSign In\nOrders\nHelp\nContact Us\nTrack Order')).toBe(true)
+    const chat =
+      'Priya (client)\nHil I need a website for my bakery\nCustomers should order cakes online and pay by UPI\n14tam\nBudget is around £25,000\nCall me on 98765 43210 for details'
+    expect(looksLikeDesign(chat)).toBe(false)
+    expect(looksLikeDesign('Hi! I need a website for my bakery\nCustomers should order cakes online and pay by UPI\nBudget is around 25,000\nNeed it before Diwali pls, call 98765 43210')).toBe(false)
+    expect(looksLikeDesign('Home\nShop')).toBe(false) // too little to tell
+  })
+})
+
+describe('images sent to the AI are made smaller', () => {
+  it('keeps the shape, never enlarges, and caps the long side at 1600 px', () => {
+    expect(aiSize(1280, 860)).toEqual({ width: 1280, height: 860 })
+    expect(aiSize(2560, 1720)).toEqual({ width: 1600, height: 1075 })
+    expect(aiSize(1080, 2400)).toEqual({ width: 720, height: 1600 }) // a tall phone screenshot
   })
 })

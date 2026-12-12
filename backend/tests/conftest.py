@@ -60,7 +60,7 @@ class FakeProvider:
         return answer if isinstance(answer, str) else json.dumps(answer)
 
     async def read_image(self, model, instructions, image_b64, mime, max_tokens):
-        """FR-37: the scripted reply for "Read again with AI"; records the call without the image itself."""
+        """FR-37: the scripted reply for "Understand with AI"; records the call without the image itself."""
         self.calls.append({"agent": "reader", "model": model, "mime": mime, "chars": len(image_b64)})
         answer = self.script["reader"]
         if isinstance(answer, list):

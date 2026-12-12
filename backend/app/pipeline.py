@@ -11,6 +11,7 @@ import logging
 import re
 import time
 
+from . import references as refs_mod
 from .agents import extractor, verifier
 from .agents import questions as clarifier
 from .agents.brief import build_deliverables, build_summary
@@ -26,7 +27,7 @@ from .llm.provider import LLMError, LLMProvider, call_json
 from .preprocess import numbered, preprocess, preprocess_parts
 from .referee import check_quote
 from .rules import apply_vague_rules
-from .schemas import Conflict, Item, ProjectType, Review, Sentence
+from .schemas import Conflict, DesignRef, Item, ProjectType, Review, Sentence
 from .spelling import aid_block, find_aids
 from .steps import Emit, Tracker, plural
 
@@ -81,7 +82,11 @@ def _order(items: list[Item], sentences: list[Sentence]) -> list[Item]:
 
 
 def partial_review(
-    sentences: list[Sentence], project_type: ProjectType | str, text: str, track: Tracker | None = None
+    sentences: list[Sentence],
+    project_type: ProjectType | str,
+    text: str,
+    track: Tracker | None = None,
+    references: list[DesignRef] | None = None,
 ) -> Review:
     track = track or Tracker()
     ptype = project_type if project_type in VALID_TYPES else guess_project_type(text)
@@ -95,6 +100,7 @@ def partial_review(
     track.end("gaps", gaps_detail(items, conflicts))
     track.skip("checker", "AI unavailable right now")
     questions = clarifier.build_questions(items, [], conflicts, ptype, sentences)
+    questions = refs_mod.add_reference_questions(questions, references or [], sentences)
     track.end("questions", f"{plural(len(questions), 'question')} from ready-made templates", "skipped")
     track.end("brief", "Built from the rules only · try again in a minute for the full review")
     return Review(
@@ -110,6 +116,7 @@ def partial_review(
         warnings=[PARTIAL_WARNING] + ([INSTRUCTION_WARNING] if flagged else []),
         instruction_sentences=flagged,
         steps=track.result(),
+        references=references or [],
     )
 
 
@@ -182,9 +189,11 @@ async def run_review(
     emit: Emit | None = None,
     parts: list[tuple[str | None, str]] | None = None,
     aids_off: list[str] | None = None,
+    references: list[DesignRef] | None = None,
 ) -> Review:
     """`emit` receives each step as it starts and ends (FR-26: the live "agents at work" view).
-    `parts` (FR-37): the typed text and each image's checked text, so sentences remember their image."""
+    `parts` (FR-37): the typed text and each image's checked text, so sentences remember their image.
+    `references` (FR-37): design examples the client shared, as an AI described them (never the client's words)."""
     start = time.perf_counter()
     track = Tracker(emit)
     track.start("privacy")
@@ -208,6 +217,7 @@ async def run_review(
 
     # FR-38: spelling help found by code; only a reading aid for the extractor, never a change to the words
     aids = find_aids(sentences, {w.lower() for w in aids_off or []})
+    examples = refs_mod.clean(references or [])
 
     # 1. Extractor (Model A, falls back to Model B)
     track.start("extractor", settings.model_a)
@@ -216,14 +226,14 @@ async def run_review(
             provider,
             [settings.model_a, settings.model_b],
             extractor.INSTRUCTIONS,
-            extractor.build_input(num) + aid_block(aids),
+            extractor.build_input(num) + refs_mod.reference_block(examples) + aid_block(aids),
             extractor.ExtractorOut,
             max_tokens=6000,  # room for the backup model's reasoning tokens
         )
     except LLMError as e:
         log.warning("extractor failed, returning partial result: %s", e)
         track.end("extractor", "AI unavailable right now · switched to a rule-based partial result", "failed")
-        partial = partial_review(sentences, project_type, num, track)
+        partial = partial_review(sentences, project_type, num, track, examples)
         partial.reading_aids = aids
         return partial
     track.end("extractor", f"Found {plural(len(ext.items), 'point')} with the client's words", model=used)
@@ -271,6 +281,7 @@ async def run_review(
 
     items = split_compound(items, sentences, new_id)  # M1b: one point per feature
     items = apply_vague_rules(items, sentences, new_id)
+    items = refs_mod.settle_pointers(items, examples)  # "like this" with an example attached is not settled
     items = infer_platform(items, ptype, new_id)
     if flagged:
         items = distrust(items, flagged)
@@ -355,6 +366,7 @@ async def run_review(
     name = " ".join(ext.project_name.split())[:60] or "New project"
     items = _order(items, sentences)
     questions = clarifier.build_questions(items, drafted, conflicts, ptype, sentences)
+    questions = refs_mod.add_reference_questions(questions, examples, sentences)
     deliverables = build_deliverables(deliverable_names, items)
     track.end(
         "brief",
@@ -374,6 +386,7 @@ async def run_review(
         instruction_sentences=flagged,
         steps=track.result(),
         reading_aids=aids,
+        references=examples,
     )
     log.info(
         "review done secs=%.1f sentences=%d items=%d rejected=%d",

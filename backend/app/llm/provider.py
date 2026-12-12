@@ -94,7 +94,7 @@ class AdaptionProvider:
             "type": "message",
             "role": "user",
             "content": [
-                {"type": "input_text", "text": "Copy the text in this image."},
+                {"type": "input_text", "text": "Look at this image and reply as the instructions say."},
                 {"type": "input_image", "image_url": f"data:{mime};base64,{image_b64}"},
             ],
         }

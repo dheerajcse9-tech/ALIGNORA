@@ -86,7 +86,7 @@ export interface Question {
 }
 
 export type QuestionKind = 'functional' | 'technical' | 'content' | 'planning'
-export type QuestionBasis = 'client_words' | 'conflict' | 'feature' | 'project' | 'freelancer'
+export type QuestionBasis = 'client_words' | 'conflict' | 'feature' | 'project' | 'freelancer' | 'reference'
 
 export interface ChecklistItem {
   id: string
@@ -161,6 +161,23 @@ export interface Review {
   steps?: Step[] // FR-26: how this review was made
   conflicts?: Conflict[] // M1c: older saved projects have none
   reading_aids?: ReadingAid[] // FR-38: spelling help given to the AI; older reviews have none
+  references?: DesignRef[] // FR-37: design examples the client shared, as the AI described them
+}
+
+/**
+ * FR-37: what an AI saw in a screenshot of a website, app or design the client shared as an example ("like this").
+ * ALIGNORA's description, never the client's words: nothing in it is quoted or Confirmed.
+ */
+export interface DesignInfo {
+  what: string
+  sections: string[]
+  style: string[]
+  elements: string[]
+  words: string // main headings read in the example (not the client's words)
+}
+
+export interface DesignRef extends DesignInfo {
+  label: string // "Image 2"
 }
 
 /** FR-38: a hint found by code ("webiste" → "website"). Never changes the client's words. */

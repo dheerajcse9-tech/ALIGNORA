@@ -356,3 +356,19 @@ describe('Conflict records (M1c)', () => {
     expect(briefToMarkdown(s)).not.toContain('Conflicting statements')
   })
 })
+
+describe('design examples in the copied brief (FR-37)', () => {
+  it('lists each example as ALIGNORA’s description, not the client’s words', () => {
+    const s = initialState({
+      ...mockReview(SAMPLES[0].text),
+      references: [
+        { label: 'Image 2', what: 'Home page of a clothing store', sections: ['Top menu'], style: ['White, orange accent'], elements: ['Search'], words: '' },
+      ],
+    })
+    const md = briefToMarkdown(s)
+    expect(md).toContain('## Examples the client shared')
+    expect(md).toContain('- Image 2: Home page of a clothing store (ALIGNORA’s description of the picture, not the client’s words)')
+    expect(md).toContain('  - Things a visitor can use: Search')
+    expect(briefToMarkdown(initialState(mockReview(SAMPLES[0].text)))).not.toContain('Examples the client shared')
+  })
+})
