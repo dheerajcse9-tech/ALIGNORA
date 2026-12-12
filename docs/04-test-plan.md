@@ -3,7 +3,7 @@
 Accuracy is our main selling point, so we measure it instead of claiming it.
 
 ## 1. Gold set (build on Day 1, grow over time)
-- `backend/tests/gold/` holds 12 requests (website, app, design, other; Hinglish, injection, contradiction, almost empty, long with contacts, clear budget and date). Each is one JSON file:
+- `backend/tests/gold/` holds 40 requests (since 12 Dec: 12 original + 28 made up, in 5 groups, keys written before any run and checked by the owner in `REVIEW-g13-g40.md`). The first 12 were (website, app, design, other; Hinglish, injection, contradiction, almost empty, long with contacts, clear budget and date). Each is one JSON file:
   ```json
   {"text": "...", "expected": {
      "confirmed": [{"category": "deliverable", "quote": "website for my café"}],
@@ -23,7 +23,7 @@ Accuracy is our main selling point, so we measure it instead of claiming it.
 | Missing recall | expected missing categories found ÷ expected | ≥ 90% |
 | False missing | categories marked missing that were actually stated | 0 |
 
-Save each run to `tests/results/YYYY-MM-DD-HHMM.md` (the script does it), so we can show improvement and use it for the Round 3 Accuracy Scorecard.
+Save each run to `tests/results/YYYY-MM-DD-HHMM.md` and `.json` (the script does it; a full run also writes `frontend/src/data/accuracy.json` for the public `/accuracy` page, FR-19), so we can show improvement and use it for the Round 3 Accuracy Scorecard.
 The run history and honest limits are in `backend/tests/results/README.md`; the key's format and every change to it are in `backend/tests/gold/README.md`.
 
 How the script decides (pure code, unit-tested in `test_eval.py`):

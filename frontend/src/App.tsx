@@ -21,6 +21,7 @@ import { SharedDocument } from './pages/SharedDocument'
 import { ProposalAccept } from './pages/ProposalAccept'
 import { Welcome } from './pages/Welcome'
 import { Guide } from './pages/Guide'
+import { Accuracy } from './pages/Accuracy'
 import { AuthProvider } from './components/AuthProvider'
 import { useAuth } from './state/auth'
 import { SiteFooter, SiteHeader } from './components/SiteHeader'
@@ -211,6 +212,7 @@ function Pages() {
         <Route path="/login" element={<Login onDone={afterLogin} />} />
         <Route path="/welcome" element={<Welcome />} />
         <Route path="/guide" element={<Guide />} />
+        <Route path="/accuracy" element={<Accuracy />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/p/:id" element={<ProjectPage />} />
         <Route path="/c/:token" element={<ClientForm />} />

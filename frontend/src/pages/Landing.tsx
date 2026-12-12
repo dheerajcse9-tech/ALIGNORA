@@ -145,6 +145,9 @@ export function Landing({ hasReview }: { hasReview: boolean }) {
                 Try an example
               </Link>
             </div>
+            <Link to="/accuracy" className="mt-4 mr-5 inline-block text-sm font-semibold text-brand-700 hover:underline">
+              How accurate is it? See the scorecard →
+            </Link>
             {hasReview && (
               <Link to="/review" className="mt-4 inline-block text-sm font-semibold text-brand-600 hover:underline">
                 Continue your last review →

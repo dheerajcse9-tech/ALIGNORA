@@ -264,6 +264,13 @@ Every new field has a default, so a project saved by an older version still open
   `original` and `translated`. `questionsToMarkdownIn` copies them with fixed lines from the chat's word list. The
   link gets `lang=` (`clientUrl`); the form translates question, options and fixed words, shows the English under
   each, and still sends the freelancer's own option words; `?chat=1&lang=…` starts the chat in that language.
+- **Accuracy Scorecard (FR-19, `tests/eval.py` `summary`, `lib/accuracy.ts`, `pages/Accuracy.tsx`):** 40 gold
+  requests (g01–g12 + 28 made up, `made_up: true`), each with a `group` (Websites & shops, Apps & software, Design &
+  video, Hinglish & mixed languages, Tricky messages). A full run writes `<date>.md`, `<date>.json` and
+  `frontend/src/data/accuracy.json` (overall metrics, per group, per case; case ids only, never request text). The
+  public page `/accuracy` (no login) imports that file at build time; `parseScorecard` checks its shape and the page
+  shows “No full run published yet” for the placeholder or a broken file. Percents round down, so 99.5% never shows
+  as 100%. Targets met or missed are shown in words and icons.
 - **Spelling help (FR-38, `spelling.py`, `SpellingHelp.tsx`):** `find_aids(sentences, off)` on the masked sentences →
   `ReadingAid {word, suggestion, kind: spelling|short|hinglish, sentence_ids}`. Short forms, Hinglish words and known
   misspellings come from fixed lists; other typos only when `pyspellchecker` finds a word one typing slip away

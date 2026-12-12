@@ -472,7 +472,7 @@ export const FEATURE_GROUPS: { title: string; features: Feature[] }[] = [
       { name: 'Google sign-in, and “Did you mean …@gmail.com?” at sign-up', status: 'available', note: 'The Google button shows once the site’s Google keys are set' },
       { name: 'Screenshots and photos of client chats as input (up to 5), read and understood by the AI; you check the text first', status: 'available', note: 'On New review; read on your device if the AI is busy' },
       { name: 'A screenshot of a website or app the client wants theirs “like”: the AI describes it, and the client is asked which parts they want', status: 'available', note: 'On New review: add the screenshot, then “Understand with AI”. Never counted as the client’s words' },
-      { name: 'Accuracy scorecard on 40 real requests', status: 'later', note: 'Today: 12 hand-checked requests' },
+      { name: 'Accuracy scorecard on 40 requests, public at /accuracy', status: 'partial', note: '40 requests and answer keys written; the page shows the first full run once the keys are checked' },
     ],
   },
 ]

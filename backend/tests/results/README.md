@@ -21,8 +21,9 @@ what each change did. Times include waiting for Adaption's shared rate limit (25
 | **2026-12-12-0951** | Spelling help keeps British spellings (“centre”) and trade words (“tech”); g09 now gets no hint | **All targets met**, the same as 2026-12-11-1917: quotes 100%, invented 0, vague-as-Confirmed 0, labels 100%, missing caught 100%, false missing 0, conflicts 2/2, false 0, precision 99%, recall 99%, median 9.3 s |
 
 ## Honest limits
-- 12 cases, written by the builder. Good for catching mistakes, too small to prove general accuracy.
-  The Round 3 Accuracy Scorecard (FR-19) grows this to 40 real requests labelled by other people.
+- Runs up to 12 Dec used 12 cases, written by the builder. Good for catching mistakes, too small to prove general
+  accuracy. From 12 Dec the set has 40 cases (FR-19): 28 more, made up by the builder and marked `made_up`, with
+  keys written before any run and checked by the owner. Still not real requests labelled by other people (see 07).
 - The AI's answers vary a little between runs even at temperature 0, so one run is a sample, not a guarantee.
   The code checks (quotes exist, contacts masked, Missing never invented) hold on every run.
 - Known disagreement: in “simple sa online store” the AI files “simple sa” under Style; the key says Features (scope).

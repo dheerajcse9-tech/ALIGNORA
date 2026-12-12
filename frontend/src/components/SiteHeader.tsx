@@ -87,6 +87,10 @@ export function SiteFooter() {
         <Link to="/guide" className="font-semibold text-brand-700 hover:underline">
           Hackathon Demo Guide
         </Link>
+        <span aria-hidden> · </span>
+        <Link to="/accuracy" className="font-semibold text-brand-700 hover:underline">
+          Accuracy scorecard
+        </Link>
       </p>
       <p className="mt-1">
         Free to use · no sign-up needed · phone numbers and emails are hidden before analysis · built for CodeAstra
