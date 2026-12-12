@@ -414,6 +414,7 @@ export const FEATURE_GROUPS: { title: string; features: Feature[] }[] = [
       { name: 'Vague words with tick-box options', status: 'available' },
       { name: 'Readiness percentage with the missing must-know decisions', status: 'available' },
       { name: 'Hinglish mode: Hinglish words understood; questions, client form and chat in Hinglish, Hindi or Telugu', status: 'available', note: '“Client’s language” on the Questions tab' },
+      { name: 'Date reader: a clear client deadline shows its calendar date, with a warning if it has passed or the content comes too close', status: 'available', note: 'On the deadline point; “before Diwali” or “ASAP” is never turned into a date' },
       { name: 'Project types', status: 'partial', note: 'Website, app, design and other; auto-detected, can be changed' },
     ],
   },

@@ -2,6 +2,7 @@
 // Meaning Picker (FR-14), Missing decisions (FR-5), the top question (FR-7) and how the review was made (FR-26).
 // Layout (FR-23): one summary card (verdict, counts, first question) → Confirmed → Unclear → Missing.
 // Calm by design: colour only as small dots and thin lines; the words always carry the meaning.
+import { useMemo } from 'react'
 import type { Item, Label, Review, ReviewState } from '../types'
 import type { Action } from '../state/reviewReducer'
 import { categoryLabel } from '../lib/categories'
@@ -11,6 +12,7 @@ import { AssumptionTag, EditableText, ReadinessRing, VerificationBadge } from '.
 import { PipelineStrip } from './PipelineStrip'
 import { ConflictsPanel } from './ConflictsPanel'
 import { AlertIcon, ArrowRightIcon, CheckIcon } from './icons'
+import { checkDeadline, fullDate, type DateCheck } from '../lib/dates'
 
 interface Props {
   state: ReviewState
@@ -157,8 +159,32 @@ function GroupHeader({ label, count }: { label: Label; count: number }) {
   )
 }
 
-function ItemRow({ item, selected, onSelect, dispatch, projectType, showEvidence }: {
+/** FR-44: the calendar date code read from a client-confirmed deadline, and its warnings (labels never change). */
+function DateLine({ check }: { check: DateCheck }) {
+  return (
+    <div className="mt-2 text-sm" data-testid="deadline-date">
+      <p className="text-ink">
+        <span className="font-semibold">{fullDate(check.date)}</span>
+        <span className="text-muted">
+          {check.relative ? ' · counted from today, read by code' : ' · read by code from the client’s words'}
+        </span>
+      </p>
+      {check.warnings.map((w) => (
+        <p key={w} className="mt-1 flex items-start gap-1.5 text-warn">
+          <AlertIcon width={14} height={14} className="mt-0.5 shrink-0" aria-hidden />
+          <span>
+            <span className="sr-only">Warning: </span>
+            {w}
+          </span>
+        </p>
+      ))}
+    </div>
+  )
+}
+
+function ItemRow({ item, selected, onSelect, dispatch, projectType, showEvidence, dateCheck }: {
   item: Item
+  dateCheck?: DateCheck | null
   selected: boolean
   showEvidence: boolean
   onSelect: () => void
@@ -236,6 +262,7 @@ function ItemRow({ item, selected, onSelect, dispatch, projectType, showEvidence
         </div>
       )}
 
+      {dateCheck && <DateLine check={dateCheck} />}
       {item.note && !(item.decision && item.answer) && <p className="mt-2 text-sm text-muted">{item.note}</p>}
       {showEvidence && item.quote && (
         <p className="mt-2 rounded-lg bg-canvas px-3 py-2 text-xs text-muted">
@@ -324,10 +351,12 @@ export function ReviewTab({ state, dispatch, selectedId, onSelect, onOpenQuestio
   const gaps = groups.missing.filter((i) => !i.decision)
   const followUps = groups.missing.filter((i) => i.decision)
   const counts = { confirmed: groups.confirmed.length, unclear: groups.unclear.length, missing: groups.missing.length }
+  const deadline = useMemo(() => checkDeadline(review), [review])
   const row = (item: Item) => (
     <ItemRow
       key={item.id}
       item={item}
+      dateCheck={deadline?.itemId === item.id ? deadline : null}
       selected={item.id === selectedId}
       onSelect={() => onSelect(item.id)}
       dispatch={dispatch}

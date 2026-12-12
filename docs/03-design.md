@@ -294,6 +294,15 @@ Every new field has a default, so a project saved by an older version still open
   409 “Sana changed this project after you opened it” (“You … in another tab”), and the page stops autosaving and
   offers Reload. Saves go one after another (a promise queue), so a page never clashes with itself. A status change
   carries no state and never clashes. Delete: the project's owner or the team's owner; members edit only.
+- **Date reader (FR-44, `lib/dates.ts`, `DateLine` in `ReviewTab.tsx`):** `readDate` reads “20 January”, “January 20th,
+  2027”, “20/01/2027” (day first, four-digit year only), “in 6 weeks”, “within a month”; without a year a day already
+  gone means next year; impossible dates (31 February) and vague ones (“before Diwali”, “ASAP”, “next week”) give
+  null. `checkDeadline(review)` takes the same point as the Plan tab (Confirmed, the client's, not a follow-up; an
+  accepted answer's words first) and returns its date and warnings: the date has passed; or a sentence where the
+  client hands something over (“I will send / share / provide…”, “bhej dunga”) has a readable date on or after the
+  deadline, or fewer than 10 working days before it (`CLOSE_DAYS`). The Review tab shows “Wed, 20 Jan 2027 · read by
+  code” and the warnings on that point; nothing changes a label, an item or Readiness. The Plan tab's `readDeadline`
+  now uses `readDate`, so it reads years too. No server change.
 - **Plans and payments (FR-43, `payments.py`, `lib/billing.ts`, `pages/Pricing.tsx`):** `make_gateway` gives a
   `RazorpayGateway` only when `RAZORPAY_KEY_ID` starts with `rzp_test_` and `RAZORPAY_KEY_SECRET` is set; a live key
   or none gives `NoGateway` (`available = False` with a reason), so nothing can be charged. `app.state.payments`;

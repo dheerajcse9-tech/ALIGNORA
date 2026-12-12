@@ -141,9 +141,9 @@ describe('demo guide content stays true to the app (FR-34)', () => {
     const later = all.filter((f) => f.status === 'later').map((f) => f.name)
     const available = all.filter((f) => f.status === 'available').map((f) => f.name)
     expect(available.some((n) => /short chat/.test(n))).toBe(true) // built in Round 3 (FR-39)
-    // 12 Dec (FR-24): emails are built; the date reader is not, so nothing may claim it
+    // 12 Dec (FR-24, FR-44): emails and the date reader are built
     expect(available.some((n) => /^Emails/.test(n))).toBe(true)
-    expect(available.some((n) => /date reader/i.test(n))).toBe(false)
+    expect(available.some((n) => /^Date reader/.test(n))).toBe(true)
     // 12 Dec (FR-43): plans and payments in Razorpay test mode are built
     expect(available.some((n) => /Razorpay in test mode/.test(n))).toBe(true)
     expect(later.every((n) => !/Teams|^Emails/.test(n))).toBe(true)

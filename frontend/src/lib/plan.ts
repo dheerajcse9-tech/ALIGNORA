@@ -7,6 +7,7 @@ import { isExcluded, statusOf, valueOf } from './documents'
 import { unitOf } from './proposal'
 import { BLOCKING_CATEGORIES, categoryLabel } from './categories'
 import { isSettled } from './readiness'
+import { readDate, workDaysBetween } from './dates'
 
 export type Method = PlanMethod
 export type { PlanEdits }
@@ -83,43 +84,12 @@ export function suggestMethod(review: Review): { method: Method; reasons: string
   }
 }
 
-// ---------- reading the client's deadline (code, narrow on purpose) ----------
-const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
-const NUM: Record<string, number> = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, eight: 8, ten: 10, twelve: 12 }
+// ---------- reading the client's deadline (code, narrow on purpose; FR-44 lives in dates.ts) ----------
+export { workDaysBetween }
 
 /** "by 20 January", "January 20", "in 6 weeks", "within a month" → a date. Anything vaguer → null (never guessed). */
 export function readDeadline(text: string, today: Date): Date | null {
-  const t = text.toLowerCase()
-  const rel = t.match(/\b(?:in|within|next)\s+(\d{1,3}|an?|one|two|three|four|five|six|eight|ten|twelve)\s+(day|week|month)s?\b/)
-  if (rel) {
-    const n = /^\d+$/.test(rel[1]) ? Number(rel[1]) : NUM[rel[1]]
-    const d = new Date(today)
-    if (rel[2] === 'day') d.setDate(d.getDate() + n)
-    else if (rel[2] === 'week') d.setDate(d.getDate() + 7 * n)
-    else d.setMonth(d.getMonth() + n)
-    return d
-  }
-  const m = `(${MONTHS.join('|')})[a-z]*\\.?`
-  const dayFirst = t.match(new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?${m}`))
-  const monthFirst = t.match(new RegExp(`\\b${m}\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b`))
-  const day = dayFirst ? Number(dayFirst[1]) : monthFirst ? Number(monthFirst[2]) : NaN
-  const month = MONTHS.indexOf((dayFirst ? dayFirst[2] : monthFirst?.[1]) ?? '')
-  if (!day || day > 31 || month < 0) return null
-  const d = new Date(today.getFullYear(), month, day)
-  if (d < new Date(today.getFullYear(), today.getMonth(), today.getDate())) d.setFullYear(d.getFullYear() + 1)
-  return d
-}
-
-/** Monday–Friday days after `from`, up to and including `to`. */
-export function workDaysBetween(from: Date, to: Date): number {
-  let n = 0
-  const d = new Date(from.getFullYear(), from.getMonth(), from.getDate())
-  const end = new Date(to.getFullYear(), to.getMonth(), to.getDate())
-  while (d < end && n < 2000) {
-    d.setDate(d.getDate() + 1)
-    if (d.getDay() !== 0 && d.getDay() !== 6) n++
-  }
-  return n
+  return readDate(text, today)?.date ?? null
 }
 
 /** The date after `days` working days from `from`. */
