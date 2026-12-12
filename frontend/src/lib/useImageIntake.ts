@@ -55,9 +55,9 @@ export function useImageIntake(): ImageIntakeApi {
       setImages((all) => [...all, ...added])
       for (const img of added) {
         readInBrowser(files.current.get(img.id)!, (p) => patch(img.id, { progress: p }))
-          .then(({ text, confidence }) => {
+          .then(({ text, confidence, moneyDoubt }) => {
             const clean = cleanRead(text)
-            patch(img.id, { status: 'done', progress: 1, text: clean, confidence, readBy: 'browser', note: readNote(clean, confidence, 'browser') })
+            patch(img.id, { status: 'done', progress: 1, text: clean, confidence, readBy: 'browser', note: readNote(clean, confidence, 'browser', moneyDoubt) })
           })
           .catch(() =>
             patch(img.id, {

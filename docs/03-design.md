@@ -214,6 +214,13 @@ Every new field has a default, so a project saved by an older version still open
   and sets `Sentence.origin`; the client's message shows headings like “Image 2 · S4–S6”. “Read again with AI”:
   `POST /api/intake/read {image: base64}` (no login, 10 a minute, type from the first bytes, ≤ 5 MB) → a model that
   can see images (`MODEL_A`, then `MODEL_C`) → `{text, model}`; nothing stored or logged.
+  Reading quality (12 Dec, `lib/ocrLayout.ts`): a photo (few pixels share one grey, `flatShare` < 0.25) is flattened
+  (each pixel divided by its local background, dark parts turned around) and contrast-stretched; screenshots are only
+  drawn bigger. `tidyLines` uses each line's and word's box: a wrapped bubble goes back on one line (small gap, same
+  left edge), a message time printed smaller than the words (with am/pm and ticks) is dropped and ends the bubble,
+  the status bar and lone app labels ("online", "Today", "Message") are left out, tall emoji marks after a finished
+  sentence are dropped, a lone "|" is read as "I". `moneyDoubt` warns when an amount may have lost its "₹".
+  Benchmark: `frontend/scripts/ocr-bench/`.
 - **Spelling help (FR-38, `spelling.py`, `SpellingHelp.tsx`):** `find_aids(sentences, off)` on the masked sentences →
   `ReadingAid {word, suggestion, kind: spelling|short|hinglish, sentence_ids}`. Short forms, Hinglish words and known
   misspellings come from fixed lists; other typos only when `pyspellchecker` finds a word one typing slip away

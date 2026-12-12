@@ -47,16 +47,21 @@ export function cleanRead(text: string): string {
 }
 
 /** The message shown under an image once it has been read. */
-export function readNote(text: string, confidence: number | null, readBy: IntakeImage['readBy']): string | null {
+export function readNote(
+  text: string,
+  confidence: number | null,
+  readBy: IntakeImage['readBy'],
+  moneyDoubt = false,
+): string | null {
   if (!text.trim())
     return readBy === 'ai'
       ? 'The AI found no text in this image. Type what it says, or remove it.'
       : 'No text found. It may be blurry, too small or a photo without words. Try “Read again with AI”, type the text, or remove it.'
   if (readBy === 'browser' && confidence !== null && confidence < LOW_CONFIDENCE)
     return 'Hard to read: some words may be wrong. Check the text below, or try “Read again with AI”.'
-  // The reader on the device has no “₹” sign and shows another currency instead. Never replaced by code: a guess.
-  if (readBy === 'browser' && /[£€¥]/.test(text))
-    return 'Check the money amounts: the reader on your device can’t see “₹” and may show “£”, “€” or “¥” instead.'
+  // The reader on the device has no “₹” sign: it shows another currency or drops it. Never replaced by code: a guess.
+  if (readBy === 'browser' && (moneyDoubt || /[£€¥]/.test(text)))
+    return 'Check the money amounts: the reader on your device can’t see “₹”, so it may be missing or shown as another sign.'
   return null
 }
 

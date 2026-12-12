@@ -36,6 +36,12 @@ How the script decides (pure code, unit-tested in `test_eval.py`):
 Before it (2026-12-08 12:25, after atomic extraction and conflict records): the same numbers, median 7.6 s.
 Before M1b (11:58): the same, with label accuracy 97% and no conflict metrics. A later run (13:10, after widening two conflict rules) missed one target: false missing 1 (g12: the AI filed the fest date “on 20 February” as content, not deadline; AI variation, see the results README). M2 changes no extraction, so it needs no new run. All runs: backend/tests/results/README.md.
 
+**Image reading (FR-37), `frontend/scripts/ocr-bench/`:** 11 made-up images with known text (WhatsApp light and dark,
+Instagram-style, small desktop crop, email, notes, a forwarded compressed screenshot, four photos of screens or paper).
+Before (12 Dec): words read 91.8% · junk in the text 18.2% · messages kept whole 29% (hard photo 59%, dark-mode photo 79%).
+After the photo clean-up and the layout rules: words 97.7% · junk 6.4% · whole 76% (hard photo 90%, dark-mode photo 98%).
+Still weak: “₹” (the reader has no such sign: a warning asks to check amounts) and strongly tilted photos.
+
 ## 3. Unit tests (pytest, no LLM calls, fast)
 - preprocess: sentence splitting, contact masking (phones, emails), emoji, Hinglish.
 - referee: rejects a fake quote, accepts case/space differences, rejects a wrong sentence id.
