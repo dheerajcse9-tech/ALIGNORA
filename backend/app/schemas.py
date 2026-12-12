@@ -208,9 +208,10 @@ class Review(BaseModel):
 
 
 class RequestPart(BaseModel):
-    """FR-37: one piece of the request: the typed message (label None) or the checked text of one image."""
+    """FR-37: one piece of the request: the typed message (label None), the checked text of one image, or
+    (FR-18) the client's messages from an imported WhatsApp chat."""
 
-    label: str | None = Field(default=None, pattern=r"^Image [1-5]$")
+    label: str | None = Field(default=None, pattern=r"^(Image [1-5]|WhatsApp chat)$")
     text: str
 
 
@@ -219,7 +220,7 @@ class ReviewRequest(BaseModel):
     project_type: ProjectType | Literal["auto"] = "auto"
     # FR-37: when given, the request is these parts in order (text is then rebuilt from them), so every
     # sentence remembers which image it came from. Without parts, everything works as before.
-    parts: list[RequestPart] = Field(default_factory=list, max_length=6)
+    parts: list[RequestPart] = Field(default_factory=list, max_length=7)  # typed + chat + 5 images
     # FR-38: spelling hints the user switched off (lower case). The hints themselves are always worked out here.
     aids_off: list[str] = Field(default_factory=list, max_length=100)
     # FR-37: screenshots of a website, app or design the client shared as an example, as the AI described them.

@@ -5,8 +5,8 @@ import type { Conflict, DesignRef, Item, ReadingAid, Sentence } from '../types'
 import { DesignCard } from './ImageIntake'
 import { ReadingAidList } from './SpellingHelp'
 import { segmentSentence } from '../lib/evidence'
-import { sourceGroups } from '../lib/intake'
-import { ArrowLeftIcon, ImageIcon, ShieldIcon } from './icons'
+import { CHAT_LABEL, sourceGroups } from '../lib/intake'
+import { ArrowLeftIcon, ChatIcon, ImageIcon, ShieldIcon } from './icons'
 
 // A soft coloured underline, not a solid highlighter, so the message stays easy to read.
 const MARK: Record<string, string> = {
@@ -83,7 +83,11 @@ export function OriginalRequest({ sentences, items, selectedId, onSelect, showEv
             <Fragment key={s.id}>
             {group && (
               <li className="flex items-center gap-1.5 pt-2 text-xs font-semibold text-muted first:pt-0">
-                {group.origin ? <ImageIcon width={13} height={13} /> : null}
+                {group.origin === CHAT_LABEL ? (
+                  <ChatIcon width={13} height={13} />
+                ) : group.origin ? (
+                  <ImageIcon width={13} height={13} />
+                ) : null}
                 {group.label}
               </li>
             )}

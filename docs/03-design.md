@@ -245,6 +245,15 @@ Every new field has a default, so a project saved by an older version still open
   lo”, “మీ ఇష్టం”); a follow-up's reply is added to the same row (`other` = first words — follow-up words), never a
   second follow-up. `POST …/chat/finish` asks the AI for one English line per chat answer (masked) and saves it as
   `suggestion` only if every number in it is one the client wrote. Fixed chat words are in code in four languages.
+- **WhatsApp chat import (FR-18, `lib/whatsapp.ts`, `WhatsAppImport.tsx`):** the export (`.txt`, or the iPhone `.zip`,
+  opened with a small zip reader and the browser's `DecompressionStream`, no library) is read on the page only.
+  `parseChat` reads both line formats (`12/12/26, 10:30 am - Name: …` and `[12/12/26, 10:30:15 AM] Name: …`), joins
+  lines without a date to their message, works out day-first or month-first from the file, and drops WhatsApp's
+  notices (no “name: ”) and placeholders (media omitted, deleted, missed calls, “<This message was edited>”). The
+  user picks the client (the sender who wrote most is picked first); `senderText` gives only their messages, one per
+  line, so the review splits one message per sentence; `fitFrom` keeps the newest days that fit the limit and an
+  earlier first day can be picked. The text is a request part labelled “WhatsApp chat” (`RequestPart.label` allows it;
+  at most 7 parts: typed + chat + 5 images), so sentences show “WhatsApp chat · S2–S7”. Sender names never leave the page.
 - **Spelling help (FR-38, `spelling.py`, `SpellingHelp.tsx`):** `find_aids(sentences, off)` on the masked sentences →
   `ReadingAid {word, suggestion, kind: spelling|short|hinglish, sentence_ids}`. Short forms, Hinglish words and known
   misspellings come from fixed lists; other typos only when `pyspellchecker` finds a word one typing slip away

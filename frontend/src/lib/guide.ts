@@ -432,7 +432,7 @@ export const FEATURE_GROUPS: { title: string; features: Feature[] }[] = [
       { name: 'Conflict records with both quotes, explanation and question', status: 'available' },
       { name: 'Proven by code vs possible (AI-suggested, both quotes checked)', status: 'available' },
       { name: 'Status and history: settle, dismiss, reopen', status: 'available' },
-      { name: 'Contradictions across a WhatsApp chat export', status: 'later' },
+      { name: 'Contradictions across a WhatsApp chat export', status: 'available', note: '“Import WhatsApp chat” on New review: only the client’s messages, in order' },
     ],
   },
   {

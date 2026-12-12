@@ -94,7 +94,7 @@ def test_bad_labels_and_too_many_parts_are_refused(setup):
         client.post("/api/review", json={"text": "", "parts": [{"label": "Image 9", "text": "hi"}]}).status_code == 422
     )
     assert client.post("/api/review", json={"text": "", "parts": [{"label": "<b>", "text": "hi"}]}).status_code == 422
-    many = [{"label": None, "text": "need app"}] * 7
+    many = [{"label": None, "text": "need app"}] * 8  # typed + chat + 5 images = 7 at most
     assert client.post("/api/review", json={"text": "", "parts": many}).status_code == 422
     # the limit counts everything together
     big = [{"label": "Image 1", "text": "a " * 4000}, {"label": "Image 2", "text": "b " * 4000}]

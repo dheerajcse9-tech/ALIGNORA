@@ -15,6 +15,9 @@ export interface RequestPart {
   text: string
 }
 
+/** FR-18: the source label of an imported WhatsApp chat (the server accepts exactly this). */
+export const CHAT_LABEL = 'WhatsApp chat'
+
 export interface IntakeImage {
   id: string
   name: string
@@ -70,12 +73,14 @@ export function readNote(
 }
 
 /**
- * The request as parts, in order: the typed message first (if any), then each image that has text.
+ * The request as parts, in order: the typed message first (if any), then the client's messages from an imported
+ * WhatsApp chat (FR-18), then each image that has text.
  * An image keeps its card number ("Image 2") even when an earlier image is empty, so labels match the cards.
  */
-export function buildParts(typed: string, images: Pick<IntakeImage, 'text' | 'kind'>[]): RequestPart[] {
+export function buildParts(typed: string, images: Pick<IntakeImage, 'text' | 'kind'>[], chat = ''): RequestPart[] {
   const parts: RequestPart[] = []
   if (typed.trim()) parts.push({ label: null, text: typed })
+  if (chat.trim()) parts.push({ label: CHAT_LABEL, text: chat })
   images.forEach((img, n) => {
     // A design example's words are the example's (“SUMMER SALE”), not the client's: never part of the message.
     if (img.kind !== 'design' && img.text.trim()) parts.push({ label: `Image ${n + 1}`, text: img.text })
@@ -114,9 +119,9 @@ export function joinParts(parts: RequestPart[]): string {
 }
 
 /** Why the request can't be sent yet, or null. */
-export function checkIntake(typed: string, images: IntakeImage[]): string | null {
+export function checkIntake(typed: string, images: IntakeImage[], chat = ''): string | null {
   if (images.some((i) => i.status === 'reading')) return 'Wait a moment: the images are still being read.'
-  const parts = buildParts(typed, images)
+  const parts = buildParts(typed, images, chat)
   if (!parts.length && images.some((i) => i.kind === 'design'))
     return 'Add what the client wrote about the example, even just “make it like this”. The example alone is not the client’s words.'
   if (!parts.length)
@@ -125,7 +130,9 @@ export function checkIntake(typed: string, images: IntakeImage[]): string | null
       : 'Paste a client request first, or try one of the samples.'
   const length = joinParts(parts).length
   if (length > MAX_CHARS)
-    return `That is ${length.toLocaleString()} characters with the images. The limit is ${MAX_CHARS.toLocaleString()}: remove an image or shorten the text.`
+    return chat.trim()
+      ? `That is ${length.toLocaleString()} characters with the chat. The limit is ${MAX_CHARS.toLocaleString()}: pick a later day in the chat or shorten the text.`
+      : `That is ${length.toLocaleString()} characters with the images. The limit is ${MAX_CHARS.toLocaleString()}: remove an image or shorten the text.`
   return null
 }
 

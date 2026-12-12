@@ -142,8 +142,9 @@ describe('demo guide content stays true to the app (FR-34)', () => {
     const available = all.filter((f) => f.status === 'available').map((f) => f.name)
     expect(available.some((n) => /short chat/.test(n))).toBe(true) // built in Round 3 (FR-39)
     expect(later.some((n) => /Teams/.test(n))).toBe(true)
-    expect(later.some((n) => /WhatsApp/.test(n))).toBe(true)
-    expect(available.some((n) => /WhatsApp|Teams/.test(n))).toBe(false)
+    expect(available.some((n) => /Teams/.test(n))).toBe(false)
+    // 12 Dec (FR-18): WhatsApp chat import is built
+    expect(available.some((n) => /WhatsApp chat export/.test(n))).toBe(true)
     // Round 3 step 3 (FR-40) is built: the guide must say so
     expect(available.some((n) => /Scope Document.*SRS.*PDF/.test(n))).toBe(true)
     // Round 3 step 4 (FR-41) is built: proposal, lock and change requests

@@ -88,8 +88,15 @@ Order agreed with the owner on 11 Dec. Promised improvements are R3-M; the owner
   - [x] 6d. Design examples (owner's request, 12 Dec): a website or app screenshot the client shares (“make it like this”) is understood by the AI on request (what it is, sections, look, features), shown as ALIGNORA's description, sent to the review as a reference (never the client's words), “like this” stays Unclear, and code asks which parts the client wants; images are shrunk before the AI (big ones were refused). 24 tests in `test_references.py` (323 in all), 5 new unit tests (146 in all), 40 browser checks (`e2e-design`, real AI, desktop and phone); `e2e-intake` 39 re-run
 - [x] 7. Clarify Chat on the client link (FR-39): the same link opens as a chat (client chooses, or “Opens as: Chat” gives `?chat=1`); English, Hindi, Telugu or Hinglish; questions translated once by the AI and checked by code (same questions and options, the client's quoted words kept), English always shown under them; one follow-up by code rules for a vague reply or no decision; every reply saved word for word as a normal answer with its turns; an AI line per answer only as a suggestion (dropped if it names a number the client never wrote); masked before any AI call; AI down → the form. 23 tests in `test_chat.py` (299 in all), 5 unit tests in `chat.test.ts` (141 in all), 33 browser checks (`e2e-chat`: Hindi chat on a phone with no account and the real AI, follow-ups, Enter sends, nothing Confirmed until Accept, the brief uses the exact words, AI down → form, English chat, phone width); client 23, clarify and guide re-run
 - [ ] 8. Plans and payments in Razorpay test mode (FR-43)
+- [x] 8a. WhatsApp chat import (FR-18): `lib/whatsapp.ts` reads Android and iPhone exports (and the iPhone `.zip`, with the browser's own unzip), drops WhatsApp's notices and media lines, the user picks the client, only the client's messages are used (one per line, never names), a long chat keeps its newest days that fit and an earlier day can be picked; a “WhatsApp chat” part with `WhatsApp chat · S…` sources. 3 tests in `test_whatsapp.py` (326 in all), 10 unit tests (`whatsapp.test.ts` 8, `intake.test.ts` 2; 156 in all), 28 browser checks (`e2e-whatsapp`, real AI: nothing sent while opening, no names sent or saved, every quote real, long chat, zip, keyboard, phone width)
+- [ ] 8a-2. Hinglish mode (FR-18)
+- [ ] 8b. Accuracy Scorecard on 40 requests + `/accuracy` page (FR-19)
+- [ ] 8c. Teams (FR-22)
+- [ ] 8d. Real emails with Resend (FR-24)
+- [ ] 8e. Date reader (FR-44)
+Cut line (owner, 12 Dec): whatever is not finished by 14 Dec 12:00 IST is left out; then step 9 starts. Order: 8a, 8b, 8c, 8d, 8, 8e.
 - [ ] 9. Full test run (pytest, unit, every browser suite, gold-set eval), deploy, check every link in incognito
 - [ ] 10. Updated PDF, completed-improvements list, technical details, testing notes, contributions; submit before 14 Dec 23:59 IST
 
-Owner to do: create the Google OAuth client (step 1) and Razorpay test keys (step 8); put the secrets only in Render's environment.
+Owner to do: create the Google OAuth client (step 1), Razorpay test keys (step 8) and a Resend account with the domain's DNS records (step 8d); put the secrets only in Render's environment.
 

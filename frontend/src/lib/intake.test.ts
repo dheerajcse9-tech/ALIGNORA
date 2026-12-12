@@ -138,3 +138,15 @@ describe('images sent to the AI are made smaller', () => {
     expect(aiSize(1080, 2400)).toEqual({ width: 720, height: 1600 }) // a tall phone screenshot
   })
 })
+
+describe('WhatsApp chat as a part (FR-18)', () => {
+  it('comes after the typed message and before the images, with its own label', () => {
+    const parts = buildParts('See the chat', [{ text: 'Budget 20k', kind: 'message' }], 'Need a website\nWith a menu')
+    expect(parts.map((p) => p.label)).toEqual([null, 'WhatsApp chat', 'Image 1'])
+    expect(buildParts('', [], '   ')).toEqual([])
+  })
+  it('counts the chat in the length limit', () => {
+    expect(checkIntake('', [], 'x'.repeat(16000))).toMatch(/with the chat/)
+    expect(checkIntake('', [], 'Need a website')).toBeNull()
+  })
+})

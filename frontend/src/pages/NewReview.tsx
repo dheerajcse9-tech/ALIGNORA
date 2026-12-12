@@ -8,6 +8,7 @@ import { MAX_CHARS, spellingAids } from '../lib/api'
 import { SpellingHelp } from '../components/SpellingHelp'
 import { buildParts, buildReferences, checkIntake, joinParts, type RequestPart } from '../lib/intake'
 import { ImageIntake } from '../components/ImageIntake'
+import { WhatsAppImport, type ImportedChat } from '../components/WhatsAppImport'
 import { imageFiles, useImageIntake } from '../lib/useImageIntake'
 import { countWords, findSample, sampleText, type LibrarySample } from '../lib/samples'
 import { defaultProjectType, orderedSamples } from '../lib/profile'
@@ -82,13 +83,17 @@ export function NewReview({ busy, run, onPlayed, error, onSubmit }: Props) {
     window.addEventListener('paste', onPaste)
     return () => window.removeEventListener('paste', onPaste)
   }, [add])
-  const parts = buildParts(text, images)
-  const total = images.length ? joinParts(parts) : text
+  // FR-18: the client's messages from an imported WhatsApp chat (read on this device only)
+  const [chat, setChat] = useState<ImportedChat | null>(null)
+  const chatText = chat?.text ?? ''
+  const withParts = images.length > 0 || !!chatText.trim()
+  const parts = buildParts(text, images, chatText)
+  const total = withParts ? joinParts(parts) : text
 
   // FR-38: spelling hints, worked out by code on the server a moment after typing stops
   const [aids, setAids] = useState<ReadingAid[]>([])
   const [aidsOff, setAidsOff] = useState<string[]>([])
-  const partsKey = images.length ? JSON.stringify(parts) : ''
+  const partsKey = withParts ? JSON.stringify(parts) : ''
   useEffect(() => {
     let current = true
     const timer = setTimeout(() => {
@@ -107,14 +112,14 @@ export function NewReview({ busy, run, onPlayed, error, onSubmit }: Props) {
   }
   const offNow = aidsOff.filter((w) => aids.some((a) => a.word.toLowerCase() === w))
 
-  const problem = touched ? checkIntake(text, images) : null
+  const problem = touched ? checkIntake(text, images, chatText) : null
   const shown = error ?? problem
   const over = total.length > MAX_CHARS
 
   const submit = () => {
     setTouched(true)
-    if (checkIntake(text, images)) return
-    if (images.length) onSubmit(joinParts(parts), projectType, parts, offNow, buildReferences(images))
+    if (checkIntake(text, images, chatText)) return
+    if (withParts) onSubmit(joinParts(parts), projectType, parts, offNow, buildReferences(images))
     else onSubmit(text, projectType, undefined, offNow)
   }
 
@@ -126,7 +131,7 @@ export function NewReview({ busy, run, onPlayed, error, onSubmit }: Props) {
         {busy && run ? (
           <AgentPipeline {...run} onPlayed={onPlayed} />
         ) : (
-        <section aria-label="Start a review" className="rounded-2xl border border-line bg-white p-5 shadow-[0_8px_30px_-12px_rgba(16,19,42,0.15)] sm:p-6">
+        <section aria-label="Start a review" className="min-w-0 rounded-2xl border border-line bg-white p-5 shadow-[0_8px_30px_-12px_rgba(16,19,42,0.15)] sm:p-6">
           {(
             <form
               onSubmit={(e) => {
@@ -160,12 +165,14 @@ export function NewReview({ busy, run, onPlayed, error, onSubmit }: Props) {
                   )}
                 </span>
                 <span className={`shrink-0 tabular-nums ${over ? 'font-semibold text-miss' : 'text-muted'}`}>
-                  {images.length > 0 && 'With images: '}
+                  <span className="hidden sm:inline">{images.length > 0 ? 'With images: ' : chatText.trim() ? 'With the chat: ' : ''}</span>
                   {countWords(total).toLocaleString()} words · {total.length.toLocaleString()} / {MAX_CHARS.toLocaleString()}
                 </span>
               </div>
 
               <SpellingHelp aids={aids} off={aidsOff} onToggle={toggleAid} />
+
+              <WhatsAppImport value={chat} onChange={setChat} room={Math.max(1000, MAX_CHARS - text.length - 2)} />
 
               <ImageIntake api={intake} />
 
