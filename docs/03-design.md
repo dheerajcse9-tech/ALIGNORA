@@ -207,6 +207,13 @@ Every new field has a default, so a project saved by an older version still open
   week and later ones are marked late); anything else is an estimate. The freelancer's changes are `ReviewState.plan`
   (method, phase and task edits, removed, order, added, `inSrs`); the plan never touches the items or Readiness.
   `inSrs` adds “8. Delivery plan (ALIGNORA suggestion)” to the SRS. No server change.
+- **Smart Intake (FR-37, `lib/intake.ts`, `lib/ocr.ts`, `ImageIntake.tsx`, `intake.py`):** up to 5 images on `/new`,
+  held in the page's memory only. Each is read in the browser by Tesseract.js (files in `public/ocr/`, copied at build by
+  `scripts/copy-ocr.mjs`; small images are drawn bigger first), and the user checks its text. `ReviewRequest.parts`
+  `[{label: "Image N" | null, text}]` (max 6) rebuilds `text`; `preprocess_parts` masks and splits each part on its own
+  and sets `Sentence.origin`; the client's message shows headings like “Image 2 · S4–S6”. “Read again with AI”:
+  `POST /api/intake/read {image: base64}` (no login, 10 a minute, type from the first bytes, ≤ 5 MB) → a model that
+  can see images (`MODEL_A`, then `MODEL_C`) → `{text, model}`; nothing stored or logged.
 - **Email checks (FR-36, `email_check.py`):** format, typo of a big provider (known list + edit distance, never on real
   lookalike domains), throwaway domains, and a DNS lookup (MX, else A/AAAA; null MX = no mail). A resolver that fails or
   denies even gmail.com is “unknown” and never blocks. `POST /api/auth/check-email` gives the instant hint (no DNS);

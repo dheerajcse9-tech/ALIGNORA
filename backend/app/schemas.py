@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 Label = Literal["confirmed", "unclear", "missing"]
 Category = Literal[
@@ -29,6 +29,7 @@ Verification = Literal["agreed", "disagreed", "not_checked"]
 class Sentence(BaseModel):
     id: str  # "S1"
     text: str  # already masked
+    origin: str | None = None  # FR-37: "Image 2" when the sentence was read from the second image; None = typed
 
 
 class ClientAnswerEvidence(BaseModel):
@@ -172,6 +173,22 @@ class Review(BaseModel):
     conflicts: list[Conflict] = Field(default_factory=list)  # M1c: statements that can't both be true
 
 
+class RequestPart(BaseModel):
+    """FR-37: one piece of the request: the typed message (label None) or the checked text of one image."""
+
+    label: str | None = Field(default=None, pattern=r"^Image [1-5]$")
+    text: str
+
+
 class ReviewRequest(BaseModel):
     text: str
     project_type: ProjectType | Literal["auto"] = "auto"
+    # FR-37: when given, the request is these parts in order (text is then rebuilt from them), so every
+    # sentence remembers which image it came from. Without parts, everything works as before.
+    parts: list[RequestPart] = Field(default_factory=list, max_length=6)
+
+    @model_validator(mode="after")
+    def _join_parts(self) -> "ReviewRequest":
+        if self.parts:
+            self.text = "\n\n".join(p.text for p in self.parts)
+        return self

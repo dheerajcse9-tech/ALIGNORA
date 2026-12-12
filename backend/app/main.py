@@ -12,9 +12,10 @@ from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 
-from . import auth, client_links, documents, google_auth, projects, proposals
+from . import auth, client_links, documents, google_auth, intake, projects, proposals
 from .config import get_settings
 from .db import Database
+from .deps import client_ip, get_provider
 from .llm.provider import AdaptionProvider, LLMProvider
 from .pipeline import run_review
 from .preprocess import mask_contacts
@@ -67,10 +68,7 @@ app.include_router(documents.public_router)
 app.include_router(proposals.rate_router)
 app.include_router(proposals.owner_router)
 app.include_router(proposals.public_router)
-
-
-def get_provider(request: Request) -> LLMProvider:
-    return request.app.state.provider
+app.include_router(intake.router)
 
 
 # NFR-7: identical requests are answered from memory (saves time and credits during judging).
@@ -79,11 +77,6 @@ CACHE_SIZE = 200
 
 # NFR-8: simple per-IP rate limit (in memory; fine for one server).
 _HITS: defaultdict[str, deque[float]] = defaultdict(deque)
-
-
-def client_ip(request: Request) -> str:
-    forwarded = request.headers.get("x-forwarded-for")
-    return forwarded.split(",")[0].strip() if forwarded else (request.client.host if request.client else "?")
 
 
 def check_rate_limit(ip: str) -> None:
@@ -115,7 +108,14 @@ def _validate(body: ReviewRequest) -> str:
 
 
 def _cache_key(body: ReviewRequest) -> str:
+    if body.parts:  # FR-37: the same words from different images are a different review (sentence labels differ)
+        text = "\n".join(f"{p.label or ''}\x1f{mask_contacts(p.text).strip()}" for p in body.parts)
+        return hashlib.sha256(f"{body.project_type}\nparts\n{text}".encode()).hexdigest()
     return hashlib.sha256(f"{body.project_type}\n{mask_contacts(body.text).strip()}".encode()).hexdigest()
+
+
+def _parts(body: ReviewRequest) -> list[tuple[str | None, str]] | None:
+    return [(p.label, p.text) for p in body.parts] or None
 
 
 def _from_cache(key: str) -> Review | None:
@@ -144,7 +144,7 @@ async def review(body: ReviewRequest, request: Request, provider: LLMProvider = 
         return cached
     check_rate_limit(client_ip(request))
     try:
-        result = await run_review(text, body.project_type, provider, settings)
+        result = await run_review(text, body.project_type, provider, settings, parts=_parts(body))
     except ValueError as e:
         raise HTTPException(400, NO_WORDS) from e
     _remember(key, result)
@@ -177,6 +177,7 @@ async def review_stream(
                     provider,
                     settings,
                     emit=lambda step: queue.put_nowait({"type": "step", "step": step.model_dump(mode="json")}),
+                    parts=_parts(body),
                 )
                 _remember(key, result)
             queue.put_nowait({"type": "result", "review": result.model_dump(mode="json")})

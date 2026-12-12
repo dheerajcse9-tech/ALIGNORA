@@ -22,8 +22,8 @@ class FakeProvider:
     """Answers by agent (detected from the instructions). Each answer can be a dict (sent as JSON),
     a raw string (e.g. broken JSON), an LLMError to raise, or a list used one per call."""
 
-    def __init__(self, extractor=None, verifier=None, clarifier=None):
-        self.script = {"extractor": extractor, "verifier": verifier, "clarifier": clarifier}
+    def __init__(self, extractor=None, verifier=None, clarifier=None, reader=None):
+        self.script = {"extractor": extractor, "verifier": verifier, "clarifier": clarifier, "reader": reader}
         self.calls: list[dict] = []
 
     @staticmethod
@@ -47,6 +47,18 @@ class FakeProvider:
         if callable(answer):
             answer = answer(model, user_input)
         return answer if isinstance(answer, str) else json.dumps(answer)
+
+    async def read_image(self, model, instructions, image_b64, mime, max_tokens):
+        """FR-37: the scripted reply for "Read again with AI"; records the call without the image itself."""
+        self.calls.append({"agent": "reader", "model": model, "mime": mime, "chars": len(image_b64)})
+        answer = self.script["reader"]
+        if isinstance(answer, list):
+            answer = answer.pop(0) if len(answer) > 1 else answer[0]
+        if isinstance(answer, Exception):
+            raise answer
+        if answer is None:
+            raise LLMError("no scripted answer")
+        return answer
 
 
 @pytest.fixture
@@ -95,11 +107,12 @@ CAFE_EXTRACT = {
 @pytest.fixture(autouse=True)
 def fresh_database():
     """Every test gets its own empty in-memory database: no files, no leftovers between tests."""
-    from app import auth, client_links, main
+    from app import auth, client_links, intake, main
     from app.db import Database
 
     main.app.state.db = Database("sqlite://")
     main.app.state.db.create_tables()
     auth._ATTEMPTS.clear()
     client_links._HITS.clear()
+    intake._HITS.clear()
     yield

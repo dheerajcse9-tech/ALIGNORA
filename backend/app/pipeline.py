@@ -23,7 +23,7 @@ from .followups import add_followups
 from .injection import WARNING as INSTRUCTION_WARNING
 from .injection import distrust, instruction_sentences
 from .llm.provider import LLMError, LLMProvider, call_json
-from .preprocess import numbered, preprocess
+from .preprocess import numbered, preprocess, preprocess_parts
 from .referee import check_quote
 from .rules import apply_vague_rules
 from .schemas import Conflict, Item, ProjectType, Review, Sentence
@@ -179,12 +179,14 @@ async def run_review(
     provider: LLMProvider,
     settings: Settings,
     emit: Emit | None = None,
+    parts: list[tuple[str | None, str]] | None = None,
 ) -> Review:
-    """`emit` receives each step as it starts and ends (FR-26: the live "agents at work" view)."""
+    """`emit` receives each step as it starts and ends (FR-26: the live "agents at work" view).
+    `parts` (FR-37): the typed text and each image's checked text, so sentences remember their image."""
     start = time.perf_counter()
     track = Tracker(emit)
     track.start("privacy")
-    sentences = preprocess(text)
+    sentences = preprocess_parts(parts) if parts else preprocess(text)
     if not sentences:
         raise ValueError("The request has no words to analyse.")
     num = numbered(sentences)

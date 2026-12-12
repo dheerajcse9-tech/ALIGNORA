@@ -31,6 +31,8 @@ class LLMError(Exception):
 class LLMProvider(Protocol):
     async def complete(self, model: str, instructions: str, user_input: str, max_tokens: int) -> str: ...
 
+    async def read_image(self, model: str, instructions: str, image_b64: str, mime: str, max_tokens: int) -> str: ...
+
 
 class RateLimiter:
     """At most `limit` calls in any `window` seconds; extra calls WAIT their turn instead of failing.
@@ -84,6 +86,21 @@ class AdaptionProvider:
         )
 
     async def complete(self, model: str, instructions: str, user_input: str, max_tokens: int) -> str:
+        return await self._send(model, instructions, user_input, max_tokens)
+
+    async def read_image(self, model: str, instructions: str, image_b64: str, mime: str, max_tokens: int) -> str:
+        """FR-37: one image (base64) goes to a model that can see images. Only on the user's request."""
+        message = {
+            "type": "message",
+            "role": "user",
+            "content": [
+                {"type": "input_text", "text": "Copy the text in this image."},
+                {"type": "input_image", "image_url": f"data:{mime};base64,{image_b64}"},
+            ],
+        }
+        return await self._send(model, instructions, [message], max_tokens)
+
+    async def _send(self, model: str, instructions: str, user_input: str | list, max_tokens: int) -> str:
         if not self.settings.adaption_api_key:
             raise LLMError("ADAPTION_API_KEY is not set")
         body = {

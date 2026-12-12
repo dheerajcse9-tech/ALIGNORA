@@ -58,6 +58,20 @@ export function validateRequest(text: string): string | null {
   return null
 }
 
+/**
+ * FR-37 "Read again with AI": sends ONE image to the server, which asks a model that can see images to copy
+ * its text. Only on the user's request (the AI then sees the whole image); the server never stores it.
+ */
+export async function readImageWithAi(image: string, name: string): Promise<string> {
+  if (!LIVE) throw new ApiError('Reading with AI needs the server, which is not connected in this preview.')
+  const res = await apiCall<{ text: string }>(
+    '/api/intake/read',
+    { method: 'POST', body: JSON.stringify({ image, name }) },
+    60_000,
+  )
+  return res.text
+}
+
 /** FR-26: what the live review stream tells the screen while it works. */
 export type ReviewEvent = { type: 'step'; step: Step } | { type: 'cached' }
 
@@ -79,6 +93,7 @@ export async function reviewRequest(
   text: string,
   projectType: ProjectType | 'auto' = 'auto',
   onEvent: (e: ReviewEvent) => void = () => {},
+  parts?: { label: string | null; text: string }[], // FR-37: typed text + each image's checked text
 ): Promise<Review> {
   const problem = validateRequest(text)
   if (problem) throw new ApiError(problem)
@@ -94,7 +109,7 @@ export async function reviewRequest(
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text, project_type: projectType }),
+      body: JSON.stringify(parts?.length ? { text, project_type: projectType, parts } : { text, project_type: projectType }),
       signal: AbortSignal.timeout(120_000),
     })
   } catch {

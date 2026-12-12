@@ -1,10 +1,13 @@
 // FR-1 + FR-11: paste a request (or pick a sample) and start a review. No login.
 // /new?sample=cafe fills the box with a sample (the landing page's "Try an example", the demo guide's "Try it").
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import type { ProjectType, Step } from '../types'
 import { AgentPipeline } from '../components/AgentPipeline'
-import { MAX_CHARS, validateRequest } from '../lib/api'
+import { MAX_CHARS } from '../lib/api'
+import { buildParts, checkIntake, joinParts, type RequestPart } from '../lib/intake'
+import { ImageIntake } from '../components/ImageIntake'
+import { imageFiles, useImageIntake } from '../lib/useImageIntake'
 import { countWords, findSample, sampleText, type LibrarySample } from '../lib/samples'
 import { defaultProjectType, orderedSamples } from '../lib/profile'
 import { useAuth } from '../state/auth'
@@ -27,7 +30,7 @@ interface Props {
   run: ReviewRun | null // FR-26: the live steps of the review that is running
   onPlayed: () => void
   error: string | null
-  onSubmit: (text: string, projectType: ProjectType | 'auto') => void
+  onSubmit: (text: string, projectType: ProjectType | 'auto', parts?: RequestPart[]) => void
 }
 
 export function NewReview({ busy, run, onPlayed, error, onSubmit }: Props) {
@@ -58,13 +61,32 @@ export function NewReview({ busy, run, onPlayed, error, onSubmit }: Props) {
     requestAnimationFrame(() => box.current?.scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' }))
   }
 
-  const problem = touched ? validateRequest(text) : null
+  // FR-37: screenshots and photos, read in the browser; kept in this page's memory only
+  const intake = useImageIntake()
+  const { images, add } = intake
+  useEffect(() => {
+    // Pasting a screenshot anywhere on the page adds it (pasting text into the box works as before).
+    const onPaste = (e: ClipboardEvent) => {
+      const files = imageFiles(e.clipboardData)
+      if (!files.length) return
+      e.preventDefault()
+      add(files)
+    }
+    window.addEventListener('paste', onPaste)
+    return () => window.removeEventListener('paste', onPaste)
+  }, [add])
+  const parts = buildParts(text, images)
+  const total = images.length ? joinParts(parts) : text
+
+  const problem = touched ? checkIntake(text, images) : null
   const shown = error ?? problem
-  const over = text.length > MAX_CHARS
+  const over = total.length > MAX_CHARS
 
   const submit = () => {
     setTouched(true)
-    if (!validateRequest(text)) onSubmit(text, projectType)
+    if (checkIntake(text, images)) return
+    if (images.length) onSubmit(joinParts(parts), projectType, parts)
+    else onSubmit(text, projectType)
   }
 
   return (
@@ -109,9 +131,12 @@ export function NewReview({ busy, run, onPlayed, error, onSubmit }: Props) {
                   )}
                 </span>
                 <span className={`shrink-0 tabular-nums ${over ? 'font-semibold text-miss' : 'text-muted'}`}>
-                  {countWords(text).toLocaleString()} words · {text.length.toLocaleString()} / {MAX_CHARS.toLocaleString()}
+                  {images.length > 0 && 'With images: '}
+                  {countWords(total).toLocaleString()} words · {total.length.toLocaleString()} / {MAX_CHARS.toLocaleString()}
                 </span>
               </div>
+
+              <ImageIntake api={intake} />
 
               <SampleLibrary
                 featured={featured}
@@ -146,7 +171,7 @@ export function NewReview({ busy, run, onPlayed, error, onSubmit }: Props) {
 
               <p className="mt-4 flex items-center gap-1.5 text-xs text-muted">
                 <ShieldIcon width={14} height={14} className="shrink-0" />
-                Phone numbers and emails are masked before analysis. Nothing is stored.
+                Phone numbers and emails are masked before analysis. Nothing is stored, images included.
               </p>
             </form>
           )}

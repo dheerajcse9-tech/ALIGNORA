@@ -27,6 +27,7 @@ export type ProjectType = 'website' | 'app' | 'design' | 'other'
 export interface Sentence {
   id: string // "S1"
   text: string // already masked: phone numbers and emails removed
+  origin?: string | null // FR-37: "Image 2" when read from the second image; missing or null = typed
 }
 
 /** FR-17: the client settled this point by answering a question (the evidence instead of a quote). */

@@ -45,6 +45,16 @@ def preprocess(text: str) -> list[Sentence]:
     return [Sentence(id=f"S{n}", text=s) for n, s in enumerate(split_sentences(mask_contacts(text)), start=1)]
 
 
+def preprocess_parts(parts: list[tuple[str | None, str]]) -> list[Sentence]:
+    """FR-37: each part (typed text, or the text of one image) is masked and split on its own, so a sentence
+    never runs across two images; numbering carries on (S1..Sn) and each sentence keeps its image's label."""
+    out: list[Sentence] = []
+    for label, text in parts:
+        for piece in split_sentences(mask_contacts(text)):
+            out.append(Sentence(id=f"S{len(out) + 1}", text=piece, origin=label))
+    return out
+
+
 def numbered(sentences: list[Sentence]) -> str:
     """The text the models see: one numbered sentence per line."""
     return "\n".join(f"{s.id}: {s.text}" for s in sentences)

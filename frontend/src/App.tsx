@@ -11,6 +11,7 @@ import { initialState, reviewReducer, type Action } from './state/reviewReducer'
 import { Landing } from './pages/Landing'
 import { NewReview, type ReviewRun } from './pages/NewReview'
 import { replayEvents } from './lib/steps'
+import type { RequestPart } from './lib/intake'
 import { Review } from './pages/Review'
 import { Login } from './pages/Login'
 import { Dashboard } from './pages/Dashboard'
@@ -84,16 +85,21 @@ function Pages() {
   const played = useRef<(() => void) | null>(null)
   const onPlayed = useCallback(() => played.current?.(), [])
 
-  const start = async (text: string, projectType: ProjectType | 'auto') => {
+  const start = async (text: string, projectType: ProjectType | 'auto', parts?: RequestPart[]) => {
     setBusy(true)
     setError(null)
     setRun({ events: [], finished: false, cached: false, startedAt: Date.now() })
     try {
       let cached = false
-      const review = await reviewRequest(text, projectType, (e) => {
-        if (e.type === 'cached') cached = true
-        else setRun((r) => r && { ...r, events: [...r.events, e.step] })
-      })
+      const review = await reviewRequest(
+        text,
+        projectType,
+        (e) => {
+          if (e.type === 'cached') cached = true
+          else setRun((r) => r && { ...r, events: [...r.events, e.step] })
+        },
+        parts,
+      )
       // A remembered review: show the steps recorded when it really ran.
       if (cached) setRun((r) => r && { ...r, cached: true, events: replayEvents(review.steps ?? []) })
       await new Promise<void>((resolve) => {

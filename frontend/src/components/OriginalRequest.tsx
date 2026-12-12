@@ -1,9 +1,10 @@
 // FR-2 + FR-12: the original request, numbered S1..Sn, always visible.
 // Quotes are highlighted; the selected item's words get a strong outline (Evidence Lock).
-import { useEffect, useRef } from 'react'
+import { Fragment, useEffect, useRef } from 'react'
 import type { Conflict, Item, Sentence } from '../types'
 import { segmentSentence } from '../lib/evidence'
-import { ArrowLeftIcon, ShieldIcon } from './icons'
+import { sourceGroups } from '../lib/intake'
+import { ArrowLeftIcon, ImageIcon, ShieldIcon } from './icons'
 
 // A soft coloured underline, not a solid highlighter, so the message stays easy to read.
 const MARK: Record<string, string> = {
@@ -38,6 +39,9 @@ export function OriginalRequest({ sentences, items, selectedId, onSelect, showEv
       ? selected.sentence_ids
       : (selected?.because?.sentence_ids ?? [])
   const byBecause = (!!conflict || (!!selected && selected.sentence_ids.length === 0)) && sourceIds.length > 0
+  // FR-37: when some of the message was read from images, a small heading shows where each part came from.
+  const groups = sentences.some((s) => s.origin) ? sourceGroups(sentences) : []
+  const headingBefore = new Map(groups.map((g) => [g.ids[0], g]))
 
   return (
     <section aria-labelledby="original-heading" className="flex h-full flex-col">
@@ -70,9 +74,16 @@ export function OriginalRequest({ sentences, items, selectedId, onSelect, showEv
         {sentences.map((s) => {
           const isSource = sourceIds.includes(s.id)
           const lead = byBecause && s.id === sourceIds[0]
+          const group = headingBefore.get(s.id)
           return (
+            <Fragment key={s.id}>
+            {group && (
+              <li className="flex items-center gap-1.5 pt-2 text-xs font-semibold text-muted first:pt-0">
+                {group.origin ? <ImageIcon width={13} height={13} /> : null}
+                {group.label}
+              </li>
+            )}
             <li
-              key={s.id}
               ref={lead ? (el) => void (selectedRef.current = el) : undefined}
               className={`flex gap-3 ${byBecause && isSource ? 'rounded-md bg-brand-50 ring-2 ring-brand-500 ring-offset-2' : ''}`}
             >
@@ -111,6 +122,7 @@ export function OriginalRequest({ sentences, items, selectedId, onSelect, showEv
                 })}
               </p>
             </li>
+            </Fragment>
           )
         })}
       </ol>

@@ -469,7 +469,7 @@ export const FEATURE_GROUPS: { title: string; features: Feature[] }[] = [
       { name: 'Welcome questions that shape the dashboard', status: 'available' },
       { name: 'Teams and shared projects', status: 'later' },
       { name: 'Google sign-in, and “Did you mean …@gmail.com?” at sign-up', status: 'available', note: 'The Google button shows once the site’s Google keys are set' },
-      { name: 'Screenshots and photos of client chats as input', status: 'later', note: 'Round 3: Smart Intake' },
+      { name: 'Screenshots and photos of client chats as input (up to 5), read on your device; you check the text first', status: 'available', note: 'On New review; “Read again with AI” only if you ask' },
       { name: 'Accuracy scorecard on 40 real requests', status: 'later', note: 'Today: 12 hand-checked requests' },
     ],
   },

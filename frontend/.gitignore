@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# FR-37: browser OCR files, copied from node_modules by scripts/copy-ocr.mjs
+public/ocr/
