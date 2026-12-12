@@ -24,6 +24,7 @@ import { Guide } from './pages/Guide'
 import { Accuracy } from './pages/Accuracy'
 import { Teams } from './pages/Teams'
 import { JoinTeam } from './pages/JoinTeam'
+import { ForgotPassword, ResetPassword, VerifyEmail } from './pages/EmailPages'
 import { AuthProvider } from './components/AuthProvider'
 import { useAuth } from './state/auth'
 import { SiteFooter, SiteHeader } from './components/SiteHeader'
@@ -218,6 +219,9 @@ function Pages() {
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/teams" element={<Teams />} />
         <Route path="/join/:token" element={<JoinTeam />} />
+        <Route path="/forgot" element={<ForgotPassword />} />
+        <Route path="/reset" element={<ResetPassword />} />
+        <Route path="/verify" element={<VerifyEmail />} />
         <Route path="/p/:id" element={<ProjectPage />} />
         <Route path="/c/:token" element={<ClientForm />} />
         <Route path="/d/:token" element={<SharedDocument />} />

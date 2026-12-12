@@ -26,6 +26,7 @@ export function Login({ onDone }: { onDone: (next: string | null, isNew: boolean
   const [error, setError] = useState<string | null>(googleMessage(google))
   const [busy, setBusy] = useState(false)
   const [googleOn, setGoogleOn] = useState(false)
+  const [emailOn, setEmailOn] = useState(false) // FR-24: the site can send emails (reset, confirmation)
   const [hint, setHint] = useState<EmailHint | null>(null) // FR-36: "Did you mean …?"
   const [keepEmail, setKeepEmail] = useState(false)
   const finished = useRef(false)
@@ -35,7 +36,10 @@ export function Login({ onDone }: { onDone: (next: string | null, isNew: boolean
     if (!LIVE) return
     account
       .providers()
-      .then((p) => setGoogleOn(p.google))
+      .then((p) => {
+        setGoogleOn(p.google)
+        setEmailOn(!!p.email)
+      })
       .catch(() => setGoogleOn(false))
   }, [])
 
@@ -189,6 +193,13 @@ export function Login({ onDone }: { onDone: (next: string | null, isNew: boolean
               />
               {signup && <span className="mt-1 block text-xs font-normal text-muted">At least 8 characters.</span>}
             </label>
+            {!signup && (
+              <p className="-mt-2 text-right text-sm">
+                <Link to="/forgot" className="font-medium text-brand-600 hover:underline">
+                  Forgot password?
+                </Link>
+              </p>
+            )}
 
             {shown && (
               <p role="alert" className="flex items-start gap-1.5 text-sm text-miss">
@@ -207,8 +218,10 @@ export function Login({ onDone }: { onDone: (next: string | null, isNew: boolean
 
           {signup && (
             <p className="mt-4 text-xs text-muted">
-              We don’t send any emails yet, so you can start right away. Password reset by email is coming later;
-              {googleOn ? ' signing in with Google needs no password at all.' : ' until then, keep your password safe.'}
+              {emailOn
+                ? 'We’ll email you a link to confirm your address. You can start right away.'
+                : 'This site doesn’t send emails yet, so you can start right away; keep your password safe.'}
+              {googleOn ? ' Signing in with Google needs no password at all.' : ''}
             </p>
           )}
         </div>

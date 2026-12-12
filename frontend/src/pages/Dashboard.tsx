@@ -1,8 +1,9 @@
 // FR-16: "My work", every saved project with its readiness and status. Delete removes it with all its data.
 // FR-22: team projects are listed too, with the team's name and who edited them last; a filter picks one workspace.
-import { useEffect, useState } from "react";
-import { Link, Navigate } from "react-router";
+import { useEffect, useState } from 'react'
+import { Link, Navigate } from 'react-router'
 import {
+  account,
   editedBy,
   inWorkspace,
   projects,
@@ -13,14 +14,14 @@ import {
   type ProjectSummary,
   type Team,
   type Workspace,
-} from "../lib/account";
-import { ApiError } from "../lib/api";
-import { PROJECT_TYPE_LABEL } from "../lib/categories";
-import { orderedSamples, roleLine, tipsFor } from "../lib/profile";
-import { useTitle } from "../lib/useTitle";
-import { useAuth } from "../state/auth";
-import { SiteFooter, SiteHeader } from "../components/SiteHeader";
-import { ArrowRightIcon, SparkIcon } from "../components/icons";
+} from '../lib/account'
+import { ApiError } from '../lib/api'
+import { PROJECT_TYPE_LABEL } from '../lib/categories'
+import { orderedSamples, roleLine, tipsFor } from '../lib/profile'
+import { useTitle } from '../lib/useTitle'
+import { useAuth } from '../state/auth'
+import { SiteFooter, SiteHeader } from '../components/SiteHeader'
+import { ArrowRightIcon, SparkIcon } from '../components/icons'
 
 function ProjectCard({
   p,
@@ -28,42 +29,30 @@ function ProjectCard({
   canDelete,
   onDelete,
 }: {
-  p: ProjectSummary;
-  me?: string;
-  canDelete: boolean;
-  onDelete: () => Promise<void>;
+  p: ProjectSummary
+  me?: string
+  canDelete: boolean
+  onDelete: () => Promise<void>
 }) {
-  const edited = editedBy(p, me);
-  const [confirming, setConfirming] = useState(false);
-  const bar =
-    p.readiness >= 80
-      ? "bg-ok"
-      : p.readiness >= 50
-        ? "bg-warn-line"
-        : "bg-[#c2580e]";
+  const edited = editedBy(p, me)
+  const [confirming, setConfirming] = useState(false)
+  const bar = p.readiness >= 80 ? 'bg-ok' : p.readiness >= 50 ? 'bg-warn-line' : 'bg-[#c2580e]'
   return (
     <li className="group relative flex flex-col rounded-2xl border border-line bg-white p-5 transition hover:border-brand-500 hover:shadow-[0_8px_30px_-14px_rgba(16,19,42,0.25)]">
       <div className="flex items-start justify-between gap-3">
-        <span
-          className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS_STYLE[p.status]}`}
-        >
+        <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS_STYLE[p.status]}`}>
           {STATUS_LABEL[p.status]}
         </span>
         <span className="text-xs text-muted">{timeAgo(p.updated_at)}</span>
       </div>
       <h2 className="mt-3 font-display text-lg leading-snug font-bold">
         {/* The whole card is clickable through this link (a common accessible pattern). */}
-        <Link
-          to={`/p/${p.id}`}
-          className="after:absolute after:inset-0 after:rounded-2xl"
-        >
+        <Link to={`/p/${p.id}`} className="after:absolute after:inset-0 after:rounded-2xl">
           {p.name}
         </Link>
       </h2>
       <p className="text-sm text-muted">
-        {PROJECT_TYPE_LABEL[
-          p.project_type as keyof typeof PROJECT_TYPE_LABEL
-        ] ?? "Project"}
+        {PROJECT_TYPE_LABEL[p.project_type as keyof typeof PROJECT_TYPE_LABEL] ?? 'Project'}
         {p.team_name && (
           <span className="ml-2 rounded-full bg-brand-50 px-2 py-0.5 text-xs font-semibold text-brand-700">
             {p.team_name}
@@ -80,19 +69,14 @@ function ProjectCard({
           aria-valuemax={100}
           aria-label="Readiness"
         >
-          <div
-            className={`h-full rounded-full ${bar}`}
-            style={{ width: `${Math.max(p.readiness, 3)}%` }}
-          />
+          <div className={`h-full rounded-full ${bar}`} style={{ width: `${Math.max(p.readiness, 3)}%` }} />
         </div>
         <span className="font-semibold tabular-nums">{p.readiness}%</span>
         <span className="text-muted">ready</span>
       </div>
       <div className="relative z-10 mt-4 flex items-center justify-end gap-2 border-t border-line pt-3 text-sm">
         {!canDelete ? (
-          <span className="mr-auto text-xs text-muted">
-            Made by {p.owner_name?.split(" ")[0] ?? "a teammate"}
-          </span>
+          <span className="mr-auto text-xs text-muted">Made by {p.owner_name?.split(' ')[0] ?? 'a teammate'}</span>
         ) : confirming ? (
           <>
             <span className="mr-auto text-muted">Delete for good?</span>
@@ -123,48 +107,56 @@ function ProjectCard({
         )}
       </div>
     </li>
-  );
+  )
 }
 
 export function Dashboard() {
-  useTitle("My work · ALIGNORA");
-  const { user, ready } = useAuth();
-  const [list, setList] = useState<ProjectSummary[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [myTeams, setMyTeams] = useState<Team[]>([]);
-  const [ws, setWs] = useState<Workspace>("all");
+  useTitle('My work · ALIGNORA')
+  const { user, ready } = useAuth()
+  const [list, setList] = useState<ProjectSummary[] | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [myTeams, setMyTeams] = useState<Team[]>([])
+  const [emailOn, setEmailOn] = useState(false) // FR-24
+  const [verifyNote, setVerifyNote] = useState<string | null>(null)
+  const [ws, setWs] = useState<Workspace>('all')
 
   useEffect(() => {
-    if (!user) return;
+    if (!user) return
     projects
       .list()
       .then(setList)
-      .catch((e) =>
-        setError(
-          e instanceof ApiError ? e.message : "Could not load your projects.",
-        ),
-      );
+      .catch((e) => setError(e instanceof ApiError ? e.message : 'Could not load your projects.'))
     teams
       .list()
       .then(setMyTeams)
-      .catch(() => setMyTeams([]));
-  }, [user]);
-  const shown = list?.filter((p) => inWorkspace(p, ws)) ?? null;
+      .catch(() => setMyTeams([]))
+    account
+      .providers()
+      .then((p) => setEmailOn(!!p.email))
+      .catch(() => setEmailOn(false))
+  }, [user])
 
-  if (ready && !user) return <Navigate to="/login?next=/dashboard" replace />;
-  const profile = user?.profile ?? null;
-  const tips = tipsFor(profile);
+  const resend = async () => {
+    try {
+      setVerifyNote((await account.resendVerification()).message)
+    } catch (e) {
+      setVerifyNote(e instanceof ApiError ? e.message : 'Could not send the link.')
+    }
+  }
+  const shown = list?.filter((p) => inWorkspace(p, ws)) ?? null
+
+  if (ready && !user) return <Navigate to="/login?next=/dashboard" replace />
+  const profile = user?.profile ?? null
+  const tips = tipsFor(profile)
 
   const remove = async (id: string) => {
     try {
-      await projects.remove(id);
-      setList((l) => l?.filter((p) => p.id !== id) ?? null);
+      await projects.remove(id)
+      setList((l) => l?.filter((p) => p.id !== id) ?? null)
     } catch (e) {
-      setError(
-        e instanceof ApiError ? e.message : "Could not delete the project.",
-      );
+      setError(e instanceof ApiError ? e.message : 'Could not delete the project.')
     }
-  };
+  }
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -172,14 +164,10 @@ export function Dashboard() {
       <main className="mx-auto w-full max-w-6xl flex-1 px-5 pt-10 pb-16">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-sm text-muted">
-              Hi {user?.name.split(" ")[0]} 👋
-            </p>
-            <h1 className="font-display text-3xl font-bold tracking-tight">
-              My work
-            </h1>
+            <p className="text-sm text-muted">Hi {user?.name.split(' ')[0]} 👋</p>
+            <h1 className="font-display text-3xl font-bold tracking-tight">My work</h1>
             <p className="mt-1 text-muted">
-              {roleLine(profile)}{" "}
+              {roleLine(profile)}{' '}
               {profile && (
                 <Link
                   to="/welcome?next=/dashboard"
@@ -206,6 +194,21 @@ export function Dashboard() {
           </div>
         </div>
 
+        {user && emailOn && user.email_verified === false && (
+          <div
+            role="status"
+            className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border border-warn-line bg-warn-bg px-4 py-3 text-sm"
+          >
+            <span className="font-semibold">Confirm your email</span>
+            <span className="text-muted">
+              {verifyNote ?? `We sent a link to ${user.email}. It lets you reset your password if you forget it.`}
+            </span>
+            <button type="button" onClick={resend} className="ml-auto font-semibold text-brand-700 hover:underline">
+              Send the link again
+            </button>
+          </div>
+        )}
+
         {user && profile === null && (
           <Link
             to="/welcome?next=/dashboard"
@@ -215,12 +218,9 @@ export function Dashboard() {
               <SparkIcon width={20} height={20} />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block font-semibold">
-                Make this dashboard yours
-              </span>
+              <span className="block font-semibold">Make this dashboard yours</span>
               <span className="block text-sm text-muted">
-                3 quick questions: who you are, what you build, where requests
-                come from.
+                3 quick questions: who you are, what you build, where requests come from.
               </span>
             </span>
             <ArrowRightIcon className="shrink-0 text-brand-600" />
@@ -228,18 +228,10 @@ export function Dashboard() {
         )}
 
         {tips.length > 0 && (
-          <section
-            aria-label="Tips for you"
-            className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
-          >
+          <section aria-label="Tips for you" className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {tips.map((t) => (
-              <div
-                key={t.title}
-                className="rounded-2xl border border-line bg-white p-4"
-              >
-                <p className="text-xs font-semibold tracking-wide text-brand-600 uppercase">
-                  Tip · {t.title}
-                </p>
+              <div key={t.title} className="rounded-2xl border border-line bg-white p-4">
+                <p className="text-xs font-semibold tracking-wide text-brand-600 uppercase">Tip · {t.title}</p>
                 <p className="mt-1 text-sm">{t.text}</p>
               </div>
             ))}
@@ -247,26 +239,18 @@ export function Dashboard() {
         )}
 
         {error && (
-          <p
-            role="alert"
-            className="mt-6 rounded-xl bg-miss-bg px-4 py-3 text-sm text-miss"
-          >
+          <p role="alert" className="mt-6 rounded-xl bg-miss-bg px-4 py-3 text-sm text-miss">
             {error}
           </p>
         )}
 
-        {list === null && !error && (
-          <p className="mt-10 text-muted">Loading your projects…</p>
-        )}
+        {list === null && !error && <p className="mt-10 text-muted">Loading your projects…</p>}
 
         {list?.length === 0 && (
           <div className="mt-10 rounded-2xl border border-dashed border-line bg-white p-10 text-center">
-            <p className="font-display text-xl font-bold">
-              No saved projects yet
-            </p>
+            <p className="font-display text-xl font-bold">No saved projects yet</p>
             <p className="mx-auto mt-1 max-w-md text-muted">
-              Paste a client’s message to start. Every review you make while
-              logged in is saved here automatically.
+              Paste a client’s message to start. Every review you make while logged in is saved here automatically.
             </p>
             <Link
               to="/new"
@@ -274,9 +258,7 @@ export function Dashboard() {
             >
               Start your first review
             </Link>
-            <p className="mt-8 text-sm font-medium">
-              Or see how it works with a sample:
-            </p>
+            <p className="mt-8 text-sm font-medium">Or see how it works with a sample:</p>
             <div className="mx-auto mt-2 grid max-w-2xl gap-2 sm:grid-cols-3">
               {orderedSamples(profile).map((s) => (
                 <Link
@@ -293,17 +275,9 @@ export function Dashboard() {
         )}
 
         {list && list.length > 0 && myTeams.length > 0 && (
-          <div
-            role="group"
-            aria-label="Show projects from"
-            className="mt-8 flex flex-wrap gap-2"
-          >
+          <div role="group" aria-label="Show projects from" className="mt-8 flex flex-wrap gap-2">
             {(
-              [
-                ["all", "All"],
-                ["personal", "Personal"],
-                ...myTeams.map((t) => [t.id, t.name]),
-              ] as [string, string][]
+              [['all', 'All'], ['personal', 'Personal'], ...myTeams.map((t) => [t.id, t.name])] as [string, string][]
             ).map(([id, label]) => (
               <button
                 key={id}
@@ -311,9 +285,7 @@ export function Dashboard() {
                 aria-pressed={ws === id}
                 onClick={() => setWs(id)}
                 className={`rounded-full border px-3 py-1 text-sm font-medium ${
-                  ws === id
-                    ? "border-ink bg-ink text-white"
-                    : "border-line bg-white hover:border-ink"
+                  ws === id ? 'border-ink bg-ink text-white' : 'border-line bg-white hover:border-ink'
                 }`}
               >
                 {label}
@@ -322,29 +294,21 @@ export function Dashboard() {
           </div>
         )}
         {shown && list && list.length > 0 && (
-          <ul
-            className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
-            aria-label="Saved projects"
-          >
+          <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-label="Saved projects">
             {shown.map((p) => (
               <ProjectCard
                 key={p.id}
                 p={p}
                 me={user?.id}
-                canDelete={
-                  p.owner_id === user?.id ||
-                  myTeams.some((t) => t.id === p.team_id && t.role === "owner")
-                }
+                canDelete={p.owner_id === user?.id || myTeams.some((t) => t.id === p.team_id && t.role === 'owner')}
                 onDelete={() => remove(p.id)}
               />
             ))}
-            {shown.length === 0 && (
-              <li className="text-muted">No projects here yet.</li>
-            )}
+            {shown.length === 0 && <li className="text-muted">No projects here yet.</li>}
           </ul>
         )}
       </main>
       <SiteFooter />
     </div>
-  );
+  )
 }

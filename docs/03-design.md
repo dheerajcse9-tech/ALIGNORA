@@ -264,6 +264,23 @@ Every new field has a default, so a project saved by an older version still open
   `original` and `translated`. `questionsToMarkdownIn` copies them with fixed lines from the chat's word list. The
   link gets `lang=` (`clientUrl`); the form translates question, options and fixed words, shows the English under
   each, and still sends the freelancer's own option words; `?chat=1&lang=…` starts the chat in that language.
+- **Real emails (FR-24, `mailer.py`, `emails.py`, `pages/EmailPages.tsx`):** `make_mailer` gives a `ResendMailer`
+  (POST `RESEND_URL` with `Authorization: Bearer RESEND_API_KEY`, `from: EMAIL_FROM`; 10 s timeout; failures logged
+  without address or body, never raised) when both settings are set, otherwise `NoMailer` (`available = False`).
+  `app.state.mailer`, `deps.get_mailer`; tests put a fake one there. `compose` builds a short text + HTML email with
+  one button; every value is escaped. Emails go out as FastAPI background tasks, after the answer. Table
+  `email_tokens` (SHA-256 of the token, user, kind verify|reset, expires, used); `users.email_verified_at`,
+  `client_links.notified_at`. Sign-up sends a verify link (24 h); `POST /api/auth/verify {token}` (no login) and
+  `/verify/send` (login, one a minute; 503 without email). `POST /api/auth/forgot {email}` answers the same for any
+  address (503 without email); `POST /api/auth/reset {token, password}`: single use, 1 h, ends every session of the
+  account, signs this browser in, marks the address verified. A new token of a kind cancels the older ones. Team
+  invites are emailed when email is on (`InviteOut.emailed`). After client answers (form or chat), `answered_alert`
+  emails the project's owner “Your client answered N questions on <project>” at most once an hour per link
+  (N = questions whose latest answer waits). Emails hold names and links only, never request text or answers.
+  Google sign-in marks the address verified; a Google sign-in on an account whose address our email already
+  confirmed keeps its password and sessions. `GET /api/auth/providers` → `{google, email}`.
+  Pages: `/forgot`, `/reset?token=`, `/verify?token=`; “Forgot password?” on `/login`; a “Confirm your email” note on
+  My work with “Send the link again”.
 - **Teams (FR-22, `teams.py`, `pages/Teams.tsx`, `pages/JoinTeam.tsx`):** tables `teams` (name, owner) ·
   `team_members` (team, user, role owner|member) · `team_invites` (team, email, 24-byte token, 7 days, used,
   revoked); `projects` gains `team_id` (NULL = personal), `updated_by` and `version` (added to old databases at

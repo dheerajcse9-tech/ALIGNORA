@@ -109,7 +109,8 @@ The first three are the "three major improvements" we name in the submission.
 | Hinglish mode | FR-18 | ✅ Built (step 8a-2) | Questions, form and chat in the client's language; the brief stays English |
 | 40-request Accuracy Scorecard + `/accuracy` | FR-19 | ⚠️ Built (step 8b); first 40-request run waits for the owner's key check | 28 of 40 made up and marked (07) |
 | Teams | FR-22 | ✅ Built (step 8c) | Invite link + matching email; stale saves refused |
-| Emails, date reader | FR-24, FR-44 | Planned (12 Dec) | Cut line 14 Dec 12:00 IST |
+| Real emails (Resend) | FR-24 | ✅ Built (step 8d) | Works without the key; owner sets up Resend + DNS |
+| Date reader | FR-44 | Planned (12 Dec) | Cut line 14 Dec 12:00 IST |
 | Round 2 bug: two money amounts / dates read as a conflict | FR-31 | ✅ Fixed (step 2) | Reported in the Round 2 submission; also the guest-checkout question asked although answered (FR-33) |
 
 **Decided 2026-12-11 for FR-37: option (c).**  NFR-4 says phones and emails are masked before any language model sees the text, but an image
@@ -163,4 +164,5 @@ it is added; `/new` says before an image is picked that the AI sees it whole; th
 | FR-18 | WhatsApp chat import (`lib/whatsapp.ts`, `WhatsAppImport.tsx`, “WhatsApp chat” part) | `test_whatsapp.py` (3: label and masking, a review with a chat part keeps real quotes, other labels refused) + `whatsapp.test.ts` (8: Android and iPhone formats, notices and placeholders, multi-line, month-first, words unchanged, newest days that fit, packed and stored zips, broken zips) + `intake.test.ts` (2) + 28 browser checks (`e2e-whatsapp`) |
 | FR-18 | Hinglish mode (`vague_words.py`, `followups.py`, `chat.py` translate routes, `ClientLanguageCopy.tsx`, `ClientForm.tsx`, `clientUrl`) | `test_hinglish.py` (7: vague words longest first, clear Hinglish not vague, feature words, “nahi chahiye” after, form translation checked + masked + shared cache, translation down 503, copy without login cached and checked) + `chat.test.ts` (4: copied Markdown, language in the state, link `lang=`, fixed words in every language) + 26 browser checks (`e2e-hinglish`) |
 | FR-19 | Accuracy Scorecard (`tests/eval.py` `summary`, gold g13–g40, `lib/accuracy.ts`, `pages/Accuracy.tsx`) | `test_eval.py` (45: 40 cases in 5 groups, every key quote in its request, summary shape) + `accuracy.test.ts` (6: reads a run, refuses broken files, the shipped file is a placeholder or a valid run, targets, rounding down) + 13 browser checks (`e2e-accuracy`) |
+| FR-24 | Real emails (`mailer.py`, `emails.py`, hooks in `auth.py`, `teams.py`, `client_links.py`, `chat.py`; `EmailPages.tsx`) | `test_emails.py` (11: verify once, resend limit and older link cancelled, 24 h expiry, forgot same answer for any address, reset once + other sessions end + old password refused, 1 h expiry, invite emailed, client alert once an hour with no request text, everything without email, Resend request shape + escaping + never raises, old database columns) + `test_google_auth.py` (2) + 26 browser checks (`e2e-emails`) |
 | FR-43, NFR-11 | Payments in test mode (step 8) | planned |

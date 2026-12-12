@@ -70,6 +70,18 @@ The app shows a "waking up" message, but it is better if it never sleeps:
    **Continue with Google** → you land in My work. The redirect goes through Vercel, so the cookie is first-party.
 Without the two keys the button is simply hidden and email sign-in works as before.
 
+## 4d. Real emails with Resend (FR-24, Round 3)
+1. https://resend.com → sign up → **Domains → Add domain** → your domain (the one you will connect to Vercel).
+2. Add the DNS records Resend shows (SPF/DKIM `TXT`, and the `MX` it asks for) at your domain's DNS provider; wait
+   until Resend says **Verified**.
+3. **API Keys → Create** (permission: sending access). Copy it once.
+4. Render → `alignora-api` → **Environment**: `RESEND_API_KEY` = the key (here only, never in chat or git),
+   `EMAIL_FROM` = `ALIGNORA <hello@your-domain>`, and `PUBLIC_URL` = your site's address (links in emails use it).
+5. Check: `https://<your-site>/api/auth/providers` → `"email": true`; incognito → create an account → the confirmation
+   email arrives → its link says “confirmed”; Log in → **Forgot password?** → the reset email arrives.
+Without the two settings every feature works as before: invites stay links and “Forgot password” says email isn't
+available.
+
 ## 5. Check like a judge (every time you deploy)
 - [ ] Incognito window → Vercel URL → click a sample → **Review request** → result in ~10 s
 - [ ] Paste your own message → review → edit a field → **Copy brief** → paste into Notes

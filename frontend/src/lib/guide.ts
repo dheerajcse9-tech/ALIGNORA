@@ -442,7 +442,7 @@ export const FEATURE_GROUPS: { title: string; features: Feature[] }[] = [
       { name: 'Accept, reject, ask for clarification, ask again', status: 'available' },
       { name: 'Versioned questions: an old page must reload before it can send', status: 'available' },
       { name: 'Links expire after 14 days and can be cancelled', status: 'available' },
-      { name: 'Emails and “your client answered” alerts', status: 'later' },
+      { name: 'Emails: confirm your address, reset a password, team invites and “your client answered” alerts', status: 'available', note: 'Sent once the site’s email key is set; without it, invites are links' },
       { name: 'Client accepts the proposal on a no-login link by typing their name; that version is locked', status: 'available', note: 'Proposal tab; the freelancer needs a free account' },
       { name: 'A later client message checked against the locked scope: included, change or conflict; priced change requests (v2, v3…)', status: 'available', note: 'Proposal tab' },
       { name: 'Client answers in a short chat, in English, Hindi, Telugu or Hinglish; one follow-up for a vague reply', status: 'available', note: 'Same client link: “Answer in a chat instead”, or “Opens as: Chat”' },
