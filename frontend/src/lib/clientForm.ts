@@ -35,6 +35,19 @@ export interface ClientResponse {
   status: ResponseStatus
   reason: string | null // the freelancer's private note when rejecting
   events: { at: string; status: string; note: string }[]
+  channel?: 'form' | 'chat' // FR-39: answered in the Clarify Chat
+  language?: string | null
+  turns?: ChatTurn[] | null // what the chat asked and the client's exact reply, turn by turn
+  suggestion?: string | null // the AI's short English summary: a suggestion only, never the answer
+}
+
+/** FR-39: one turn of the Clarify Chat, as saved on the server. */
+export interface ChatTurn {
+  asked: string
+  reply: string
+  choices: string[]
+  not_sure?: boolean
+  follow_up?: { asked: string; options: string[] } // the chat's one follow-up to this reply
 }
 
 /** M2: one version of the questions in a link, kept forever. */
@@ -111,7 +124,7 @@ export const clientForm = {
 }
 
 /** The address the client opens. */
-export const clientUrl = (token: string) => `${window.location.origin}/c/${token}`
+export const clientUrl = (token: string, asChat = false) => `${window.location.origin}/c/${token}${asChat ? '?chat=1' : ''}`
 
 /** "Under ₹10k, also UPI only" → the words that go into the brief. */
 export const answerText = (a: Pick<ClientAnswer, 'choices' | 'other'>) =>

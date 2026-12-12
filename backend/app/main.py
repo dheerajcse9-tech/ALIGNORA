@@ -12,7 +12,7 @@ from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 
-from . import auth, client_links, documents, google_auth, intake, projects, proposals
+from . import auth, chat, client_links, documents, google_auth, intake, projects, proposals
 from .config import get_settings
 from .db import Database
 from .deps import client_ip, get_provider
@@ -63,6 +63,7 @@ app.include_router(google_auth.router)
 app.include_router(projects.router)
 app.include_router(client_links.owner_router)
 app.include_router(client_links.public_router)
+app.include_router(chat.router)
 app.include_router(client_links.project_router)
 app.include_router(documents.owner_router)
 app.include_router(documents.public_router)

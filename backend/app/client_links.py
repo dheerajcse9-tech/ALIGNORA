@@ -87,6 +87,10 @@ class ResponseOut(BaseModel):
     status: Status
     reason: str | None  # the freelancer's private note
     events: list[ResponseEvent]
+    channel: str = "form"  # FR-39: "chat" when answered in the Clarify Chat
+    language: str | None = None
+    turns: list[dict] | None = None  # [{asked, reply}]: the client's exact words in the chat
+    suggestion: str | None = None  # the AI's summary: a suggestion only, never the answer
 
 
 class QuestionSet(BaseModel):
@@ -245,6 +249,10 @@ def _out(link: ClientLink, db: Session) -> LinkOut:
                 status=r.status,
                 reason=r.reason,
                 events=r.events or [],
+                channel=r.channel or "form",
+                language=r.language,
+                turns=r.turns,
+                suggestion=r.suggestion,
             )
             for r in rows
         ],
@@ -451,11 +459,9 @@ def _open_link(token: str, db: Session) -> ClientLink:
     return link
 
 
-@public_router.get("/{token}")
-def open_form(token: str, db: Session = Depends(get_db)) -> FormOut:
-    link = _open_link(token, db)
-    project = db.get(Project, link.project_id)
-    owner = db.get(User, project.owner_id) if project else None
+def client_questions(link: ClientLink, db: Session) -> tuple[list[FormQuestionOut], list[Answer]]:
+    """The questions the client sees (open ones, in the link's order: most important first) and their earlier
+    answers that can still be changed. Shared by the form and the Clarify Chat (FR-39)."""
     questions = [FormQuestion(**q) for q in link.questions]
     by_id = {q.id: q for q in questions}
     rows = _rows(link, db)
@@ -482,9 +488,25 @@ def open_form(token: str, db: Session = Depends(get_db)) -> FormOut:
             prefill.append(
                 Answer(question_id=q.id, choices=latest.choices, other=latest.other, not_sure=latest.not_sure)
             )
+    return shown, prefill
+
+
+def freelancer_name(link: ClientLink, db: Session) -> tuple[str, str]:
+    """(the freelancer's first name, the project's name): all the client learns about them."""
+    project = db.get(Project, link.project_id)
+    owner = db.get(User, project.owner_id) if project else None
+    first = (owner.name.split() or ["Your freelancer"])[0] if owner else "Your freelancer"
+    return first, project.name if project else "your project"
+
+
+@public_router.get("/{token}")
+def open_form(token: str, db: Session = Depends(get_db)) -> FormOut:
+    link = _open_link(token, db)
+    shown, prefill = client_questions(link, db)
+    freelancer, project_name = freelancer_name(link, db)
     return FormOut(
-        freelancer=(owner.name.split() or ["Your freelancer"])[0] if owner else "Your freelancer",
-        project_name=project.name if project else "your project",
+        freelancer=freelancer,
+        project_name=project_name,
         version=link.version or 1,
         updated=(link.version or 1) > 1,
         questions=shown,
@@ -493,46 +515,60 @@ def open_form(token: str, db: Session = Depends(get_db)) -> FormOut:
     )
 
 
-@public_router.post("/{token}/answers")
-def send_answers(token: str, body: AnswersIn, request: Request, db: Session = Depends(get_db)) -> dict:
-    _limit(request)
-    link = _open_link(token, db)
+def check_version(link: ClientLink, version: int | None) -> int:
     current = link.version or 1
-    if (body.version or 1) != current:
+    if (version or 1) != current:
         raise HTTPException(
             409, "Your freelancer changed the questions. Please reload the page to see the latest ones."
         )
-    by_id = {q["id"]: FormQuestion(**q) for q in link.questions}
-    rows = _rows(link, db)
-    added: list[ClientResponse] = []
-    for a in body.answers:
-        q = by_id.get(a.question_id)
-        if q is None or q.closed:
-            continue  # only questions that are open in this version of the link
-        latest = _latest(rows, q.id)
-        if latest and latest.status == "accepted":
-            continue  # already accepted into the brief: a stale page can't change it
-        choices = [c for c in a.choices if c in q.options]  # only the offered options; free text goes in "other"
-        other = " ".join(a.other.split())
-        if not (choices or other or a.not_sure):
-            continue
-        if latest and latest.status == "received":
-            _event(latest, "superseded", "The client sent a newer answer")
-        row = ClientResponse(
-            link_id=link.id,
-            question_id=q.id,
-            version=current,
-            choices=choices,
-            other=other,
-            not_sure=a.not_sure,
-            events=[{"at": now().isoformat(), "status": "received", "note": ""}],
-        )
-        db.add(row)
-        added.append(row)
-    if not added:
-        raise HTTPException(400, "Please answer at least one question.")
+    return current
+
+
+def store_answer(
+    link: ClientLink,
+    q: FormQuestion,
+    rows: list[ClientResponse],
+    db: Session,
+    *,
+    choices: list[str],
+    other: str,
+    not_sure: bool,
+    channel: str = "form",
+    language: str | None = None,
+    turns: list[dict] | None = None,
+) -> ClientResponse | None:
+    """Saves one answer as a new row (M2: never overwriting; an older answer still waiting is marked
+    superseded). Returns None when there is nothing to save or the question was already accepted."""
+    latest = _latest(rows, q.id)
+    if latest and latest.status == "accepted":
+        return None  # already accepted into the brief: a stale page can't change it
+    choices = [c for c in choices if c in q.options]  # only the offered options; free text goes in "other"
+    other = " ".join(other.split())
+    if not (choices or other or not_sure):
+        return None
+    if latest and latest.status == "received":
+        _event(latest, "superseded", "The client sent a newer answer")
+    row = ClientResponse(
+        link_id=link.id,
+        question_id=q.id,
+        version=link.version or 1,
+        choices=choices,
+        other=other,
+        not_sure=not_sure,
+        events=[{"at": now().isoformat(), "status": "received", "note": "" if channel == "form" else "in the chat"}],
+        channel=channel,
+        language=language,
+        turns=turns,
+    )
+    db.add(row)
+    rows.append(row)
+    return row
+
+
+def mark_answered(link: ClientLink, rows: list[ClientResponse], db: Session) -> None:
+    """After new answers: the link's latest answers (kept for older pages) and the project's status."""
     db.flush()
-    latest_all = {r.question_id: r for r in [*rows, *added] if r.status != "superseded"}
+    latest_all = {r.question_id: r for r in rows if r.status != "superseded"}
     link.answers = [
         Answer(question_id=r.question_id, choices=r.choices, other=r.other, not_sure=r.not_sure).model_dump()
         for r in latest_all.values()
@@ -542,5 +578,24 @@ def send_answers(token: str, body: AnswersIn, request: Request, db: Session = De
     if project and project.status in ("draft", "questions_sent"):
         project.status = "client_answered"
         project.updated_at = now()
+
+
+@public_router.post("/{token}/answers")
+def send_answers(token: str, body: AnswersIn, request: Request, db: Session = Depends(get_db)) -> dict:
+    _limit(request)
+    link = _open_link(token, db)
+    check_version(link, body.version)
+    by_id = {q["id"]: FormQuestion(**q) for q in link.questions}
+    rows = _rows(link, db)
+    added = 0
+    for a in body.answers:
+        q = by_id.get(a.question_id)
+        if q is None or q.closed:
+            continue  # only questions that are open in this version of the link
+        if store_answer(link, q, rows, db, choices=a.choices, other=a.other, not_sure=a.not_sure):
+            added += 1
+    if not added:
+        raise HTTPException(400, "Please answer at least one question.")
+    mark_answered(link, rows, db)
     db.commit()
-    return {"ok": True, "answered": len(added)}
+    return {"ok": True, "answered": added}

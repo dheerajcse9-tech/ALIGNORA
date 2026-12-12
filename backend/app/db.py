@@ -48,6 +48,13 @@ class Database:
             "users": [("profile", "JSON"), ("google_sub", "VARCHAR(64)"), ("rate_card", "JSON")],
             # M2: question-set versions (existing links are version 1)
             "client_links": [("version", "INTEGER NOT NULL DEFAULT 1"), ("history", "JSON")],
+            # FR-39: answers given in the Clarify Chat
+            "client_responses": [
+                ("channel", "VARCHAR(10) NOT NULL DEFAULT 'form'"),
+                ("language", "VARCHAR(10)"),
+                ("turns", "JSON"),
+                ("suggestion", "VARCHAR(400)"),
+            ],
         }
         for table, columns in wanted.items():
             have = {c["name"] for c in inspect(self.engine).get_columns(table)}

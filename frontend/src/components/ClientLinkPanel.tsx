@@ -24,6 +24,7 @@ export function ClientLinkPanel({ projectId, projectName, toSend, links, onChang
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
+  const [asChat, setAsChat] = useState(false) // FR-39: the link opens straight as a chat
   const live = links.find((l) => l.active)
 
   const run = async (job: () => Promise<unknown>) => {
@@ -44,9 +45,10 @@ export function ClientLinkPanel({ projectId, projectName, toSend, links, onChang
   if (!live)
     return (
       <section className="rounded-xl border border-brand-100 bg-brand-50/60 p-4" aria-label="Send questions to your client">
-        <p className="font-semibold">Let your client answer in a simple form</p>
+        <p className="font-semibold">Let your client answer in a simple form or a short chat</p>
         <p className="mt-1 text-sm text-muted">
-          They open a link on their phone and tap their answers. No account needed. Their answers come back here, and you
+          They open a link on their phone and tap their answers, in a form or a chat in English, Hindi, Telugu or
+          Hinglish. No account needed. Their answers come back here, and you
           choose which ones go into the brief. They see only these questions, nothing else.
         </p>
         {links.length > 0 && <p className="mt-2 text-xs text-muted">Your previous link has expired or was cancelled.</p>}
@@ -62,7 +64,7 @@ export function ClientLinkPanel({ projectId, projectName, toSend, links, onChang
       </section>
     )
 
-  const url = clientUrl(live.token)
+  const url = clientUrl(live.token, asChat)
   const message = `Hi! A few quick questions about your ${projectName}, so I can plan the work and give you an accurate price. Takes about a minute, no sign-up: ${url}`
 
   return (
@@ -76,6 +78,25 @@ export function ClientLinkPanel({ projectId, projectName, toSend, links, onChang
         ) : (
           <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-medium text-muted">Waiting for answers…</span>
         )}
+      </div>
+      <div className="mt-2 flex flex-wrap items-center gap-2 text-sm" role="group" aria-label="How the link opens">
+        <span className="text-muted">Opens as:</span>
+        {[
+          [false, 'Form or chat (client chooses)'],
+          [true, 'Chat'],
+        ].map(([value, text]) => (
+          <button
+            key={String(value)}
+            type="button"
+            aria-pressed={asChat === value}
+            onClick={() => setAsChat(value as boolean)}
+            className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+              asChat === value ? 'border-brand-600 bg-white text-brand-700' : 'border-line text-muted hover:text-ink'
+            }`}
+          >
+            {text}
+          </button>
+        ))}
       </div>
       <div className="mt-2 flex flex-col gap-2 sm:flex-row">
         <input

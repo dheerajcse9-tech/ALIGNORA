@@ -22,8 +22,15 @@ class FakeProvider:
     """Answers by agent (detected from the instructions). Each answer can be a dict (sent as JSON),
     a raw string (e.g. broken JSON), an LLMError to raise, or a list used one per call."""
 
-    def __init__(self, extractor=None, verifier=None, clarifier=None, reader=None):
-        self.script = {"extractor": extractor, "verifier": verifier, "clarifier": clarifier, "reader": reader}
+    def __init__(self, extractor=None, verifier=None, clarifier=None, reader=None, translator=None, summarizer=None):
+        self.script = {
+            "extractor": extractor,
+            "verifier": verifier,
+            "clarifier": clarifier,
+            "reader": reader,
+            "translator": translator,
+            "summarizer": summarizer,
+        }
         self.calls: list[dict] = []
 
     @staticmethod
@@ -32,6 +39,10 @@ class FakeProvider:
             return "verifier"
         if "short, friendly questions" in instructions:
             return "clarifier"
+        if "You translate a freelancer's questions" in instructions:
+            return "translator"
+        if "You summarise a client's chat replies" in instructions:
+            return "summarizer"
         return "extractor"
 
     async def complete(self, model, instructions, user_input, max_tokens):
@@ -107,7 +118,7 @@ CAFE_EXTRACT = {
 @pytest.fixture(autouse=True)
 def fresh_database():
     """Every test gets its own empty in-memory database: no files, no leftovers between tests."""
-    from app import auth, client_links, intake, main
+    from app import auth, chat, client_links, intake, main
     from app.db import Database
 
     main.app.state.db = Database("sqlite://")
@@ -115,4 +126,7 @@ def fresh_database():
     auth._ATTEMPTS.clear()
     client_links._HITS.clear()
     intake._HITS.clear()
+    chat._HITS.clear()
+    chat._AI_HITS.clear()
+    chat._TRANSLATIONS.clear()
     yield

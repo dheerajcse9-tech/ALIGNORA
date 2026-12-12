@@ -9,6 +9,36 @@ import { STATUS_TEXT, threadStatus, waitingOnFollowUp, type Thread, type ThreadA
 import { ApiError } from '../lib/api'
 import { shortDate } from '../lib/brief'
 import { categoryLabel } from '../lib/categories'
+import { LANGUAGES } from '../lib/chat'
+
+/** FR-39: an answer given in the Clarify Chat: each turn's question and the client's exact reply, then the AI's
+ *  short summary, shown only as a suggestion (accepting always uses the client's own words). */
+function ChatTurns({ a }: { a: ThreadAnswer }) {
+  const language = LANGUAGES.find((l) => l.id === a.language)?.english ?? 'English'
+  return (
+    <div className="mt-1 space-y-1 text-xs">
+      <p className="text-muted">Answered in the chat · {language}</p>
+      {(a.turns ?? []).map((t, n) => (
+        <p key={n} className="text-muted">
+          {n > 0 ? 'Follow-up' : 'Asked'}: “{t.asked}” →{' '}
+          <span className="font-medium text-ink">
+            {[...t.choices, t.reply].filter(Boolean).join(', ') || (t.not_sure ? 'Not sure yet' : '(skipped)')}
+          </span>
+        </p>
+      ))}
+      {a.turns?.length === 1 && a.turns[0].follow_up && (
+        <p className="text-muted">
+          Follow-up: “{a.turns[0].follow_up.asked}” → <span className="font-medium text-warn">no reply (skipped)</span>
+        </p>
+      )}
+      {a.suggestion && (
+        <p className="rounded-md border border-dashed border-line bg-white px-2 py-1 text-muted" aria-label="AI suggestion">
+          <span className="font-semibold">AI suggestion, not the client’s words:</span> {a.suggestion}
+        </p>
+      )}
+    </div>
+  )
+}
 
 const CHIP: Record<ThreadStatus | 'superseded', string> = {
   awaiting: 'border-line text-muted',
@@ -148,6 +178,7 @@ export function AnswerThread({ q, thread, state, dispatch, projectId, onChange }
             {current.question !== q.text && <> to “{current.question}”</>}
           </p>
           <p className="font-medium">{said(current)}</p>
+          {current.channel === 'chat' && <ChatTurns a={current} />}
           {current.status === 'rejected' && current.reason && (
             <p className="mt-0.5 text-xs text-muted">Your reason (the client doesn’t see this): {current.reason}</p>
           )}
@@ -264,6 +295,7 @@ export function AnswerThread({ q, thread, state, dispatch, projectId, onChange }
                   <StatusChip status={a.status} />
                 </span>
                 {shortDate(a.submitted_at)} · {said(a)}
+                {a.channel === 'chat' && ' (chat)'}
                 {a.question !== q.text && <> (to “{a.question}”)</>}
                 {a.reason && <> · your reason: {a.reason}</>}
               </li>

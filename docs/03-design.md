@@ -221,6 +221,19 @@ Every new field has a default, so a project saved by an older version still open
   the status bar and lone app labels ("online", "Today", "Message") are left out, tall emoji marks after a finished
   sentence are dropped, a lone "|" is read as "I". `moneyDoubt` warns when an amount may have lost its "₹".
   Benchmark: `frontend/scripts/ocr-bench/`.
+- **Clarify Chat (FR-39, `chat.py`, `lib/chat.ts`, `ClientChat.tsx`):** the client link opens as a chat when the
+  client picks “Answer in a chat instead” or the link ends in `?chat=1`. No login, on the same token. Public:
+  `POST /api/c/{token}/chat/start {language: en|hi|te|hinglish}` → the open questions in the link's order, each with
+  `text` (translated), `original` and `options [{value, label}]`; non-English questions are translated once by the AI
+  (`MODEL_A`, then `MODEL_C`; masked; cached per link version and language) and checked by code (same ids, as many
+  options, quoted words kept; a failing question stays in English); AI down → 503 and the page shows the form.
+  `POST …/chat/reply {version, question_id, reply, choices, not_sure, follow_up, language}` saves the reply through
+  the form's own rules (`store_answer`: new row, older waiting answer superseded, accepted never changed, stale
+  version 409) with `channel: "chat"`, `language` and `turns [{asked, reply, choices, follow_up?}]`, and returns a
+  follow-up when code finds a vague word (vague_words + Hindi/Telugu-script words) or no decision (“ok”, “aap dekh
+  lo”, “మీ ఇష్టం”); a follow-up's reply is added to the same row (`other` = first words — follow-up words), never a
+  second follow-up. `POST …/chat/finish` asks the AI for one English line per chat answer (masked) and saves it as
+  `suggestion` only if every number in it is one the client wrote. Fixed chat words are in code in four languages.
 - **Spelling help (FR-38, `spelling.py`, `SpellingHelp.tsx`):** `find_aids(sentences, off)` on the masked sentences →
   `ReadingAid {word, suggestion, kind: spelling|short|hinglish, sentence_ids}`. Short forms, Hinglish words and known
   misspellings come from fixed lists; other typos only when `pyspellchecker` finds a word one typing slip away

@@ -3,14 +3,16 @@
 // M2: questions already accepted are not asked again; a follow-up shows the earlier answer it follows up;
 // the page sends the question version it shows, and if the freelancer changed the questions meanwhile, the
 // answers are NOT saved: the client is asked to reload, so an answer never lands on a different question.
+// FR-39: the same link can open as a chat instead (the client picks, or the link ends in ?chat=1).
 import { useEffect, useState } from 'react'
-import { useParams } from 'react-router'
+import { useParams, useSearchParams } from 'react-router'
 import { clientForm, type ClientAnswer, type ClientFormData } from '../lib/clientForm'
 import { ApiError } from '../lib/api'
 import { shortDate } from '../lib/brief'
 import { useTitle } from '../lib/useTitle'
 import { Logo } from '../components/ui'
 import { AlertIcon, ArrowRightIcon, CheckIcon, ShieldIcon } from '../components/icons'
+import { ClientChat } from './ClientChat'
 
 type Step = 'intro' | number | 'done'
 
@@ -37,6 +39,9 @@ export function ClientForm() {
   const [sending, setSending] = useState(false)
   const [sendError, setSendError] = useState<string | null>(null)
   const [stale, setStale] = useState(false)
+  const [search] = useSearchParams()
+  const [chat, setChat] = useState(search.get('chat') === '1')
+  const [notice, setNotice] = useState<string | null>(null)
   useTitle(form ? `Questions from ${form.freelancer}` : 'Questions from your freelancer')
 
   useEffect(() => {
@@ -105,6 +110,20 @@ export function ClientForm() {
       </Shell>
     )
 
+  if (chat)
+    return (
+      <Shell>
+        <ClientChat
+          token={token}
+          onForm={(why) => {
+            setChat(false)
+            setNotice(why || null)
+            if (why) setStep(0)
+          }}
+        />
+      </Shell>
+    )
+
   if (step === 'intro')
     return (
       <Shell>
@@ -143,6 +162,14 @@ export function ClientForm() {
         >
           {Object.keys(answers).length ? 'Change my answers' : 'Start'} <ArrowRightIcon />
         </button>
+        <button
+          type="button"
+          onClick={() => setChat(true)}
+          className="mt-3 w-full rounded-2xl border-2 border-line bg-white py-3.5 text-[17px] font-semibold hover:border-ink"
+        >
+          Answer in a chat instead
+          <span className="block text-sm font-normal text-muted">English · हिन्दी · తెలుగు · Hinglish</span>
+        </button>
       </Shell>
     )
 
@@ -176,6 +203,11 @@ export function ClientForm() {
 
   return (
     <Shell>
+      {notice && (
+        <p role="status" className="mb-4 rounded-xl border border-warn-line bg-warn-bg px-3 py-2 text-sm text-warn">
+          {notice}
+        </p>
+      )}
       <div aria-live="polite">
         <div className="flex items-center justify-between text-sm font-medium text-muted">
           <span>

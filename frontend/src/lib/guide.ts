@@ -445,7 +445,7 @@ export const FEATURE_GROUPS: { title: string; features: Feature[] }[] = [
       { name: 'Emails and “your client answered” alerts', status: 'later' },
       { name: 'Client accepts the proposal on a no-login link by typing their name; that version is locked', status: 'available', note: 'Proposal tab; the freelancer needs a free account' },
       { name: 'A later client message checked against the locked scope: included, change or conflict; priced change requests (v2, v3…)', status: 'available', note: 'Proposal tab' },
-      { name: 'Client answers in a short chat, in their own language', status: 'later', note: 'Round 3: Clarify Chat' },
+      { name: 'Client answers in a short chat, in English, Hindi, Telugu or Hinglish; one follow-up for a vague reply', status: 'available', note: 'Same client link: “Answer in a chat instead”, or “Opens as: Chat”' },
     ],
   },
   {

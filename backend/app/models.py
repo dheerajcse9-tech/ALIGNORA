@@ -96,6 +96,13 @@ class ClientResponse(Base):
     # the freelancer's own note (e.g. why an answer was rejected); never shown to the client
     reason: Mapped[str | None] = mapped_column(String(300), nullable=True)
     events: Mapped[list] = mapped_column(JSON, default=list)  # [{at, status, note}]
+    # FR-39 Clarify Chat: how the answer came ("form" or "chat"), the chat's language, what was asked and the
+    # client's exact reply for each turn (the question, then at most one follow-up), and the AI's short English
+    # summary, which is only ever shown as a suggestion beside the exact words.
+    channel: Mapped[str] = mapped_column(String(10), default="form")
+    language: Mapped[str | None] = mapped_column(String(10), nullable=True)
+    turns: Mapped[list | None] = mapped_column(JSON, nullable=True)  # [{asked, reply}]
+    suggestion: Mapped[str | None] = mapped_column(String(400), nullable=True)
 
 
 class DocumentVersion(Base):
