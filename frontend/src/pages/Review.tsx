@@ -152,6 +152,7 @@ export function Review({ state, dispatch, onNew, toolbar, questionsExtra, docume
             showEvidence={showEvidence}
             onNew={onNew}
             conflicts={state.review.conflicts}
+            aids={state.review.reading_aids}
           />
         </aside>
 

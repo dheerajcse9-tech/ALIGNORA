@@ -1,5 +1,5 @@
 // One place for every backend call. The UI never calls fetch() directly.
-import type { ProjectType, Review, Step } from '../types'
+import type { ProjectType, ReadingAid, Review, Step } from '../types'
 import { mockReview } from './mockReview'
 
 export const MAX_CHARS = 15000 // FR-1
@@ -72,6 +72,16 @@ export async function readImageWithAi(image: string, name: string): Promise<stri
   return res.text
 }
 
+/** FR-38: the spelling hints for a request, worked out by code on the server (no AI). Empty in the preview. */
+export async function spellingAids(text: string, parts?: { label: string | null; text: string }[]): Promise<ReadingAid[]> {
+  if (!LIVE || !text.trim() || text.length > MAX_CHARS) return []
+  const res = await apiCall<{ aids: ReadingAid[] }>('/api/spelling', {
+    method: 'POST',
+    body: JSON.stringify(parts?.length ? { text, parts } : { text }),
+  })
+  return res.aids
+}
+
 /** FR-26: what the live review stream tells the screen while it works. */
 export type ReviewEvent = { type: 'step'; step: Step } | { type: 'cached' }
 
@@ -94,6 +104,7 @@ export async function reviewRequest(
   projectType: ProjectType | 'auto' = 'auto',
   onEvent: (e: ReviewEvent) => void = () => {},
   parts?: { label: string | null; text: string }[], // FR-37: typed text + each image's checked text
+  aidsOff: string[] = [], // FR-38: spelling hints the user switched off
 ): Promise<Review> {
   const problem = validateRequest(text)
   if (problem) throw new ApiError(problem)
@@ -109,7 +120,12 @@ export async function reviewRequest(
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(parts?.length ? { text, project_type: projectType, parts } : { text, project_type: projectType }),
+      body: JSON.stringify({
+        text,
+        project_type: projectType,
+        ...(parts?.length ? { parts } : {}),
+        ...(aidsOff.length ? { aids_off: aidsOff } : {}),
+      }),
       signal: AbortSignal.timeout(120_000),
     })
   } catch {

@@ -160,6 +160,15 @@ export interface Review {
   instruction_sentences?: string[] // NFR-8: sentences that try to give orders to the AI
   steps?: Step[] // FR-26: how this review was made
   conflicts?: Conflict[] // M1c: older saved projects have none
+  reading_aids?: ReadingAid[] // FR-38: spelling help given to the AI; older reviews have none
+}
+
+/** FR-38: a hint found by code ("webiste" → "website"). Never changes the client's words. */
+export interface ReadingAid {
+  word: string
+  suggestion: string
+  kind: 'spelling' | 'short' | 'hinglish'
+  sentence_ids: string[]
 }
 
 /** Brief sections. The brief is a *view* built from the items (see lib/brief.ts). */

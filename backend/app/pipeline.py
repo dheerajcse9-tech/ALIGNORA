@@ -27,6 +27,7 @@ from .preprocess import numbered, preprocess, preprocess_parts
 from .referee import check_quote
 from .rules import apply_vague_rules
 from .schemas import Conflict, Item, ProjectType, Review, Sentence
+from .spelling import aid_block, find_aids
 from .steps import Emit, Tracker, plural
 
 log = logging.getLogger("alignora.pipeline")
@@ -180,6 +181,7 @@ async def run_review(
     settings: Settings,
     emit: Emit | None = None,
     parts: list[tuple[str | None, str]] | None = None,
+    aids_off: list[str] | None = None,
 ) -> Review:
     """`emit` receives each step as it starts and ends (FR-26: the live "agents at work" view).
     `parts` (FR-37): the typed text and each image's checked text, so sentences remember their image."""
@@ -204,6 +206,9 @@ async def run_review(
         + (f"hid {' and '.join(hidden)} before any AI sees it" if hidden else "no contact details found"),
     )
 
+    # FR-38: spelling help found by code; only a reading aid for the extractor, never a change to the words
+    aids = find_aids(sentences, {w.lower() for w in aids_off or []})
+
     # 1. Extractor (Model A, falls back to Model B)
     track.start("extractor", settings.model_a)
     try:
@@ -211,14 +216,16 @@ async def run_review(
             provider,
             [settings.model_a, settings.model_b],
             extractor.INSTRUCTIONS,
-            extractor.build_input(num),
+            extractor.build_input(num) + aid_block(aids),
             extractor.ExtractorOut,
             max_tokens=6000,  # room for the backup model's reasoning tokens
         )
     except LLMError as e:
         log.warning("extractor failed, returning partial result: %s", e)
         track.end("extractor", "AI unavailable right now · switched to a rule-based partial result", "failed")
-        return partial_review(sentences, project_type, num, track)
+        partial = partial_review(sentences, project_type, num, track)
+        partial.reading_aids = aids
+        return partial
     track.end("extractor", f"Found {plural(len(ext.items), 'point')} with the client's words", model=used)
 
     warnings: list[str] = []
@@ -366,6 +373,7 @@ async def run_review(
         warnings=warnings,
         instruction_sentences=flagged,
         steps=track.result(),
+        reading_aids=aids,
     )
     log.info(
         "review done secs=%.1f sentences=%d items=%d rejected=%d",

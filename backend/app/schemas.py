@@ -32,6 +32,18 @@ class Sentence(BaseModel):
     origin: str | None = None  # FR-37: "Image 2" when the sentence was read from the second image; None = typed
 
 
+AidKind = Literal["spelling", "short", "hinglish"]
+
+
+class ReadingAid(BaseModel):
+    """FR-38: a spelling hint found by code ("webiste" → "website"). Only a reading aid: quotes never change."""
+
+    word: str  # as the client wrote it (first time seen)
+    suggestion: str
+    kind: AidKind
+    sentence_ids: list[str] = Field(default_factory=list)
+
+
 class ClientAnswerEvidence(BaseModel):
     """FR-17: the client settled this point by answering a question (instead of a quote from the request)."""
 
@@ -171,6 +183,7 @@ class Review(BaseModel):
     instruction_sentences: list[str] = Field(default_factory=list)  # NFR-8: sentences that try to order the AI
     steps: list[Step] = Field(default_factory=list)  # FR-26: how this review was made
     conflicts: list[Conflict] = Field(default_factory=list)  # M1c: statements that can't both be true
+    reading_aids: list[ReadingAid] = Field(default_factory=list)  # FR-38: spelling help given to the extractor
 
 
 class RequestPart(BaseModel):
@@ -186,6 +199,8 @@ class ReviewRequest(BaseModel):
     # FR-37: when given, the request is these parts in order (text is then rebuilt from them), so every
     # sentence remembers which image it came from. Without parts, everything works as before.
     parts: list[RequestPart] = Field(default_factory=list, max_length=6)
+    # FR-38: spelling hints the user switched off (lower case). The hints themselves are always worked out here.
+    aids_off: list[str] = Field(default_factory=list, max_length=100)
 
     @model_validator(mode="after")
     def _join_parts(self) -> "ReviewRequest":

@@ -85,7 +85,7 @@ function Pages() {
   const played = useRef<(() => void) | null>(null)
   const onPlayed = useCallback(() => played.current?.(), [])
 
-  const start = async (text: string, projectType: ProjectType | 'auto', parts?: RequestPart[]) => {
+  const start = async (text: string, projectType: ProjectType | 'auto', parts?: RequestPart[], aidsOff?: string[]) => {
     setBusy(true)
     setError(null)
     setRun({ events: [], finished: false, cached: false, startedAt: Date.now() })
@@ -99,6 +99,7 @@ function Pages() {
           else setRun((r) => r && { ...r, events: [...r.events, e.step] })
         },
         parts,
+        aidsOff,
       )
       // A remembered review: show the steps recorded when it really ran.
       if (cached) setRun((r) => r && { ...r, cached: true, events: replayEvents(review.steps ?? []) })

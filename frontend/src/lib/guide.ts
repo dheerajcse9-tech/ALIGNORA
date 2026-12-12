@@ -404,6 +404,7 @@ export const FEATURE_GROUPS: { title: string; features: Feature[] }[] = [
       { name: 'Second AI from a different company double-checks Confirmed points', status: 'available' },
       { name: 'Privacy shield: phone numbers and emails hidden before any AI', status: 'available' },
       { name: 'Orders to the AI inside a message are flagged; nothing in it can be Confirmed', status: 'available' },
+      { name: 'Spelling help by code (“webiste → website”, “jaldi → quickly”) as a reading aid; the client’s words never change', status: 'available', note: 'Shown on New review; tap one to switch it off' },
     ],
   },
   {

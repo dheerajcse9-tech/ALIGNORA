@@ -2,9 +2,10 @@
 // /new?sample=cafe fills the box with a sample (the landing page's "Try an example", the demo guide's "Try it").
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import type { ProjectType, Step } from '../types'
+import type { ProjectType, ReadingAid, Step } from '../types'
 import { AgentPipeline } from '../components/AgentPipeline'
-import { MAX_CHARS } from '../lib/api'
+import { MAX_CHARS, spellingAids } from '../lib/api'
+import { SpellingHelp } from '../components/SpellingHelp'
 import { buildParts, checkIntake, joinParts, type RequestPart } from '../lib/intake'
 import { ImageIntake } from '../components/ImageIntake'
 import { imageFiles, useImageIntake } from '../lib/useImageIntake'
@@ -30,7 +31,7 @@ interface Props {
   run: ReviewRun | null // FR-26: the live steps of the review that is running
   onPlayed: () => void
   error: string | null
-  onSubmit: (text: string, projectType: ProjectType | 'auto', parts?: RequestPart[]) => void
+  onSubmit: (text: string, projectType: ProjectType | 'auto', parts?: RequestPart[], aidsOff?: string[]) => void
 }
 
 export function NewReview({ busy, run, onPlayed, error, onSubmit }: Props) {
@@ -78,6 +79,28 @@ export function NewReview({ busy, run, onPlayed, error, onSubmit }: Props) {
   const parts = buildParts(text, images)
   const total = images.length ? joinParts(parts) : text
 
+  // FR-38: spelling hints, worked out by code on the server a moment after typing stops
+  const [aids, setAids] = useState<ReadingAid[]>([])
+  const [aidsOff, setAidsOff] = useState<string[]>([])
+  const partsKey = images.length ? JSON.stringify(parts) : ''
+  useEffect(() => {
+    let current = true
+    const timer = setTimeout(() => {
+      spellingAids(total, partsKey ? (JSON.parse(partsKey) as RequestPart[]) : undefined)
+        .then((found) => current && setAids(found))
+        .catch(() => current && setAids([])) // spelling help is optional: never block the form
+    }, 600)
+    return () => {
+      current = false
+      clearTimeout(timer)
+    }
+  }, [total, partsKey])
+  const toggleAid = (word: string) => {
+    const key = word.toLowerCase()
+    setAidsOff((off) => (off.includes(key) ? off.filter((w) => w !== key) : [...off, key]))
+  }
+  const offNow = aidsOff.filter((w) => aids.some((a) => a.word.toLowerCase() === w))
+
   const problem = touched ? checkIntake(text, images) : null
   const shown = error ?? problem
   const over = total.length > MAX_CHARS
@@ -85,8 +108,8 @@ export function NewReview({ busy, run, onPlayed, error, onSubmit }: Props) {
   const submit = () => {
     setTouched(true)
     if (checkIntake(text, images)) return
-    if (images.length) onSubmit(joinParts(parts), projectType, parts)
-    else onSubmit(text, projectType)
+    if (images.length) onSubmit(joinParts(parts), projectType, parts, offNow)
+    else onSubmit(text, projectType, undefined, offNow)
   }
 
   return (
@@ -135,6 +158,8 @@ export function NewReview({ busy, run, onPlayed, error, onSubmit }: Props) {
                   {countWords(total).toLocaleString()} words · {total.length.toLocaleString()} / {MAX_CHARS.toLocaleString()}
                 </span>
               </div>
+
+              <SpellingHelp aids={aids} off={aidsOff} onToggle={toggleAid} />
 
               <ImageIntake api={intake} />
 

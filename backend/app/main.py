@@ -18,8 +18,9 @@ from .db import Database
 from .deps import client_ip, get_provider
 from .llm.provider import AdaptionProvider, LLMProvider
 from .pipeline import run_review
-from .preprocess import mask_contacts
+from .preprocess import mask_contacts, preprocess, preprocess_parts
 from .schemas import Review, ReviewRequest
+from .spelling import find_aids
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 log = logging.getLogger("alignora.api")
@@ -108,14 +109,27 @@ def _validate(body: ReviewRequest) -> str:
 
 
 def _cache_key(body: ReviewRequest) -> str:
+    off = ",".join(sorted({w.lower() for w in body.aids_off}))
+    return hashlib.sha256(f"{off}\n{_text_key(body)}".encode()).hexdigest()
+
+
+def _text_key(body: ReviewRequest) -> str:
     if body.parts:  # FR-37: the same words from different images are a different review (sentence labels differ)
         text = "\n".join(f"{p.label or ''}\x1f{mask_contacts(p.text).strip()}" for p in body.parts)
-        return hashlib.sha256(f"{body.project_type}\nparts\n{text}".encode()).hexdigest()
-    return hashlib.sha256(f"{body.project_type}\n{mask_contacts(body.text).strip()}".encode()).hexdigest()
+        return f"{body.project_type}\nparts\n{text}"
+    return f"{body.project_type}\n{mask_contacts(body.text).strip()}"
 
 
 def _parts(body: ReviewRequest) -> list[tuple[str | None, str]] | None:
     return [(p.label, p.text) for p in body.parts] or None
+
+
+@app.post("/api/spelling")
+async def spelling(body: ReviewRequest) -> dict:
+    """FR-38: the spelling hints for a request, by code only (no AI, nothing stored). Shown on /new as you type."""
+    text = _validate(body)
+    sentences = preprocess_parts(_parts(body)) if body.parts else preprocess(text)
+    return {"aids": [a.model_dump() for a in find_aids(sentences)]}
 
 
 def _from_cache(key: str) -> Review | None:
@@ -144,7 +158,9 @@ async def review(body: ReviewRequest, request: Request, provider: LLMProvider = 
         return cached
     check_rate_limit(client_ip(request))
     try:
-        result = await run_review(text, body.project_type, provider, settings, parts=_parts(body))
+        result = await run_review(
+            text, body.project_type, provider, settings, parts=_parts(body), aids_off=body.aids_off
+        )
     except ValueError as e:
         raise HTTPException(400, NO_WORDS) from e
     _remember(key, result)
@@ -178,6 +194,7 @@ async def review_stream(
                     settings,
                     emit=lambda step: queue.put_nowait({"type": "step", "step": step.model_dump(mode="json")}),
                     parts=_parts(body),
+                    aids_off=body.aids_off,
                 )
                 _remember(key, result)
             queue.put_nowait({"type": "result", "review": result.model_dump(mode="json")})

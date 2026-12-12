@@ -1,7 +1,8 @@
 // FR-2 + FR-12: the original request, numbered S1..Sn, always visible.
 // Quotes are highlighted; the selected item's words get a strong outline (Evidence Lock).
 import { Fragment, useEffect, useRef } from 'react'
-import type { Conflict, Item, Sentence } from '../types'
+import type { Conflict, Item, ReadingAid, Sentence } from '../types'
+import { ReadingAidList } from './SpellingHelp'
 import { segmentSentence } from '../lib/evidence'
 import { sourceGroups } from '../lib/intake'
 import { ArrowLeftIcon, ImageIcon, ShieldIcon } from './icons'
@@ -20,9 +21,10 @@ interface Props {
   showEvidence: boolean
   onNew?: () => void
   conflicts?: Conflict[]
+  aids?: ReadingAid[]
 }
 
-export function OriginalRequest({ sentences, items, selectedId, onSelect, showEvidence, onNew, conflicts = [] }: Props) {
+export function OriginalRequest({ sentences, items, selectedId, onSelect, showEvidence, onNew, conflicts = [], aids = [] }: Props) {
   const selectedRef = useRef<HTMLElement | null>(null)
 
   useEffect(() => {
@@ -126,6 +128,7 @@ export function OriginalRequest({ sentences, items, selectedId, onSelect, showEv
           )
         })}
       </ol>
+      <ReadingAidList aids={aids} />
       <p className="mt-6 flex items-center gap-1.5 border-t border-line pt-4 text-xs text-muted">
         <ShieldIcon width={14} height={14} />
         Phone numbers and emails were hidden before any AI read this

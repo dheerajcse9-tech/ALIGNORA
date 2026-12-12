@@ -214,6 +214,12 @@ Every new field has a default, so a project saved by an older version still open
   and sets `Sentence.origin`; the client's message shows headings like “Image 2 · S4–S6”. “Read again with AI”:
   `POST /api/intake/read {image: base64}` (no login, 10 a minute, type from the first bytes, ≤ 5 MB) → a model that
   can see images (`MODEL_A`, then `MODEL_C`) → `{text, model}`; nothing stored or logged.
+- **Spelling help (FR-38, `spelling.py`, `SpellingHelp.tsx`):** `find_aids(sentences, off)` on the masked sentences →
+  `ReadingAid {word, suggestion, kind: spelling|short|hinglish, sentence_ids}`. Short forms, Hinglish words and known
+  misspellings come from fixed lists; other typos only when `pyspellchecker` finds a word one typing slip away
+  (swap, missing letter, doubled letter). The review adds `aid_block(aids)` after `</client_request>` and returns
+  `Review.reading_aids`; `ReviewRequest.aids_off` drops hints the user switched off (part of the cache key).
+  `POST /api/spelling {text, parts}` → `{aids}` for the chips on `/new`.
 - **Email checks (FR-36, `email_check.py`):** format, typo of a big provider (known list + edit distance, never on real
   lookalike domains), throwaway domains, and a DNS lookup (MX, else A/AAAA; null MX = no mail). A resolver that fails or
   denies even gmail.com is “unknown” and never blocks. `POST /api/auth/check-email` gives the instant hint (no DNS);
