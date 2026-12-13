@@ -113,6 +113,53 @@ def test_linked_points_stay_but_cannot_be_confirmed():
     assert mark_items(items, [c.model_copy(update={"status": "dismissed"})]) == items
 
 
+def test_a_change_of_plan_takes_the_new_plans_scope_points_with_it():
+    """g35 (40-request run, 13 Dec): the page names written with "Actually 6 page chahiye" stayed Confirmed."""
+    text = (
+        "Website chahiye 3 page ki. Budget 25k. "
+        "Actually 6 page chahiye: Home, About, Services, Gallery, Blog, Contact. Next month tak."
+    )
+    items = [
+        item("w", "Website chahiye", "deliverable", "S1"),
+        item("p3", "3 page ki", "pages", "S1"),
+        item("b", "Budget 25k", "budget", "S2"),
+        item("p6", "6 page chahiye", "pages", "S3"),
+        item("home", "Home", "pages", "S3"),
+        item("blog", "Blog", "pages", "S3"),
+        item("d", "Next month tak", "deadline", "S4"),
+    ]
+    ai = [
+        {
+            "type": "scope",
+            "a": {"quote": "3 page ki", "sentence_id": "S1"},
+            "b": {"quote": "6 page chahiye", "sentence_id": "S3"},
+            "explanation": "Two page counts.",
+        }
+    ]
+    c = found(text, items, ai=ai)[0]
+    assert c.type == "scope_change"
+    marked = {i.id: i.label for i in mark_items(items, [c])}
+    # Both page counts and every page named with the new plan wait for the client
+    assert [marked[k] for k in ("p3", "p6", "home", "blog")] == ["unclear"] * 4
+    # The first statement's other points, the budget and the deadline are not part of the change
+    assert [marked[k] for k in ("w", "b", "d")] == ["confirmed"] * 3
+
+
+def test_an_ordinary_scope_clash_still_links_both_sides_by_topic():
+    text = "I need a shop with a blog page. The site should have no blog."
+    items = [item("shop", "shop with a blog page", "pages", "S1"), item("x", "no blog", "pages", "S2")]
+    ai = [
+        {
+            "type": "scope",
+            "a": {"quote": "a blog page", "sentence_id": "S1"},
+            "b": {"quote": "no blog", "sentence_id": "S2"},
+            "explanation": "Blog or not.",
+        }
+    ]
+    c = [c for c in found(text, items, ai=ai) if c.type == "scope"]
+    assert c and set(c[0].item_ids) == {"shop", "x"}
+
+
 def test_one_question_per_conflict_on_top_and_no_duplicate_for_its_points():
     text = "Budget around 50k. Budget can't go above 40k."
     plain = [item("a", "Budget around 50k", "budget", "S1"), item("b", "can't go above 40k", "budget", "S2")]

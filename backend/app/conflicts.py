@@ -145,6 +145,9 @@ TOPIC: dict[str, list[Category]] = {
     "scope": ["features", "pages", "deliverable"],
     "quality": ["style", "done", "constraints"],
     "stakeholder": ["responsibilities", "users", "done"],
+    # A change of plan: the scope points written with the new plan (the page names after
+    # "Actually 6 pages: Home, About…") belong to it. Only on the later side (see _link).
+    "scope_change": ["features", "pages", "deliverable"],
 }
 TYPE_NAME = {
     "functional": "Feature",
@@ -373,12 +376,15 @@ def _link(c: Conflict, items: list[Item], sentences: list[Sentence]) -> Conflict
         if item.label == "missing" or not item.quote or not item.sentence_ids:
             continue
         sid = item.sentence_ids[0]
-        for e in c.evidence:
+        for n, e in enumerate(c.evidence):
             if e.sentence_id != sid:
                 continue
             a, bb = find_span(text[sid], item.quote), find_span(text[sid], e.quote)
             overlap = a and bb and a[0] < bb[1] and bb[0] < a[1]
-            if overlap or item.category in TOPIC.get(c.type, []):
+            # In a change of plan, the first statement keeps its other points ("I need a website…");
+            # only the new plan's sentence brings its scope points with it.
+            on_topic = item.category in TOPIC.get(c.type, []) and (c.type != "scope_change" or n == len(c.evidence) - 1)
+            if overlap or on_topic:
                 linked.append(item.id)
                 break
     return c.model_copy(update={"item_ids": linked})

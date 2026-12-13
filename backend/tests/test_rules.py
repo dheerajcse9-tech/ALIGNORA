@@ -49,6 +49,20 @@ def test_website_deliverable_settles_platform_with_same_quote():
     assert infer_platform([item(quote="an app")], "app", IdMaker()) == [item(quote="an app")]
 
 
+def test_a_web_based_tool_settles_the_platform_for_any_project_type_but_only_when_plain():
+    """g20 (40-request run, 13 Dec): "a web-based invoicing tool" was an app job, so the platform stayed Missing."""
+    tool = item(quote="build a web-based invoicing tool")
+    for ptype in ("app", "other"):
+        plat = [i for i in infer_platform([tool], ptype, IdMaker()) if i.category == "platform"]
+        assert plat and plat[0].quote == tool.quote and plat[0].label == "confirmed"
+    # Not when other platforms are named with it, not from loose words, not from an unclear point, not for design
+    assert len(infer_platform([item(quote="a web app and an Android app")], "app", IdMaker())) == 1
+    assert len(infer_platform([item(quote="an app for my site")], "app", IdMaker())) == 1
+    assert len(infer_platform([item(quote="web-based tool", label="unclear")], "app", IdMaker())) == 1
+    assert len(infer_platform([item(quote="website design")], "design", IdMaker())) == 1
+    assert len(infer_platform([item(quote="website for my café")], "app", IdMaker())) == 1  # the user said app
+
+
 def test_every_uncovered_category_becomes_missing():
     items = add_missing([item()], "website")
     missing = {i.category for i in items if i.label == "missing"}
