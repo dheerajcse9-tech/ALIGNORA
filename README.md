@@ -59,7 +59,7 @@ Backend (Python 3.13):
 cd backend && python -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 cp .env.example .env   # then put your Adaption API key in .env
 .venv/bin/uvicorn app.main:app --reload --port 8000
-.venv/bin/pytest       # 393 tests, no API key needed (fake model, in-memory database)
+.venv/bin/pytest       # 396 tests, no API key needed (fake model, in-memory database)
 .venv/bin/python -m tests.eval   # accuracy on the 40-case gold set (real AI, needs the key)
 ```
 Frontend (Node 22):
@@ -76,8 +76,9 @@ React 19 + Vite + TypeScript + Tailwind CSS · FastAPI + Pydantic v2 + SQLAlchem
 Adaption API (Gemma, DeepSeek, GLM) · Tesseract.js · Google OAuth · Resend · Razorpay (test mode) ·
 Vitest + pytest + Playwright · GitHub Actions CI · Vercel + Render.
 
-**Tests (12–13 Dec):** 393 backend, 181 frontend unit, 23 browser suites (735 checks); gold set: quotes 100%,
-invented Confirmed 0, labels 100%, missing caught 100%. Error states (server asleep or unreachable, AI down,
+**Tests (12–13 Dec):** 396 backend, 181 frontend unit, 23 browser suites (735 checks); gold set of 40 requests
+(13 Dec): quotes 100%, invented Confirmed 0, labels 98.2%, missing caught 99.2%, 6 of 7 targets met (see
+[/accuracy](https://alignora-frontend.vercel.app/accuracy)). Error states (server asleep or unreachable, AI down,
 rate limit, empty or too-long input): 21 browser checks. Details: [docs/04-test-plan.md](docs/04-test-plan.md).
 
 ## Project docs

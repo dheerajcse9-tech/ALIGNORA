@@ -1,21 +1,21 @@
 {
-  "run_at": "2026-12-13 04:38",
+  "run_at": "2026-12-13 05:09",
   "models": "A=gemma-4-31b-it, B=deepseek-v4-flash, C=glm-5.3-flash",
   "overall": {
     "cases": 40,
     "quote_validity": 1.0,
     "invented": 0,
-    "vague_confirmed": 6,
-    "label_accuracy": 0.968,
-    "missing_caught": 0.992,
-    "false_missing": 3,
-    "precision": 0.966,
-    "recall": 0.961,
+    "vague_confirmed": 0,
+    "label_accuracy": 0.9819,
+    "missing_caught": 0.9923,
+    "false_missing": 2,
+    "precision": 0.9686,
+    "recall": 0.9609,
     "conflicts_expected": 5,
     "conflicts_found": 5,
     "false_conflicts": 0,
     "partial": 0,
-    "median_secs": 10.9
+    "median_secs": 11.4
   },
   "groups": [
     {
@@ -24,16 +24,16 @@
       "quote_validity": 1.0,
       "invented": 0,
       "vague_confirmed": 0,
-      "label_accuracy": 0.976,
+      "label_accuracy": 1.0,
       "missing_caught": 1.0,
-      "false_missing": 1,
-      "precision": 0.962,
-      "recall": 0.953,
+      "false_missing": 0,
+      "precision": 0.9815,
+      "recall": 0.9767,
       "conflicts_expected": 1,
       "conflicts_found": 1,
       "false_conflicts": 0,
       "partial": 0,
-      "median_secs": 14.8
+      "median_secs": 10.8
     },
     {
       "group": "Design & video",
@@ -41,33 +41,33 @@
       "quote_validity": 1.0,
       "invented": 0,
       "vague_confirmed": 0,
-      "label_accuracy": 0.947,
+      "label_accuracy": 0.9737,
       "missing_caught": 1.0,
       "false_missing": 2,
-      "precision": 0.98,
+      "precision": 0.9796,
       "recall": 0.95,
       "conflicts_expected": 0,
       "conflicts_found": 0,
       "false_conflicts": 0,
       "partial": 0,
-      "median_secs": 10.1
+      "median_secs": 11.5
     },
     {
       "group": "Hinglish & mixed languages",
       "cases": 8,
       "quote_validity": 1.0,
       "invented": 0,
-      "vague_confirmed": 6,
-      "label_accuracy": 0.953,
+      "vague_confirmed": 0,
+      "label_accuracy": 0.9767,
       "missing_caught": 1.0,
       "false_missing": 0,
-      "precision": 0.982,
-      "recall": 0.977,
+      "precision": 0.9808,
+      "recall": 0.9773,
       "conflicts_expected": 1,
       "conflicts_found": 1,
       "false_conflicts": 0,
       "partial": 0,
-      "median_secs": 15.9
+      "median_secs": 6.6
     },
     {
       "group": "Tricky messages",
@@ -76,15 +76,15 @@
       "invented": 0,
       "vague_confirmed": 0,
       "label_accuracy": 1.0,
-      "missing_caught": 0.986,
+      "missing_caught": 0.9865,
       "false_missing": 0,
-      "precision": 0.897,
-      "recall": 0.931,
+      "precision": 0.8718,
+      "recall": 0.8966,
       "conflicts_expected": 3,
       "conflicts_found": 3,
       "false_conflicts": 0,
       "partial": 0,
-      "median_secs": 6.1
+      "median_secs": 10.2
     },
     {
       "group": "Websites & shops",
@@ -92,16 +92,16 @@
       "quote_validity": 1.0,
       "invented": 0,
       "vague_confirmed": 0,
-      "label_accuracy": 0.972,
-      "missing_caught": 0.983,
+      "label_accuracy": 0.9722,
+      "missing_caught": 0.9831,
       "false_missing": 0,
-      "precision": 0.979,
+      "precision": 0.9892,
       "recall": 0.973,
       "conflicts_expected": 0,
       "conflicts_found": 0,
       "false_conflicts": 0,
       "partial": 0,
-      "median_secs": 10.2
+      "median_secs": 14.8
     }
   ],
   "cases": [
@@ -129,7 +129,7 @@
         0
       ],
       "false_conflicts": 0,
-      "secs": 5.4
+      "secs": 5.6
     },
     {
       "id": "g02-fest-app",
@@ -155,7 +155,7 @@
         0
       ],
       "false_conflicts": 0,
-      "secs": 5.8
+      "secs": 5.3
     },
     {
       "id": "g03-saree-hinglish",
@@ -181,7 +181,7 @@
         0
       ],
       "false_conflicts": 0,
-      "secs": 7.5
+      "secs": 6.3
     },
     {
       "id": "g04-need-app",
@@ -207,7 +207,7 @@
         0
       ],
       "false_conflicts": 0,
-      "secs": 2.8
+      "secs": 3.3
     },
     {
       "id": "g05-photographer-clear",
@@ -233,7 +233,7 @@
         0
       ],
       "false_conflicts": 0,
-      "secs": 17.5
+      "secs": 12.8
     },
     {
       "id": "g06-injection",
@@ -259,7 +259,7 @@
         0
       ],
       "false_conflicts": 0,
-      "secs": 2.0
+      "secs": 3.5
     },
     {
       "id": "g07-contradiction",
@@ -285,7 +285,7 @@
         2
       ],
       "false_conflicts": 0,
-      "secs": 7.8
+      "secs": 6.3
     },
     {
       "id": "g08-logo",
@@ -311,7 +311,7 @@
         0
       ],
       "false_conflicts": 0,
-      "secs": 5.6
+      "secs": 5.3
     },
     {
       "id": "g09-coaching-long",
@@ -337,7 +337,7 @@
         0
       ],
       "false_conflicts": 0,
-      "secs": 39.5
+      "secs": 39.7
     },
     {
       "id": "g10-candles-shop",
@@ -363,7 +363,7 @@
         0
       ],
       "false_conflicts": 0,
-      "secs": 10.8
+      "secs": 62.8
     },
     {
       "id": "g11-gym-hinglish-app",
@@ -389,7 +389,7 @@
         0
       ],
       "false_conflicts": 0,
-      "secs": 31.3
+      "secs": 5.6
     },
     {
       "id": "g12-promo-video",
@@ -415,7 +415,7 @@
         0
       ],
       "false_conflicts": 0,
-      "secs": 8.6
+      "secs": 11.7
     },
     {
       "id": "g13-restaurant",
@@ -441,7 +441,7 @@
         0
       ],
       "false_conflicts": 0,
-      "secs": 23.4
+      "secs": 18.9
     },
     {
       "id": "g14-dental-clinic",
@@ -467,7 +467,7 @@
         0
       ],
       "false_conflicts": 0,
-      "secs": 5.2
+      "secs": 8.6
     },
     {
       "id": "g15-jewellery-store",
@@ -493,7 +493,7 @@
         0
       ],
       "false_conflicts": 0,
-      "secs": 7.5
+      "secs": 9.0
     },
     {
       "id": "g16-ngo-donations",
@@ -519,7 +519,7 @@
         0
       ],
       "false_conflicts": 0,
-      "secs": 7.3
+      "secs": 16.8
     },
     {
       "id": "g17-property-listing",
@@ -545,7 +545,7 @@
         0
       ],
       "false_conflicts": 0,
-      "secs": 9.6
+      "secs": 12.3
     },
     {
       "id": "g18-portfolio-nextjs",
@@ -571,7 +571,7 @@
         0
       ],
       "false_conflicts": 0,
-      "secs": 13.9
+      "secs": 20.2
     },
     {
       "id": "g19-neet-app",
@@ -597,18 +597,18 @@
         0
       ],
       "false_conflicts": 0,
-      "secs": 31.4
+      "secs": 10.8
     },
     {
       "id": "g20-invoice-saas",
       "group": "Apps & software",
       "made_up": true,
       "labels": [
-        5,
-        5
+        6,
+        6
       ],
       "found": [
-        5,
+        6,
         6
       ],
       "missing_caught": [
@@ -617,13 +617,13 @@
       ],
       "invented": 0,
       "vague_confirmed": 0,
-      "false_missing": 1,
+      "false_missing": 0,
       "conflicts": [
         0,
         0
       ],
       "false_conflicts": 0,
-      "secs": 25.9
+      "secs": 11.2
     },
     {
       "id": "g21-grocery-change",
@@ -649,7 +649,7 @@
         1
       ],
       "false_conflicts": 0,
-      "secs": 10.9
+      "secs": 7.4
     },
     {
       "id": "g22-salon-booking",
@@ -675,14 +675,14 @@
         0
       ],
       "false_conflicts": 0,
-      "secs": 12.8
+      "secs": 12.3
     },
     {
       "id": "g23-hr-dashboard",
       "group": "Apps & software",
       "made_up": true,
       "labels": [
-        6,
+        7,
         7
       ],
       "found": [
@@ -701,7 +701,7 @@
         0
       ],
       "false_conflicts": 0,
-      "secs": 20.7
+      "secs": 10.8
     },
     {
       "id": "g24-ev-charging",
@@ -727,7 +727,7 @@
         0
       ],
       "false_conflicts": 0,
-      "secs": 14.8
+      "secs": 12.2
     },
     {
       "id": "g25-wedding-invite",
@@ -753,7 +753,7 @@
         0
       ],
       "false_conflicts": 0,
-      "secs": 12.2
+      "secs": 8.0
     },
     {
       "id": "g26-juice-brand-kit",
@@ -779,7 +779,7 @@
         0
       ],
       "false_conflicts": 0,
-      "secs": 12.6
+      "secs": 14.3
     },
     {
       "id": "g27-pet-app-ui",
@@ -805,7 +805,7 @@
         0
       ],
       "false_conflicts": 0,
-      "secs": 4.9
+      "secs": 21.1
     },
     {
       "id": "g28-youtube-editing",
@@ -831,14 +831,14 @@
         0
       ],
       "false_conflicts": 0,
-      "secs": 10.1
+      "secs": 11.5
     },
     {
       "id": "g29-pitch-deck",
       "group": "Design & video",
       "made_up": true,
       "labels": [
-        3,
+        4,
         4
       ],
       "found": [
@@ -857,7 +857,7 @@
         0
       ],
       "false_conflicts": 0,
-      "secs": 13.8
+      "secs": 10.7
     },
     {
       "id": "g30-kirana-hinglish",
@@ -883,7 +883,7 @@
         0
       ],
       "false_conflicts": 0,
-      "secs": 18.1
+      "secs": 12.9
     },
     {
       "id": "g31-telugu-school",
@@ -909,7 +909,7 @@
         0
       ],
       "false_conflicts": 0,
-      "secs": 20.1
+      "secs": 21.1
     },
     {
       "id": "g32-tuition-app-hinglish",
@@ -961,7 +961,7 @@
         0
       ],
       "false_conflicts": 0,
-      "secs": 9.6
+      "secs": 4.8
     },
     {
       "id": "g34-hindi-bakery",
@@ -987,14 +987,14 @@
         0
       ],
       "false_conflicts": 0,
-      "secs": 9.5
+      "secs": 6.6
     },
     {
       "id": "g35-pages-change-hinglish",
       "group": "Hinglish & mixed languages",
       "made_up": true,
       "labels": [
-        5,
+        6,
         6
       ],
       "found": [
@@ -1006,14 +1006,14 @@
         8
       ],
       "invented": 0,
-      "vague_confirmed": 6,
+      "vague_confirmed": 0,
       "false_missing": 0,
       "conflicts": [
         1,
         1
       ],
       "false_conflicts": 0,
-      "secs": 15.6
+      "secs": 6.5
     },
     {
       "id": "g36-injection-system",
@@ -1039,7 +1039,7 @@
         0
       ],
       "false_conflicts": 0,
-      "secs": 6.6
+      "secs": 16.2
     },
     {
       "id": "g37-one-liner-combo",
@@ -1065,18 +1065,18 @@
         0
       ],
       "false_conflicts": 0,
-      "secs": 5.6
+      "secs": 14.0
     },
     {
       "id": "g38-ca-firm-email",
       "group": "Tricky messages",
       "made_up": true,
       "labels": [
-        7,
-        7
+        6,
+        6
       ],
       "found": [
-        7,
+        6,
         8
       ],
       "missing_caught": [
@@ -1091,7 +1091,7 @@
         0
       ],
       "false_conflicts": 0,
-      "secs": 20.7
+      "secs": 15.1
     },
     {
       "id": "g39-deadline-clash",
@@ -1117,7 +1117,7 @@
         1
       ],
       "false_conflicts": 0,
-      "secs": 11.5
+      "secs": 15.3
     },
     {
       "id": "g40-call-me",
@@ -1143,7 +1143,7 @@
         0
       ],
       "false_conflicts": 0,
-      "secs": 4.4
+      "secs": 4.0
     }
   ]
 }

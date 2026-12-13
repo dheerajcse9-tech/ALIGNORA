@@ -6,9 +6,9 @@ from ..categories import LABEL, required_for
 from ..schemas import Item, ProjectType
 
 WEB_WORDS = re.compile(r"\b(website|web ?site|site|webpage|web page|landing page|portfolio|web app)\b", re.I)
-# For an app or "other" job the words must say web plainly ("a web-based invoicing tool") and name no other
-# platform ("a web app and an Android app" is not web alone). A "website" in an app job stays a question,
-# because the user said it is an app.
+# Plain web words ("a web-based invoicing tool") settle it for any job but design, when they name no other
+# platform ("a web app and an Android app" is not web alone). A bare "website" in an app job stays a
+# question, because the user said it is an app.
 WEB_PLAIN = re.compile(r"\b(web[- ]?based|web app|web application|browser[- ]based)\b", re.I)
 OTHER_PLATFORM = re.compile(
     r"\b(android|ios|iphone|ipad|mobile|phone app|play ?store|app ?store|desktop|windows|mac ?os|macbook)\b", re.I
@@ -25,7 +25,7 @@ def infer_platform(items: list[Item], project_type: ProjectType, next_id) -> lis
             continue
         if project_type == "website" and WEB_WORDS.search(i.quote):
             title = "Web (a website)"
-        elif project_type != "website" and WEB_PLAIN.search(i.quote) and not OTHER_PLATFORM.search(i.quote):
+        elif WEB_PLAIN.search(i.quote) and not OTHER_PLATFORM.search(i.quote):
             title = "Web (works in a browser)"
         else:
             continue

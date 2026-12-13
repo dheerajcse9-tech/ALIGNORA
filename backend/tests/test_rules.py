@@ -52,7 +52,7 @@ def test_website_deliverable_settles_platform_with_same_quote():
 def test_a_web_based_tool_settles_the_platform_for_any_project_type_but_only_when_plain():
     """g20 (40-request run, 13 Dec): "a web-based invoicing tool" was an app job, so the platform stayed Missing."""
     tool = item(quote="build a web-based invoicing tool")
-    for ptype in ("app", "other"):
+    for ptype in ("app", "other", "website"):  # the 13 Dec rerun detected g20 as a website job
         plat = [i for i in infer_platform([tool], ptype, IdMaker()) if i.category == "platform"]
         assert plat and plat[0].quote == tool.quote and plat[0].label == "confirmed"
     # Not when other platforms are named with it, not from loose words, not from an unclear point, not for design
