@@ -214,7 +214,8 @@ def score(case: Case, review: Review, secs: float = 0.0) -> Score:
 
 
 def _ratio(n: int, d: int) -> float | None:
-    return round(100 * n / d, 1) if d else None
+    """A fraction from 0 to 1 (the /accuracy page shows it as a percent, rounded down)."""
+    return round(n / d, 4) if d else None
 
 
 def summary(scores: list[Score], cases: list[Case], models: str) -> dict:

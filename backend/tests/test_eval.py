@@ -101,8 +101,12 @@ def test_summary_for_the_accuracy_page():
         scores.append(score(case, _review(case, items), secs=8.0))
     data = summary(scores, picked, "test")
     o = data["overall"]
-    assert o["cases"] == 3 and o["invented"] == 0 and o["label_accuracy"] == 100.0 and o["missing_caught"] == 100.0
+    assert o["cases"] == 3 and o["invented"] == 0 and o["label_accuracy"] == 1.0 and o["missing_caught"] == 1.0
     assert o["median_secs"] == 8.0
     assert [g["group"] for g in data["groups"]] == ["Design & video", "Tricky messages", "Websites & shops"]
     assert [c["id"] for c in data["cases"]] == [c.id for c in picked]
     assert "text" not in str(data["cases"])  # numbers only, never the requests themselves
+    # The page reads percentages as fractions from 0 to 1 (lib/accuracy.ts); a percent here once hid a whole run.
+    for m in [o, *data["groups"]]:
+        for k in ("quote_validity", "label_accuracy", "missing_caught", "precision", "recall"):
+            assert m[k] is None or 0 <= m[k] <= 1
