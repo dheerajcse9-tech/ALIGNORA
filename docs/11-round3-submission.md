@@ -83,7 +83,7 @@ fixes and additions, architecture, security, testing notes, changes from the pla
 - **Real emails** (Resend): verify the address, reset a password, emailed team invites, and “your client answered”
   alerts. Everything works without the email key.
 - **Accuracy Scorecard:** the gold set grew from 12 to 40 requests, plus a public `/accuracy` page that shows only
-  numbers from the saved test file.
+  numbers from the saved test file (latest run: 6 of 7 targets met, 0 invented facts, labels 98.2%).
 - **Free and Pro plans, Razorpay in test mode:** the server makes the order and checks Razorpay's HMAC signature
   before Pro turns on. Pro adds only a business name and logo on documents. Every feature stays free, so judges are
   never blocked.
@@ -121,17 +121,17 @@ it to Render, so the login cookie is first-party and works in incognito.
 - Security: bcrypt passwords; session tokens and email tokens stored only as SHA-256; httpOnly SameSite cookies;
   random 24-byte link tokens; outsiders get 404; per-visitor rate limits; AI output shown as plain text only.
 
-**Size:** about 33 backend modules, 393 backend tests, 181 frontend unit tests, 23 browser test suites; more than 60 commits.
+**Size:** about 33 backend modules, 396 backend tests, 181 frontend unit tests, 23 browser test suites; more than 60 commits.
 
 ---
 
 ## 5. Testing notes
 | Layer | What | Result (12–13 Dec) |
 |---|---|---|
-| Backend unit + API | `pytest` with a fake AI (no key, no network) | **393 passed**; `ruff` clean |
+| Backend unit + API | `pytest` with a fake AI (no key, no network) | **396 passed**; `ruff` clean |
 | Frontend unit | Vitest: brief, documents, proposal, plan, dates, chat, WhatsApp parser, image layout… | **181 passed**; `tsc` strict, lint and build OK |
 | Browser | 23 Playwright suites, desktop **and phone width**, most with the real AI; local stand-ins for Google, Razorpay and Resend | **735 checks, all pass** |
-| Accuracy | Gold set, real AI, `python -m tests.eval` (12 original cases) | **All targets met:** quotes found 100%, invented Confirmed 0, labels right 100%, missing decisions caught 100%, false missing 0, conflicts 2/2 with 0 false, precision 99%, recall 99%, median 10 s |
+| Accuracy | Gold set of **40 requests**, real AI, `python -m tests.eval` (13 Dec, 05:09; shown on `/accuracy`) | **6 of 7 targets met:** quotes found 100%, invented Confirmed 0, vague words marked Confirmed 0, labels right 98.2%, missing decisions caught 99.2%, conflicts 5/5 with 0 false, precision 96.9%, recall 96.1%, median 11.4 s. **Missed:** false missing 2 (the AI left a stated platform and a stated responsibility out). The 12 original cases meet every target |
 | Image reading | Benchmark of 11 made-up images (`frontend/scripts/ocr-bench/`) | Words read 91.8% → 97.7%; junk 18.2% → 6.4%; whole messages 29% → 76% |
 | Error states | Browser, 13 Dec: server unreachable or asleep, a 502, the rate limit, AI down, empty or too-long input | **21 checks pass:** readable messages, the text kept, “Waking up the server…” after 6 s, a “Partial analysis” result when the AI is down |
 | Live site | Fresh browser, no login, on the deployed link | 21 checks pass: sample review in 11 s (full, not partial), labels, “Verified by 2 models”, copy, every tab, guide, accuracy, pricing, login, 404, phone width, no page errors |
@@ -143,8 +143,12 @@ refused); emails (verify, reset, invite, alert); payments (cancel, fail, forged 
 Google sign-in. Each suite also checks the phone layout and keyboard use.
 
 **Honest limits**
-- The 28 new gold requests are made up by the builder and marked as made up. Their keys are checked by the owner
-  before the first 40-request run. Until that run, `/accuracy` says that no full run is published yet.
+- The 28 new gold requests are made up by the builder and marked as made up; the owner checked every key before
+  the first run.
+- The first 40-request run (13 Dec, 04:38) missed two targets. Two code gaps it found were fixed (a change of
+  plan now takes the points written with it; “web-based” settles the platform) and all 40 were run again (05:09).
+  One target is still missed: in 2 requests the AI left a stated fact out (“YouTube” as the platform, “Developer
+  is already hired”). They are left as they are, because a rule for one request's words would only fit the test.
 - AI answers vary a little between runs, so one run is a sample. The code checks hold on every run.
 - Payments are Razorpay **test mode** only. The browser tests used a local stand-in for Razorpay; the live site has
   test keys.
