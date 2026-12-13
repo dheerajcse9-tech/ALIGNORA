@@ -140,7 +140,7 @@ it is added; `/new` says before an image is picked that the AI sees it whole; th
 | FR-12 | Evidence Lock | E2E checklist |
 | FR-13 | `verifier.py` | `test_verifier.py` (fake provider) |
 | NFR-1 | referee + verifier | gold-set eval |
-| NFR-3 | `llm/provider.py`, pipeline fallback | `test_provider.py` |
+| NFR-3, NFR-2 | `llm/provider.py`, pipeline fallback, error and waking-up states (`lib/api.ts`, `AgentPipeline.tsx`) | `test_provider.py` + 21 browser checks (`e2e-errors`, 13 Dec: unreachable, 502, 429, slow start, AI down → partial, input limits, phone) |
 | NFR-4 | `preprocess.py`, logging | `test_preprocess.py`, code review |
 | FR-16, NFR-10 | Accounts + dashboard | `test_auth.py`, `test_projects.py` (planned) |
 | FR-17 | Client form | `test_client_links.py` (7 tests: privacy, expiry, cancel, only offered options, status) + `logic.test.ts` (accept/undo) + 22 browser checks at phone width |

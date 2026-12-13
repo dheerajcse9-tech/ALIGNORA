@@ -13,7 +13,20 @@ Hinglish · a client Project Scope Document and a developer SRS · a priced prop
 with change requests · a Plan tab · Google sign-in, teams, emails · a public accuracy scorecard · plans in Razorpay
 test mode. Full list: [docs/11-round3-submission.md](docs/11-round3-submission.md).
 
-**Live:** https://alignora-frontend.vercel.app (no sign-up needed for a review)
+**Live:** https://alignora-frontend.vercel.app (no sign-up needed for a review) ·
+**Project PDF:** [docs/submission/ALIGNORA-Round3-Final-Build.pdf](docs/submission/ALIGNORA-Round3-Final-Build.pdf)
+
+## Screenshots
+A review: every point quotes the client's words, a contradiction is shown instead of guessed, and the first question
+to ask is on top.
+
+![A review of a clothing-store request](docs/images/review.png)
+
+| Client Project Scope Document | A new message checked against the accepted scope | The client answers in Hindi |
+|---|---|---|
+| ![Client document](docs/images/client-document.png) | ![Scope check](docs/images/scope-check.png) | ![Client chat in Hindi](docs/images/client-chat-hindi.png) |
+
+All screenshots come from the browser tests; the requests in them are made up.
 
 ## Hackathon Demo Guide
 New to ALIGNORA, or judging it? Open **[/guide](https://alignora-frontend.vercel.app/guide)**
@@ -64,7 +77,8 @@ Adaption API (Gemma, DeepSeek, GLM) · Tesseract.js · Google OAuth · Resend ·
 Vitest + pytest + Playwright · GitHub Actions CI · Vercel + Render.
 
 **Tests (12–13 Dec):** 393 backend, 181 frontend unit, 23 browser suites (735 checks); gold set: quotes 100%,
-invented Confirmed 0, labels 100%, missing caught 100%. Details: [docs/04-test-plan.md](docs/04-test-plan.md).
+invented Confirmed 0, labels 100%, missing caught 100%. Error states (server asleep or unreachable, AI down,
+rate limit, empty or too-long input): 21 browser checks. Details: [docs/04-test-plan.md](docs/04-test-plan.md).
 
 ## Project docs
 - [Project plan](docs/00-project-plan.md): process, milestones, quality gates, risks

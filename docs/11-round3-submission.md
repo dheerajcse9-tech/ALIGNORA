@@ -133,6 +133,7 @@ it to Render, so the login cookie is first-party and works in incognito.
 | Browser | 23 Playwright suites, desktop **and phone width**, most with the real AI; local stand-ins for Google, Razorpay and Resend | **735 checks, all pass** |
 | Accuracy | Gold set, real AI, `python -m tests.eval` (12 original cases) | **All targets met:** quotes found 100%, invented Confirmed 0, labels right 100%, missing decisions caught 100%, false missing 0, conflicts 2/2 with 0 false, precision 99%, recall 99%, median 10 s |
 | Image reading | Benchmark of 11 made-up images (`frontend/scripts/ocr-bench/`) | Words read 91.8% → 97.7%; junk 18.2% → 6.4%; whole messages 29% → 76% |
+| Error states | Browser, 13 Dec: server unreachable or asleep, a 502, the rate limit, AI down, empty or too-long input | **21 checks pass:** readable messages, the text kept, “Waking up the server…” after 6 s, a “Partial analysis” result when the AI is down |
 | Live site | Fresh browser, no login, on the deployed link | 21 checks pass: sample review in 11 s (full, not partial), labels, “Verified by 2 models”, copy, every tab, guide, accuracy, pricing, login, 404, phone width, no page errors |
 
 **What the browser suites cover:** guest review; Evidence Lock; editing and copying; the client form and chat on a

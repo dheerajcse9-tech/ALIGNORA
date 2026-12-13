@@ -46,7 +46,7 @@
 - [x] 3. Email sign-in, "My work" dashboard, saved projects with autosave and status, delete (FR-16, NFR-10). 70 backend tests, 22 + 35 browser checks. Vercel `/api` rewrite is written in docs/09-deploy.md (added at deploy)
 - [x] 4. Client question form `/c/:token`; answers flow into the brief (FR-17). 77 backend tests, 21 unit tests, 22 + 35 browser checks (client on a phone, accept/undo, cancelled link)
 - [x] 5. Teams: invite link + email match, shared projects (FR-22); cut in Round 2, built in Round 3 (step 8c)
-- [ ] 6. Deploy: Neon + Render + Vercel, checked in incognito
+- [ ] 6. Deploy: Neon + Render + Vercel, checked in incognito. Live and checked in a fresh browser (step 9, 12 Dec); owner confirms Render’s `DATABASE_URL` is the Neon one
 - [x] 7. Live “AI agents at work” view from real step reports (FR-26). 96 backend tests, browser check of the live panel
 - [x] 8. Review screen redesign: overview tiles, “Ask this first”, grouped lists, “How this review was made” (FR-23). 35 demo + 22 + 22 browser checks
 - [x] 9. Welcome questions after sign-up shape the dashboard: greeting, tips, samples, default project type, share-button order (FR-27). 101 backend tests, 26 unit tests, 27 browser checks
@@ -61,16 +61,16 @@
 
 ## Day 3 — reliable and usable (7 Dec)
 - [x] Meaning Picker (FR-14) + Readiness Score (FR-15) (built with the main interface on Day 1)
-- [ ] Loading, error and cold-start states (NFR-2, NFR-3)
+- [x] Loading, error and cold-start states (NFR-2, NFR-3). Checked 13 Dec, 21 browser checks (`e2e-errors`): empty and too-long input refused with the exact limit and nothing sent; server unreachable → “Could not reach the server. It may be waking up…”, the text kept; 502 → “Something went wrong. Please try again”; 429 → the server’s own message; a slow start shows “Waking up the server…” after 6 s and still finishes; AI down → “Partial analysis” banner with the reason, contacts masked, Missing points, questions and a “To be confirmed” brief; phone width; no page errors
 - [x] Mobile layout check (NFR-5) (phone width in every browser suite and on the live site)
 - [x] Improve prompts until the gold-set targets are met; save results (6 runs)
-- [ ] 3–5 user tests, fix the top issues
-- [ ] README: what, live link, screenshots, run locally, architecture, accuracy results, AI-use disclosure
+- [ ] 3–5 user tests, fix the top issues (not done; said in the submission’s limits)
+- [x] README: what, live link, screenshots, run locally, architecture, accuracy results, AI-use disclosure (screenshots and the PDF link added 13 Dec)
 
 ## Submission (7 Dec night / 8 Dec before 10:00)
-- [ ] Update the project PDF (screenshots of the real app, changes, Round 3 plan)
-- [ ] Write: completed features, tech details, changes from plan, 3 improvements
-- [ ] Test every link in incognito, then submit
+- [x] Update the project PDF (screenshots of the real app, changes, Round 3 plan) (Round 2)
+- [x] Write: completed features, tech details, changes from plan, 3 improvements (Round 2)
+- [x] Test every link in incognito, then submit (Round 2, submitted by 8 Dec; selected for the final)
 
 ## Round 3 — final build (11 Dec 23:59 → 14 Dec 23:59 IST)
 Order agreed with the owner on 11 Dec. Promised improvements are R3-M; the owner's additions are R3-S. What to cut is decided later, by time.
