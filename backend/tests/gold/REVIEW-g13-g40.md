@@ -2,6 +2,8 @@
 
 Owner: please read each request and its key. Say “keys OK”, or name what to change (with a reason). Only after that does the AI run, so the AI can't influence the key.
 
+**Checked by the owner on 13 Dec 2026: “keys OK”, no changes.** The first 40-request run started after that.
+
 How to read it: **Confirmed** = the client clearly said it (exact words). **Unclear** = said, but vague or in conflict. **Missing** = a decision every project of this type needs that the client never mentioned (worked out by code). *also* = another category that is fair for the same words.
 
 ## g13-restaurant · Websites & shops · website

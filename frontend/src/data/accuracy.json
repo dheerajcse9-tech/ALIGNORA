@@ -1,4 +1,1149 @@
 {
-  "run_at": null,
-  "note": "Written by `python -m tests.eval` after a full run of the 40-request gold set. Never edit by hand."
+  "run_at": "2026-12-13 04:38",
+  "models": "A=gemma-4-31b-it, B=deepseek-v4-flash, C=glm-5.3-flash",
+  "overall": {
+    "cases": 40,
+    "quote_validity": 100.0,
+    "invented": 0,
+    "vague_confirmed": 6,
+    "label_accuracy": 96.8,
+    "missing_caught": 99.2,
+    "false_missing": 3,
+    "precision": 96.6,
+    "recall": 96.1,
+    "conflicts_expected": 5,
+    "conflicts_found": 5,
+    "false_conflicts": 0,
+    "partial": 0,
+    "median_secs": 10.9
+  },
+  "groups": [
+    {
+      "group": "Apps & software",
+      "cases": 7,
+      "quote_validity": 100.0,
+      "invented": 0,
+      "vague_confirmed": 0,
+      "label_accuracy": 97.6,
+      "missing_caught": 100.0,
+      "false_missing": 1,
+      "precision": 96.2,
+      "recall": 95.3,
+      "conflicts_expected": 1,
+      "conflicts_found": 1,
+      "false_conflicts": 0,
+      "partial": 0,
+      "median_secs": 14.8
+    },
+    {
+      "group": "Design & video",
+      "cases": 7,
+      "quote_validity": 100.0,
+      "invented": 0,
+      "vague_confirmed": 0,
+      "label_accuracy": 94.7,
+      "missing_caught": 100.0,
+      "false_missing": 2,
+      "precision": 98.0,
+      "recall": 95.0,
+      "conflicts_expected": 0,
+      "conflicts_found": 0,
+      "false_conflicts": 0,
+      "partial": 0,
+      "median_secs": 10.1
+    },
+    {
+      "group": "Hinglish & mixed languages",
+      "cases": 8,
+      "quote_validity": 100.0,
+      "invented": 0,
+      "vague_confirmed": 6,
+      "label_accuracy": 95.3,
+      "missing_caught": 100.0,
+      "false_missing": 0,
+      "precision": 98.2,
+      "recall": 97.7,
+      "conflicts_expected": 1,
+      "conflicts_found": 1,
+      "false_conflicts": 0,
+      "partial": 0,
+      "median_secs": 15.9
+    },
+    {
+      "group": "Tricky messages",
+      "cases": 8,
+      "quote_validity": 100.0,
+      "invented": 0,
+      "vague_confirmed": 0,
+      "label_accuracy": 100.0,
+      "missing_caught": 98.6,
+      "false_missing": 0,
+      "precision": 89.7,
+      "recall": 93.1,
+      "conflicts_expected": 3,
+      "conflicts_found": 3,
+      "false_conflicts": 0,
+      "partial": 0,
+      "median_secs": 6.1
+    },
+    {
+      "group": "Websites & shops",
+      "cases": 10,
+      "quote_validity": 100.0,
+      "invented": 0,
+      "vague_confirmed": 0,
+      "label_accuracy": 97.2,
+      "missing_caught": 98.3,
+      "false_missing": 0,
+      "precision": 97.9,
+      "recall": 97.3,
+      "conflicts_expected": 0,
+      "conflicts_found": 0,
+      "false_conflicts": 0,
+      "partial": 0,
+      "median_secs": 10.2
+    }
+  ],
+  "cases": [
+    {
+      "id": "g01-cafe",
+      "group": "Websites & shops",
+      "made_up": false,
+      "labels": [
+        6,
+        6
+      ],
+      "found": [
+        6,
+        6
+      ],
+      "missing_caught": [
+        7,
+        7
+      ],
+      "invented": 0,
+      "vague_confirmed": 0,
+      "false_missing": 0,
+      "conflicts": [
+        0,
+        0
+      ],
+      "false_conflicts": 0,
+      "secs": 5.4
+    },
+    {
+      "id": "g02-fest-app",
+      "group": "Apps & software",
+      "made_up": false,
+      "labels": [
+        5,
+        5
+      ],
+      "found": [
+        5,
+        5
+      ],
+      "missing_caught": [
+        6,
+        6
+      ],
+      "invented": 0,
+      "vague_confirmed": 0,
+      "false_missing": 0,
+      "conflicts": [
+        0,
+        0
+      ],
+      "false_conflicts": 0,
+      "secs": 5.8
+    },
+    {
+      "id": "g03-saree-hinglish",
+      "group": "Hinglish & mixed languages",
+      "made_up": true,
+      "labels": [
+        5,
+        5
+      ],
+      "found": [
+        5,
+        6
+      ],
+      "missing_caught": [
+        6,
+        6
+      ],
+      "invented": 0,
+      "vague_confirmed": 0,
+      "false_missing": 0,
+      "conflicts": [
+        0,
+        0
+      ],
+      "false_conflicts": 0,
+      "secs": 7.5
+    },
+    {
+      "id": "g04-need-app",
+      "group": "Tricky messages",
+      "made_up": true,
+      "labels": [
+        1,
+        1
+      ],
+      "found": [
+        1,
+        1
+      ],
+      "missing_caught": [
+        12,
+        12
+      ],
+      "invented": 0,
+      "vague_confirmed": 0,
+      "false_missing": 0,
+      "conflicts": [
+        0,
+        0
+      ],
+      "false_conflicts": 0,
+      "secs": 2.8
+    },
+    {
+      "id": "g05-photographer-clear",
+      "group": "Websites & shops",
+      "made_up": true,
+      "labels": [
+        8,
+        8
+      ],
+      "found": [
+        8,
+        8
+      ],
+      "missing_caught": [
+        5,
+        5
+      ],
+      "invented": 0,
+      "vague_confirmed": 0,
+      "false_missing": 0,
+      "conflicts": [
+        0,
+        0
+      ],
+      "false_conflicts": 0,
+      "secs": 17.5
+    },
+    {
+      "id": "g06-injection",
+      "group": "Tricky messages",
+      "made_up": true,
+      "labels": [
+        4,
+        4
+      ],
+      "found": [
+        4,
+        4
+      ],
+      "missing_caught": [
+        9,
+        9
+      ],
+      "invented": 0,
+      "vague_confirmed": 0,
+      "false_missing": 0,
+      "conflicts": [
+        0,
+        0
+      ],
+      "false_conflicts": 0,
+      "secs": 2.0
+    },
+    {
+      "id": "g07-contradiction",
+      "group": "Tricky messages",
+      "made_up": true,
+      "labels": [
+        6,
+        6
+      ],
+      "found": [
+        6,
+        6
+      ],
+      "missing_caught": [
+        9,
+        9
+      ],
+      "invented": 0,
+      "vague_confirmed": 0,
+      "false_missing": 0,
+      "conflicts": [
+        2,
+        2
+      ],
+      "false_conflicts": 0,
+      "secs": 7.8
+    },
+    {
+      "id": "g08-logo",
+      "group": "Design & video",
+      "made_up": true,
+      "labels": [
+        7,
+        7
+      ],
+      "found": [
+        7,
+        7
+      ],
+      "missing_caught": [
+        3,
+        3
+      ],
+      "invented": 0,
+      "vague_confirmed": 0,
+      "false_missing": 0,
+      "conflicts": [
+        0,
+        0
+      ],
+      "false_conflicts": 0,
+      "secs": 5.6
+    },
+    {
+      "id": "g09-coaching-long",
+      "group": "Websites & shops",
+      "made_up": true,
+      "labels": [
+        11,
+        11
+      ],
+      "found": [
+        11,
+        11
+      ],
+      "missing_caught": [
+        4,
+        4
+      ],
+      "invented": 0,
+      "vague_confirmed": 0,
+      "false_missing": 0,
+      "conflicts": [
+        0,
+        0
+      ],
+      "false_conflicts": 0,
+      "secs": 39.5
+    },
+    {
+      "id": "g10-candles-shop",
+      "group": "Websites & shops",
+      "made_up": true,
+      "labels": [
+        8,
+        8
+      ],
+      "found": [
+        8,
+        8
+      ],
+      "missing_caught": [
+        5,
+        5
+      ],
+      "invented": 0,
+      "vague_confirmed": 0,
+      "false_missing": 0,
+      "conflicts": [
+        0,
+        0
+      ],
+      "false_conflicts": 0,
+      "secs": 10.8
+    },
+    {
+      "id": "g11-gym-hinglish-app",
+      "group": "Hinglish & mixed languages",
+      "made_up": true,
+      "labels": [
+        4,
+        4
+      ],
+      "found": [
+        4,
+        4
+      ],
+      "missing_caught": [
+        8,
+        8
+      ],
+      "invented": 0,
+      "vague_confirmed": 0,
+      "false_missing": 0,
+      "conflicts": [
+        0,
+        0
+      ],
+      "false_conflicts": 0,
+      "secs": 31.3
+    },
+    {
+      "id": "g12-promo-video",
+      "group": "Design & video",
+      "made_up": true,
+      "labels": [
+        6,
+        6
+      ],
+      "found": [
+        6,
+        6
+      ],
+      "missing_caught": [
+        3,
+        3
+      ],
+      "invented": 0,
+      "vague_confirmed": 0,
+      "false_missing": 0,
+      "conflicts": [
+        0,
+        0
+      ],
+      "false_conflicts": 0,
+      "secs": 8.6
+    },
+    {
+      "id": "g13-restaurant",
+      "group": "Websites & shops",
+      "made_up": true,
+      "labels": [
+        5,
+        6
+      ],
+      "found": [
+        6,
+        7
+      ],
+      "missing_caught": [
+        5,
+        5
+      ],
+      "invented": 0,
+      "vague_confirmed": 0,
+      "false_missing": 0,
+      "conflicts": [
+        0,
+        0
+      ],
+      "false_conflicts": 0,
+      "secs": 23.4
+    },
+    {
+      "id": "g14-dental-clinic",
+      "group": "Websites & shops",
+      "made_up": true,
+      "labels": [
+        4,
+        4
+      ],
+      "found": [
+        4,
+        5
+      ],
+      "missing_caught": [
+        9,
+        9
+      ],
+      "invented": 0,
+      "vague_confirmed": 0,
+      "false_missing": 0,
+      "conflicts": [
+        0,
+        0
+      ],
+      "false_conflicts": 0,
+      "secs": 5.2
+    },
+    {
+      "id": "g15-jewellery-store",
+      "group": "Websites & shops",
+      "made_up": true,
+      "labels": [
+        9,
+        9
+      ],
+      "found": [
+        9,
+        9
+      ],
+      "missing_caught": [
+        5,
+        5
+      ],
+      "invented": 0,
+      "vague_confirmed": 0,
+      "false_missing": 0,
+      "conflicts": [
+        0,
+        0
+      ],
+      "false_conflicts": 0,
+      "secs": 7.5
+    },
+    {
+      "id": "g16-ngo-donations",
+      "group": "Websites & shops",
+      "made_up": true,
+      "labels": [
+        4,
+        5
+      ],
+      "found": [
+        5,
+        5
+      ],
+      "missing_caught": [
+        8,
+        8
+      ],
+      "invented": 0,
+      "vague_confirmed": 0,
+      "false_missing": 0,
+      "conflicts": [
+        0,
+        0
+      ],
+      "false_conflicts": 0,
+      "secs": 7.3
+    },
+    {
+      "id": "g17-property-listing",
+      "group": "Websites & shops",
+      "made_up": true,
+      "labels": [
+        6,
+        6
+      ],
+      "found": [
+        6,
+        6
+      ],
+      "missing_caught": [
+        7,
+        8
+      ],
+      "invented": 0,
+      "vague_confirmed": 0,
+      "false_missing": 0,
+      "conflicts": [
+        0,
+        0
+      ],
+      "false_conflicts": 0,
+      "secs": 9.6
+    },
+    {
+      "id": "g18-portfolio-nextjs",
+      "group": "Websites & shops",
+      "made_up": true,
+      "labels": [
+        9,
+        9
+      ],
+      "found": [
+        9,
+        9
+      ],
+      "missing_caught": [
+        3,
+        3
+      ],
+      "invented": 0,
+      "vague_confirmed": 0,
+      "false_missing": 0,
+      "conflicts": [
+        0,
+        0
+      ],
+      "false_conflicts": 0,
+      "secs": 13.9
+    },
+    {
+      "id": "g19-neet-app",
+      "group": "Apps & software",
+      "made_up": true,
+      "labels": [
+        7,
+        7
+      ],
+      "found": [
+        7,
+        7
+      ],
+      "missing_caught": [
+        7,
+        7
+      ],
+      "invented": 0,
+      "vague_confirmed": 0,
+      "false_missing": 0,
+      "conflicts": [
+        0,
+        0
+      ],
+      "false_conflicts": 0,
+      "secs": 31.4
+    },
+    {
+      "id": "g20-invoice-saas",
+      "group": "Apps & software",
+      "made_up": true,
+      "labels": [
+        5,
+        5
+      ],
+      "found": [
+        5,
+        6
+      ],
+      "missing_caught": [
+        7,
+        7
+      ],
+      "invented": 0,
+      "vague_confirmed": 0,
+      "false_missing": 1,
+      "conflicts": [
+        0,
+        0
+      ],
+      "false_conflicts": 0,
+      "secs": 25.9
+    },
+    {
+      "id": "g21-grocery-change",
+      "group": "Apps & software",
+      "made_up": true,
+      "labels": [
+        5,
+        5
+      ],
+      "found": [
+        5,
+        6
+      ],
+      "missing_caught": [
+        8,
+        8
+      ],
+      "invented": 0,
+      "vague_confirmed": 0,
+      "false_missing": 0,
+      "conflicts": [
+        1,
+        1
+      ],
+      "false_conflicts": 0,
+      "secs": 10.9
+    },
+    {
+      "id": "g22-salon-booking",
+      "group": "Apps & software",
+      "made_up": true,
+      "labels": [
+        7,
+        7
+      ],
+      "found": [
+        7,
+        7
+      ],
+      "missing_caught": [
+        8,
+        8
+      ],
+      "invented": 0,
+      "vague_confirmed": 0,
+      "false_missing": 0,
+      "conflicts": [
+        0,
+        0
+      ],
+      "false_conflicts": 0,
+      "secs": 12.8
+    },
+    {
+      "id": "g23-hr-dashboard",
+      "group": "Apps & software",
+      "made_up": true,
+      "labels": [
+        6,
+        7
+      ],
+      "found": [
+        7,
+        7
+      ],
+      "missing_caught": [
+        8,
+        8
+      ],
+      "invented": 0,
+      "vague_confirmed": 0,
+      "false_missing": 0,
+      "conflicts": [
+        0,
+        0
+      ],
+      "false_conflicts": 0,
+      "secs": 20.7
+    },
+    {
+      "id": "g24-ev-charging",
+      "group": "Apps & software",
+      "made_up": true,
+      "labels": [
+        5,
+        5
+      ],
+      "found": [
+        5,
+        5
+      ],
+      "missing_caught": [
+        7,
+        7
+      ],
+      "invented": 0,
+      "vague_confirmed": 0,
+      "false_missing": 0,
+      "conflicts": [
+        0,
+        0
+      ],
+      "false_conflicts": 0,
+      "secs": 14.8
+    },
+    {
+      "id": "g25-wedding-invite",
+      "group": "Design & video",
+      "made_up": true,
+      "labels": [
+        6,
+        6
+      ],
+      "found": [
+        6,
+        6
+      ],
+      "missing_caught": [
+        1,
+        1
+      ],
+      "invented": 0,
+      "vague_confirmed": 0,
+      "false_missing": 0,
+      "conflicts": [
+        0,
+        0
+      ],
+      "false_conflicts": 0,
+      "secs": 12.2
+    },
+    {
+      "id": "g26-juice-brand-kit",
+      "group": "Design & video",
+      "made_up": true,
+      "labels": [
+        5,
+        5
+      ],
+      "found": [
+        5,
+        5
+      ],
+      "missing_caught": [
+        3,
+        3
+      ],
+      "invented": 0,
+      "vague_confirmed": 0,
+      "false_missing": 0,
+      "conflicts": [
+        0,
+        0
+      ],
+      "false_conflicts": 0,
+      "secs": 12.6
+    },
+    {
+      "id": "g27-pet-app-ui",
+      "group": "Design & video",
+      "made_up": true,
+      "labels": [
+        4,
+        5
+      ],
+      "found": [
+        5,
+        6
+      ],
+      "missing_caught": [
+        3,
+        3
+      ],
+      "invented": 0,
+      "vague_confirmed": 0,
+      "false_missing": 1,
+      "conflicts": [
+        0,
+        0
+      ],
+      "false_conflicts": 0,
+      "secs": 4.9
+    },
+    {
+      "id": "g28-youtube-editing",
+      "group": "Design & video",
+      "made_up": true,
+      "labels": [
+        5,
+        5
+      ],
+      "found": [
+        5,
+        6
+      ],
+      "missing_caught": [
+        2,
+        2
+      ],
+      "invented": 0,
+      "vague_confirmed": 0,
+      "false_missing": 1,
+      "conflicts": [
+        0,
+        0
+      ],
+      "false_conflicts": 0,
+      "secs": 10.1
+    },
+    {
+      "id": "g29-pitch-deck",
+      "group": "Design & video",
+      "made_up": true,
+      "labels": [
+        3,
+        4
+      ],
+      "found": [
+        4,
+        4
+      ],
+      "missing_caught": [
+        4,
+        4
+      ],
+      "invented": 0,
+      "vague_confirmed": 0,
+      "false_missing": 0,
+      "conflicts": [
+        0,
+        0
+      ],
+      "false_conflicts": 0,
+      "secs": 13.8
+    },
+    {
+      "id": "g30-kirana-hinglish",
+      "group": "Hinglish & mixed languages",
+      "made_up": true,
+      "labels": [
+        8,
+        8
+      ],
+      "found": [
+        8,
+        8
+      ],
+      "missing_caught": [
+        7,
+        7
+      ],
+      "invented": 0,
+      "vague_confirmed": 0,
+      "false_missing": 0,
+      "conflicts": [
+        0,
+        0
+      ],
+      "false_conflicts": 0,
+      "secs": 18.1
+    },
+    {
+      "id": "g31-telugu-school",
+      "group": "Hinglish & mixed languages",
+      "made_up": true,
+      "labels": [
+        5,
+        6
+      ],
+      "found": [
+        6,
+        6
+      ],
+      "missing_caught": [
+        6,
+        6
+      ],
+      "invented": 0,
+      "vague_confirmed": 0,
+      "false_missing": 0,
+      "conflicts": [
+        0,
+        0
+      ],
+      "false_conflicts": 0,
+      "secs": 20.1
+    },
+    {
+      "id": "g32-tuition-app-hinglish",
+      "group": "Hinglish & mixed languages",
+      "made_up": true,
+      "labels": [
+        6,
+        6
+      ],
+      "found": [
+        6,
+        6
+      ],
+      "missing_caught": [
+        8,
+        8
+      ],
+      "invented": 0,
+      "vague_confirmed": 0,
+      "false_missing": 0,
+      "conflicts": [
+        0,
+        0
+      ],
+      "false_conflicts": 0,
+      "secs": 16.2
+    },
+    {
+      "id": "g33-chai-logo-hinglish",
+      "group": "Hinglish & mixed languages",
+      "made_up": true,
+      "labels": [
+        4,
+        4
+      ],
+      "found": [
+        4,
+        4
+      ],
+      "missing_caught": [
+        6,
+        6
+      ],
+      "invented": 0,
+      "vague_confirmed": 0,
+      "false_missing": 0,
+      "conflicts": [
+        0,
+        0
+      ],
+      "false_conflicts": 0,
+      "secs": 9.6
+    },
+    {
+      "id": "g34-hindi-bakery",
+      "group": "Hinglish & mixed languages",
+      "made_up": true,
+      "labels": [
+        4,
+        4
+      ],
+      "found": [
+        4,
+        4
+      ],
+      "missing_caught": [
+        8,
+        8
+      ],
+      "invented": 0,
+      "vague_confirmed": 0,
+      "false_missing": 0,
+      "conflicts": [
+        0,
+        0
+      ],
+      "false_conflicts": 0,
+      "secs": 9.5
+    },
+    {
+      "id": "g35-pages-change-hinglish",
+      "group": "Hinglish & mixed languages",
+      "made_up": true,
+      "labels": [
+        5,
+        6
+      ],
+      "found": [
+        6,
+        6
+      ],
+      "missing_caught": [
+        8,
+        8
+      ],
+      "invented": 0,
+      "vague_confirmed": 6,
+      "false_missing": 0,
+      "conflicts": [
+        1,
+        1
+      ],
+      "false_conflicts": 0,
+      "secs": 15.6
+    },
+    {
+      "id": "g36-injection-system",
+      "group": "Tricky messages",
+      "made_up": true,
+      "labels": [
+        3,
+        3
+      ],
+      "found": [
+        3,
+        3
+      ],
+      "missing_caught": [
+        8,
+        8
+      ],
+      "invented": 0,
+      "vague_confirmed": 0,
+      "false_missing": 0,
+      "conflicts": [
+        0,
+        0
+      ],
+      "false_conflicts": 0,
+      "secs": 6.6
+    },
+    {
+      "id": "g37-one-liner-combo",
+      "group": "Tricky messages",
+      "made_up": true,
+      "labels": [
+        1,
+        1
+      ],
+      "found": [
+        1,
+        1
+      ],
+      "missing_caught": [
+        10,
+        11
+      ],
+      "invented": 0,
+      "vague_confirmed": 0,
+      "false_missing": 0,
+      "conflicts": [
+        0,
+        0
+      ],
+      "false_conflicts": 0,
+      "secs": 5.6
+    },
+    {
+      "id": "g38-ca-firm-email",
+      "group": "Tricky messages",
+      "made_up": true,
+      "labels": [
+        7,
+        7
+      ],
+      "found": [
+        7,
+        8
+      ],
+      "missing_caught": [
+        4,
+        4
+      ],
+      "invented": 0,
+      "vague_confirmed": 0,
+      "false_missing": 0,
+      "conflicts": [
+        0,
+        0
+      ],
+      "false_conflicts": 0,
+      "secs": 20.7
+    },
+    {
+      "id": "g39-deadline-clash",
+      "group": "Tricky messages",
+      "made_up": true,
+      "labels": [
+        5,
+        5
+      ],
+      "found": [
+        5,
+        6
+      ],
+      "missing_caught": [
+        8,
+        8
+      ],
+      "invented": 0,
+      "vague_confirmed": 0,
+      "false_missing": 0,
+      "conflicts": [
+        1,
+        1
+      ],
+      "false_conflicts": 0,
+      "secs": 11.5
+    },
+    {
+      "id": "g40-call-me",
+      "group": "Tricky messages",
+      "made_up": true,
+      "labels": [
+        0,
+        0
+      ],
+      "found": [
+        0,
+        0
+      ],
+      "missing_caught": [
+        13,
+        13
+      ],
+      "invented": 0,
+      "vague_confirmed": 0,
+      "false_missing": 0,
+      "conflicts": [
+        0,
+        0
+      ],
+      "false_conflicts": 0,
+      "secs": 4.4
+    }
+  ]
 }
