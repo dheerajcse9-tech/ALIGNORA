@@ -191,7 +191,7 @@ Every new field has a default, so a project saved by an older version still open
 - **Instant Proposal + Scope Lock (FR-41, `lib/proposal.ts` + `proposals.py`):** the rate card `{base, page, feature,
   integration: {price, days}, dayRate}` lives in `users.rate_card` (JSON) or, for guests, in localStorage. The browser
   builds the proposal by code (`buildProposal`): base line, one line per agreed page/feature with its quote, open points
-  “priced once decided”, the freelancer's edits in `ReviewState.proposal` (`lines`, `removed`, `extra`). A snapshot
+  “priced once decided”, shop rules and payment options set up with priced work listed at no extra cost (`isStoreRule`, `included`), the freelancer's edits in `ReviewState.proposal` (`lines`, `removed`, `extra`). A snapshot
   `{kind: proposal|change, lines, open, excluded, included, scope, total, days, basedOn}` is sent and shown with the
   document renderer (`proposalToDoc`). Table `proposals` (project, number, kind, snapshot, token, expires 30 days, revoked,
   accepted_at, accepted_name). Owner only: `GET/PUT /api/rate-card`, `GET/POST /api/projects/{id}/proposals`,

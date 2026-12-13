@@ -162,6 +162,51 @@ describe('Units', () => {
     expect(unitOf({ category: 'features', title: 'WhatsApp alerts', quote: 'alerts on WhatsApp' })).toBe('integration')
     expect(unitOf({ category: 'style', title: 'Brand colours', quote: 'maroon' })).toBeNull()
   })
+  it('shop rules are not priced on their own; real features around them still are (owner, 13 Dec)', () => {
+    const rule = (title: string, quote: string) => unitOf({ category: 'features', title, quote })
+    // the detailed clothing-store sample: each of these was priced as its own feature or integration
+    expect(rule('Shipping costs', 'free above ₹1,499, otherwise ₹99')).toBeNull()
+    expect(rule('Return window', 'return within 7 days')).toBeNull()
+    expect(rule('Refund method', 'refund to the original payment method')).toBeNull()
+    expect(rule('Exchanges', 'exchange in 10 days if the size is wrong')).toBeNull()
+    expect(rule('Delivery charges', 'delivery charges of ₹40 inside the city')).toBeNull()
+    // building something is still work
+    expect(rule('Return requests', 'customers can request a return within 7 days from their account')).toBe('feature')
+    expect(rule('Order tracking', 'track the order after shipping')).toBe('feature')
+    expect(rule('Shiprocket integration', 'Shipping all over India through Shiprocket')).toBe('integration')
+    expect(rule('Guest checkout', 'check out as a guest')).toBe('feature')
+  })
+  it('a proposal lists shop rules and payment options as set up with the priced work, never charged twice', () => {
+    const s = initialState(
+      review([
+        item({ category: 'features', title: 'Razorpay integration', quote: 'Payments through Razorpay' }),
+        item({ category: 'features', title: 'Payment methods', quote: 'UPI, cards and net banking' }),
+        item({ category: 'features', title: 'Shiprocket integration', quote: 'Shipping all over India through Shiprocket' }),
+        item({ category: 'features', title: 'Shipping costs', quote: 'free above ₹1,499, otherwise ₹99' }),
+        item({ category: 'features', title: 'Return window', quote: 'return within 7 days' }),
+        item({ category: 'features', title: 'Update stock', quote: 'update stock' }),
+      ]),
+    )
+    const p = buildProposal(s, EXAMPLE_RATES)
+    expect(p.lines.filter((l) => l.unit !== 'base').map((l) => l.text)).toEqual([
+      'Razorpay integration',
+      'Shiprocket integration',
+      'Update stock',
+    ])
+    expect(p.included.map((x) => x.text)).toEqual(['Payment methods', 'Shipping costs', 'Return window'])
+    expect(p.included.every((x) => x.source.includes('“'))).toBe(true) // still with the client's words
+    expect(p.scope.filter((x) => x.status === 'included')).toHaveLength(6) // still part of the locked scope
+    const md = docToMarkdown(proposalToDoc(p))
+    expect(md).toContain('Set up with the work above, at no extra cost')
+    expect(md).toContain('Shipping costs')
+    // with no payment integration priced, payment methods are the payment work and keep their price
+    const alone = buildProposal(
+      initialState(review([item({ category: 'features', title: 'Payment methods', quote: 'UPI and cards' })])),
+      EXAMPLE_RATES,
+    )
+    expect(alone.lines.some((l) => l.text === 'Payment methods' && l.unit === 'integration')).toBe(true)
+    expect(alone.included).toEqual([])
+  })
   it('words: lower case, singular, no filler, numbers without commas', () => {
     expect([...words('Add the Products for ₹85,000')]).toEqual(['product', '85000'])
   })

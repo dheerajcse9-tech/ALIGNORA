@@ -499,6 +499,23 @@ export function ProposalTab({ state, dispatch, onToast, projectId, preparedBy }:
         </section>
       )}
 
+      {!locked && proposal.included.length > 0 && (
+        <section aria-label="Set up with the priced work" className="rounded-xl border border-line bg-white p-4">
+          <p className="font-semibold">Set up with the work above, at no extra cost</p>
+          <p className="mt-0.5 text-xs text-muted">
+            The client’s shop rules and options (shipping fees, return windows, payment methods). They are part of work
+            already priced, so they are not charged twice. Add a line if one needs real extra work.
+          </p>
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
+            {proposal.included.map((o) => (
+              <li key={o.text}>
+                {o.text} <span className="text-xs text-muted">· {o.source}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {!locked && proposal.open.length > 0 && (
         <section aria-label="Priced once decided" className="rounded-xl border border-line bg-white p-4">
           <p className="font-semibold">Priced once decided</p>

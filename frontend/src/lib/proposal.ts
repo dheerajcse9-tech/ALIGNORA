@@ -77,9 +77,37 @@ export type Unit = RateKey | 'custom'
 export const INTEGRATION =
   /\b(payments?|razorpay|stripe|paytm|phonepe|gpay|upi|gateway|shiprocket|delhivery|courier|integrat\w*|api|apis|google maps|maps?|whatsapp|sms|otp|login with|sign in with|google (sign|login)|zoom|calendar|erp|crm|tally)\b/i
 
+/**
+ * Rules of the client's shop, not work of their own: a shipping fee or free-shipping threshold, a return or refund
+ * window, where refunds go. They are set up inside work that is already priced (shipping, checkout, the returns page),
+ * so pricing them again would charge twice. Narrow on purpose: “customers can request a return from their account”
+ * is a feature to build and stays priced.
+ */
+export const STORE_RULE = new RegExp(
+  [
+    String.raw`\b(free (above|over|for orders|delivery|shipping)|(shipping|delivery|courier) (charges?|fees?|costs?|rates?)|otherwise ₹)`,
+    String.raw`\b(returns?|refunds?|exchanges?|replacements?|cancell?ations?)\b[^.]*?\b(within|in|after|before)\s+\d+\s*(hours?|days?|weeks?)\b`,
+    String.raw`\b(return|refund|exchange|replacement|cancell?ation) (window|period|policy rules?|time)\b`,
+    String.raw`\brefunds? (go(es)? )?(back )?(to|into|via|through) (the )?(original|same|source|bank|wallet|upi|card)`,
+  ].join('|'),
+  'i',
+)
+/** Building something (a request form, tracking, a button) is work even when a rule is mentioned beside it. */
+const BUILD_WORDS = /\b(request|track|tracking|form|button|apply|upload|dashboard|screen|page)\b/i
+
+export function isStoreRule(i: Pick<Item, 'category' | 'title' | 'quote'>): boolean {
+  if (i.category !== 'features') return false
+  const t = `${i.title} ${i.quote ?? ''}`
+  return STORE_RULE.test(t) && !BUILD_WORDS.test(t)
+}
+
+/** “Payment methods: UPI, cards and net banking” are options of the payment integration, not a second one. */
+const PAYMENT_OPTIONS = /\bpayment (methods?|options?|modes?|types?)\b/i
+const PAYMENT_WORK = /\b(payments?|razorpay|stripe|paytm|phonepe|gateway)\b/i
+
 export function unitOf(i: Pick<Item, 'category' | 'title' | 'quote'>): RateKey | null {
   if (i.category === 'pages') return 'page'
-  if (i.category !== 'features') return null
+  if (i.category !== 'features' || isStoreRule(i)) return null
   return INTEGRATION.test(`${i.title} ${i.quote ?? ''}`) ? 'integration' : 'feature'
 }
 
@@ -159,10 +187,18 @@ export function buildProposal(state: ReviewState, rates: RateCard): Proposal {
   const items = review.items
 
   const code: ProposalLine[] = []
+  const settings: OpenPoint[] = [] // agreed store rules and options: set up inside priced work, never priced twice
   if (rates.base.price > 0 || rates.base.days > 0)
     code.push(rateLine('base', 'base', 'Project setup, testing and launch', 'Fixed fee for every project', null, rates))
-  for (const i of items) {
-    if (!PRICED.includes(i.category) || isExcluded(i) || i.decision) continue
+  const agreed = items.filter((i) => PRICED.includes(i.category) && !isExcluded(i) && !i.decision && statusOf(i) !== 'open')
+  const paymentPriced = agreed.some(
+    (i) => unitOf(i) === 'integration' && !PAYMENT_OPTIONS.test(i.title) && PAYMENT_WORK.test(`${i.title} ${i.quote ?? ''}`),
+  )
+  for (const i of agreed) {
+    if (isStoreRule(i) || (paymentPriced && PAYMENT_OPTIONS.test(i.title))) {
+      settings.push({ text: valueOf(i), source: sourceOf(i) })
+      continue
+    }
     const status = statusOf(i)
     const unit = unitOf(i)
     if (status === 'open' || !unit) continue // only what the client agreed (or you assumed) gets a price
@@ -199,7 +235,7 @@ export function buildProposal(state: ReviewState, rates: RateCard): Proposal {
     removed,
     open,
     excluded: items.filter(isExcluded).map((i) => ({ text: valueOf(i), source: sourceOf(i) })),
-    included: [],
+    included: settings, // in a proposal: store rules set up with the priced work (in a change request: asked again)
     scope: scopeOf(items),
     basedOn: null,
     ...totals(lines),
@@ -388,6 +424,10 @@ export function proposalToDoc(p: ProposalSnapshot, opts: ProposalDocOptions = {}
       ? `Effect of this change: ${signed(p.total, money)}, ${signed(p.days, daysText)}.`
       : `Total: ${money(p.total)}, about ${daysText(p.days)} of work.`,
   })
+  if (!change && p.included.length > 0) {
+    blocks.push({ type: 'paragraph', text: 'Set up with the work above, at no extra cost:' })
+    blocks.push({ type: 'list', lines: p.included.map((x): DocLine => ({ text: x.text, source: x.source })) })
+  }
 
   const list = (title: string, points: OpenPoint[], empty: string | null) => {
     if (points.length === 0 && empty === null) return
