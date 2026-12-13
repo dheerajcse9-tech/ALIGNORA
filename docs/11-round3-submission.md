@@ -15,6 +15,10 @@ Each section below is one submission field. Numbers come from the step 9 test ru
 ## 2. Source-code repository
 **https://github.com/dheerajcse9-tech/ALIGNORA** (public; branch `claude/awesome-albattani-1ecwe3` is the deployed one)
 
+## Updated project PDF
+`docs/submission/ALIGNORA-Round3-Final-Build.pdf` (16 pages): the three improvements with real screenshots,
+fixes and additions, architecture, security, testing notes, changes from the plan, honest limits and contributions.
+
 ---
 
 ## 3. Completed improvements
@@ -117,8 +121,7 @@ it to Render, so the login cookie is first-party and works in incognito.
 - Security: bcrypt passwords; session tokens and email tokens stored only as SHA-256; httpOnly SameSite cookies;
   random 24-byte link tokens; outsiders get 404; per-visitor rate limits; AI output shown as plain text only.
 
-**Size:** about 33 backend modules, 393 backend tests, 181 frontend unit tests, 23 browser test suites; 65 commits
-(24 in Round 3).
+**Size:** about 33 backend modules, 393 backend tests, 181 frontend unit tests, 23 browser test suites; more than 60 commits.
 
 ---
 

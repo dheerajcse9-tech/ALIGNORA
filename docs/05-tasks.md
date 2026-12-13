@@ -104,6 +104,9 @@ Cut line (owner, 12 Dec): whatever is not finished by 14 Dec 12:00 IST is left o
   - [ ] Owner: on the live site, create an account and sign in with Google once (no test accounts made on production by the builder); add Resend (`RESEND_API_KEY`, `EMAIL_FROM`) when the domain is ready
 - [x] 9b. Proposal fix (owner, 13 Dec): shop rules (shipping fee, return or refund window, where refunds go) and payment options are listed as “set up with the work above, at no extra cost” instead of priced lines (FR-41). 2 new unit tests (181 in all), `e2e-proposal` 59 re-run, the detailed clothing sample checked with the real AI (4 rule points moved out of the price, total ₹72,000 with example rates)
 - [ ] 10. Updated PDF, completed-improvements list, technical details, testing notes, contributions; submit before 14 Dec 23:59 IST
+  - [x] Submission text: `docs/11-round3-submission.md` (link, repo, improvements, technical details, testing notes, changes, contributions) + README updated
+  - [x] Updated project PDF: `docs/submission/ALIGNORA-Round3-Final-Build.pdf` (16 pages, real screenshots from the browser tests, numbers from the step 9 run), every page checked
+  - [ ] Owner: read the PDF and the submission text, re-check the links in incognito, submit
 
 Owner to do: create the Google OAuth client (step 1), Razorpay test keys (step 8) and a Resend account with the domain's DNS records (step 8d); put the secrets only in Render's environment.
 
