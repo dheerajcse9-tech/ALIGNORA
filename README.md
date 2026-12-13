@@ -6,7 +6,12 @@ ALIGNORA turns a vague client request into a verified project brief. Requirement
 **Confirmed / Unclear / Missing**, each with the client's exact words, and the brief comes with a
 deliverables checklist and ranked questions for the client. Everything is editable and copyable.
 
-Built for **CodeAstra India 2026, Round 2** (problem statement: *BriefReady – Project Brief Review*).
+Built for **CodeAstra India 2026** (problem statement: *BriefReady – Project Brief Review*), final round.
+
+**Round 3 adds:** screenshots, photos and WhatsApp chats as input · a client chat in English, Hindi, Telugu or
+Hinglish · a client Project Scope Document and a developer SRS · a priced proposal the client accepts and locks,
+with change requests · a Plan tab · Google sign-in, teams, emails · a public accuracy scorecard · plans in Razorpay
+test mode. Full list: [docs/11-round3-submission.md](docs/11-round3-submission.md).
 
 **Live:** https://alignora-frontend.vercel.app (no sign-up needed for a review)
 
@@ -20,8 +25,8 @@ New to ALIGNORA, or judging it? Open **[/guide](https://alignora-frontend.vercel
   you can open in one click or copy. AI wording varies a little between runs, so the guide never promises exact output.
 - **Explore yourself:** five scenarios (very vague, detailed, client changes their mind, client clarification,
   other project types), each naming the ability it tests.
-- A **feature reference** marked Available / Partially available / Coming later, and a short **How it is built** section.
-- Progress ticks are saved in your browser only. Only the client-link steps need a free account (no email is sent).
+- A **feature reference** marked Available / Partially available, and a short **How it is built** section.
+- Progress ticks are saved in your browser only. Only the client-link steps need a free account.
 
 ## How it works
 ```
@@ -41,8 +46,8 @@ Backend (Python 3.13):
 cd backend && python -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 cp .env.example .env   # then put your Adaption API key in .env
 .venv/bin/uvicorn app.main:app --reload --port 8000
-.venv/bin/pytest       # 90 tests, no API key needed (fake model, in-memory database)
-.venv/bin/python -m tests.eval   # accuracy on the 12-case gold set (real AI, needs the key)
+.venv/bin/pytest       # 393 tests, no API key needed (fake model, in-memory database)
+.venv/bin/python -m tests.eval   # accuracy on the 40-case gold set (real AI, needs the key)
 ```
 Frontend (Node 22):
 ```bash
@@ -54,14 +59,19 @@ npm test
 Deploy: see [docs/09-deploy.md](docs/09-deploy.md).
 
 ## Tech
-React 19 + Vite + TypeScript + Tailwind CSS · FastAPI + Pydantic v2 · Adaption API (Gemma, DeepSeek, GLM) ·
+React 19 + Vite + TypeScript + Tailwind CSS · FastAPI + Pydantic v2 + SQLAlchemy · PostgreSQL (Neon) ·
+Adaption API (Gemma, DeepSeek, GLM) · Tesseract.js · Google OAuth · Resend · Razorpay (test mode) ·
 Vitest + pytest + Playwright · GitHub Actions CI · Vercel + Render.
+
+**Tests (12–13 Dec):** 393 backend, 181 frontend unit, 23 browser suites (735 checks); gold set: quotes 100%,
+invented Confirmed 0, labels 100%, missing caught 100%. Details: [docs/04-test-plan.md](docs/04-test-plan.md).
 
 ## Project docs
 - [Project plan](docs/00-project-plan.md): process, milestones, quality gates, risks
 - [Requirements](docs/02-requirements.md) · [Design](docs/03-design.md) · [Test plan](docs/04-test-plan.md)
 - [Traceability: deck → requirements → tests](docs/08-traceability.md)
 - [Decisions](docs/06-decisions.md) · [Changes from the Round 1 plan](docs/07-changes-from-plan.md) · [Deploy guide](docs/09-deploy.md)
+- [Round 3 submission](docs/11-round3-submission.md): improvements, technical details, testing notes, contributions
 
 ## AI-use disclosure
 AI coding assistants were used during the build; all AI-generated code is reviewed, tested and explained by the author.
