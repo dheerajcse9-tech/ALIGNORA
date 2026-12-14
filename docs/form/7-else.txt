@@ -1,4 +1,9 @@
-Round 2 bugs fixed: shop money and customer rules read as a second budget/deadline; an answered question asked again; a content date read as a deadline.
-Built: Google sign-in; real emails (verify, reset, invites, client-answered alerts) from hello@alignora.cv; email typo checks; teams with safe saves; date reader; 40-request Accuracy Scorecard at /accuracy (was 12); WhatsApp import and Hinglish mode; spelling help; Plan tab; Free/Pro with Razorpay test mode; own domain www.alignora.cv.
-For judges: demo guide rewritten (14 steps), one-click demo files, 6 picture samples.
-Quality: image reading 91.8% → 97.7% words; tests from 160 to 396 backend, 54 to 185 unit, 240+ to 800+ browser checks.
+ROUND 2 BUGS FIXED: shop money and customer rules ("free shipping above ₹1,499", "return within 7 days") read as a second budget or deadline; an answered guest-checkout question asked again; a content date ("I will send photos by 5 Jan") read as a deadline.
+
+POSTPONED PROMISES NOW BUILT: Google sign-in (OAuth with PKCE, works in incognito); real emails from hello@alignora.cv (verify, reset, team invites, "your client answered" alerts with no client text); email checks at sign-up (typo hints, throwaway and no-mail domains refused); teams (invite link + matching email, shared projects, a teammate's newer save never overwritten); date reader (clear deadlines get a date and warnings, vague dates never guessed); 40-request Accuracy Scorecard at /accuracy (was 12, 6 of 7 targets met, the miss shown openly); WhatsApp import and Hinglish mode.
+
+NEW: spelling help (hints only, the client's words never changed); Plan tab (method with reasons + editable delivery plan); Free/Pro with Razorpay test mode (server-verified signature, every feature stays free); own domain www.alignora.cv.
+
+FOR JUDGES: demo guide rewritten for Round 3 (5-minute demo, 14 steps, 1–11 need no account), one-click demo files, 6 picture samples, refreshed landing page.
+
+QUALITY: image reading words 91.8% → 97.7%, junk 18.2% → 6.4%; error states checked; tests from 160 to 396 backend, 54 to 185 unit, 240+ to 800+ browser checks; README, 27-page PDF and roadmap.

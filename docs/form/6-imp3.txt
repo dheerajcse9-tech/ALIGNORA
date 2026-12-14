@@ -1,5 +1,12 @@
-Committed: a rate card set once; a proposal priced by code (AI never prices, open items "priced once decided"); the client accepts on a no-login link, locking that version; a later request is checked against the locked scope (included / change / conflict) and priced from the rate card; accepted changes become version 2.
+COMMITTED (Round 2): "Instant Proposal + Scope Lock." A rate card set once; a proposal from the confirmed points priced by code (the AI never sets prices; undecided items "priced once decided"). The client clicks "I accept this scope" on a no-login link, locking that version with its time. A later request ("add a blog") is checked against the locked scope (included / change / conflict); each change priced from the rate card ("+₹6,000, +5 days") with the client's words; once accepted it becomes version 2 with full history.
 
-Delivered, live in the Proposal tab: rate card (base, page, feature, integration, day), example rates for guests. Code prices one line per agreed point with its quote; open points are never priced; shop rules aren't charged twice. The client types their name and clicks "I accept this scope": the version is locked forever. A new client message runs through the same pipeline and each point is marked included, change or conflict; changes are priced (e.g. "+₹2,500, +1 day") and accepted as v2, with v1 still readable.
+DELIVERED (all of it, live in the Proposal tab):
+- Rate card: base fee, per page/screen, per feature, per integration, per day (₹); saved on the account or in the browser; "Use example rates" for guests.
+- Proposal priced by code: one line per agreed page or feature with its quote; outside services (payments, shipping, maps, SMS, OTP, APIs) priced as integrations; open points "priced once decided", never guessed; shop rules and payment options not charged twice; lines can be edited, removed or added (marked as the freelancer's); copy or PDF.
+- Scope Lock: sent on a no-login link (30 days); the client types their name and clicks "I accept this scope"; that version is locked on the server (snapshot, time, name) and can never be edited, cancelled or replaced.
+- Scope check: the client's next message runs through the same review pipeline; code marks each point included, change or conflict (e.g. a different budget or deadline) with the client's words.
+- Change request: priced from the rate card (our test: "+₹2,500, +1 day"), accepted as v2; v1 stays readable.
 
-Differences: acceptance is a typed name, not a legal e-signature; the scope check compares words, not meaning; sending for acceptance needs a free account (pricing works as a guest).
+DIFFERENCES: acceptance is a typed name, not a legal e-signature; the scope check compares words, not meaning, so a change in very different words may show as a change; integrations use one flat rate; sending for acceptance needs a free account (pricing and preview work as a guest).
+
+TESTS: 23 unit, 9 backend, 59 browser checks (client accepts on a phone, change request becomes v2).

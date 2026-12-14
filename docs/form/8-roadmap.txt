@@ -1,6 +1,26 @@
-For: Indian freelancers (students, solo developers, designers) and small agencies who get vague WhatsApp requests, and their non-technical, phone-first clients.
+WHO: Indian freelancers (student developers, solo web/app developers, designers) and small agencies (2–10 people) who get vague requests on WhatsApp, often in Hinglish, and lose money on scope creep; and their clients (shops, clinics, coaches, colleges): non-technical, phone-first, no account needed. The rule never changes: the AI suggests, code verifies.
 
-1. Jan–Feb 2027, prove it with real users: tests with 10 freelancers and 3 agencies, fix the top 5 issues; 100 real consented, anonymised messages labelled by two people on /accuracy; higher AI limit, visible queue, always-on server. Needs ~6 weeks and ~₹3–5k/month. Target: 0 invented facts, labels ≥ 90%, 95% of reviews under 20 s with 20 users at once.
-2. Mar–May 2027, fit how freelancers work: long chats reviewed in parts (no 15,000-char limit); voice notes and PDFs as input; clients answer inside WhatsApp Business; live Razorpay and invoices from the locked scope. Needs a registered business, Meta/Razorpay verification, ~12 weeks. Target: half of requests start from a chat, screenshot or voice note.
-3. Jun–Dec 2027, grow: rate hints from the freelancer's own past proposals (never AI-guessed); payment milestones tied to the scope; Tamil, Kannada, Marathi, Bengali; Android app. Needs a team of 2–3. Target: 500 monthly freelancers, Pro (₹499/month) covering costs.
-Never: live co-editing, task assignment, training on clients' messages.
+PHASE 1 · Jan–Feb 2027 · Prove it with real users (first, because our biggest gaps are no outside user tests and 28 made-up gold requests)
+- Tests with 10 freelancers and 3 small agencies on their own client messages; fix the top 5 problems.
+- 100 real, consented, anonymised messages labelled by two people before any run, published on /accuracy.
+- A higher AI limit, a visible queue, an always-on server.
+- Takes: ~6 weeks of one developer, a consent and anonymising step, ~₹3,000–5,000/month.
+- Done when: 0 invented facts and labels ≥ 90% on real messages; 95% of reviews under 20 s with 20 users at once; a first-time user copies a brief with no help.
+
+PHASE 2 · Mar–May 2027 · Fit how freelancers work
+- Long chats reviewed in parts and merged by code (no 15,000-character limit).
+- Voice notes (English, Hindi, Telugu) and PDFs as input, checked by the user like images.
+- Clients answer inside WhatsApp Business.
+- Live Razorpay and invoices built from the locked scope.
+- Takes: a registered business, Meta and Razorpay verification, ~12 weeks, ideally a second developer.
+- Done when: half of requests start from a chat, screenshot or voice note; every invoice line traces to the locked scope.
+
+PHASE 3 · Jun–Dec 2027 · Grow
+- Rate hints from the freelancer's own accepted proposals (never an AI guess).
+- Payment milestones tied to the locked scope.
+- Tamil, Kannada, Marathi, Bengali (native-proofread, code-checked).
+- Android app with share-from-WhatsApp; the client side stays a link.
+- Takes: a team of 2–3 and Pro income.
+- Done when: 500 freelancers a month; Pro covers AI and server costs.
+
+BUSINESS MODEL: Free keeps the review, client links, documents and proposals; Pro (₹499/month) adds branding, live payments, invoices and rate hints. Never: live co-editing, task assignment, training on clients' messages.

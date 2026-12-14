@@ -1,5 +1,13 @@
-Committed: from the same verified records, a plain-language client Project Scope Document and a developer SRS (FR-001… with acceptance criteria, each traced to the client's words), built by code so they never contradict; branded, versioned PDFs and revocable no-login share links.
+COMMITTED (Round 2): "Dual Documents: one verified project, two professional documents." From the same verified records, a plain-language client Project Scope Document (what will be built, deliverables, out of scope, what the client provides, still undecided) and a developer SRS (FR-001… with acceptance criteria, each traced to the client's words, answer or decision). Built by code so they never contradict and nothing unconfirmed is shown as agreed. Branded, versioned PDFs and secure, revocable, no-login share links; private notes never reach the client.
 
-Delivered, live in the Documents tab: both documents built by code from the same records. Client document: what will be built, deliverables, not included, what the client provides, timeline and budget, still to decide. SRS: numbered requirements with priority, source quote, acceptance criteria, status, open issues and a traceability table. Only the client's words are "agreed"; edits are marked as assumptions; private notes never appear. Saved versions v1, v2… never change; PDF; no-login share link for one version (30 days, cancellable); Pro adds name and logo.
+DELIVERED (all of it, live in the Documents tab):
+- Both documents built by code in the browser from the same records: confirmed points with quotes, accepted client answers, conflict decisions, freelancer assumptions and open questions. The AI never writes them.
+- Client document: overview, what will be built, deliverables, not included, what the client provides, timeline and budget (agreed or "To be confirmed"), still to decide.
+- SRS: purpose and scope, users, platform and constraints; FR-001… each with priority, source (quote + sentence id, "Client answer, <date>" or "Freelancer assumption"), acceptance criteria and status; open issues; traceability table.
+- Only the client's words are written as agreed; edits are marked "Our suggestion" / "Freelancer assumption"; private rejection reasons never appear.
+- Guest preview; signed-in users save versions v1, v2… that never change; PDF download; a no-login share link per version (30 days, cancellable) showing only that document; Pro adds business name and logo.
+- Beyond the promise: the delivery plan can be added to the SRS as a section.
 
-Differences: PDF is the browser's "Save as PDF", not a generated file; branding needs Pro (test mode, free to try); acceptance criteria come from code templates, not expert-written.
+DIFFERENCES: PDF is the browser's Print → Save as PDF, not a generated file; branding needs Pro (Razorpay test mode, free to try); acceptance criteria come from code templates per kind of point, a correct starting point but not expert-written.
+
+TESTS: 18 unit, 7 backend, 51 browser checks.

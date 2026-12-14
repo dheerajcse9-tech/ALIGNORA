@@ -1,18 +1,37 @@
-Guest review with no login: paste a request (up to 15,000 chars) or add screenshots, photos or a WhatsApp export
-Vision AI reads images; user checks the text first; sources like "Image 2 · S4"
-Design screenshots ("make it like this") described, never quoted as the client's words
-Sample Library: 15 text + 6 picture samples, one-click demo files
-Phones and emails masked before the review's AI; numbered sentences S1..Sn
-Confirmed / Unclear / Missing points with exact quotes, checked by a Code Referee
-Second AI from another lab checks every Confirmed point ("Verified by 2 models")
-Evidence Lock, vague words with Meaning Picker, follow-up decisions, one point per feature
-Conflict records with both quotes; prompt-injection check; spelling help
-Readiness score, ranked questions with "Why I'm asking", draft brief, checklist
-Edit everything; edits marked "Freelancer assumption"; copy as Markdown; questions in Hinglish/Hindi/Telugu
-Date reader, Plan tab with an editable delivery plan
-Client Scope Document + developer SRS: versions, PDF, no-login share links
-Priced proposal from a rate card, client accepts and locks it, priced change requests (v2)
-Client link: form or Clarify Chat in 4 languages; accept / reject / ask again
-Email + Google sign-in, email checks, verify/reset emails, dashboard, teams, client-answered alerts
-Free/Pro with Razorpay test mode (Pro = branding)
-/guide demo guide, /accuracy scorecard, partial result if AI is down, phone + keyboard friendly
+Guest mode: the full review works with no sign-up or login
+Paste a client request (up to 15,000 characters) with clear messages for empty or too-long input
+Smart Intake: up to 5 screenshots or photos, read by a vision AI as soon as added; the user checks and corrects the text before review
+Each sentence shows its source ("Image 2 · S4", "WhatsApp chat · S3"); device reader as backup if the AI is busy
+Design examples: a "make it like this" screenshot is described as ALIGNORA's description, never quoted as the client's words
+WhatsApp chat import (.txt/.zip), read in the browser only; only the client's messages used, names never sent
+Sample Library: 15 text samples + 6 picture samples (low / medium / high detail), one-click demo files
+Spelling help: "webiste → website", "pls", "jaldi" shown as hints; the client's words never changed
+Privacy: phones and emails masked before the review's AI; request text never logged
+Original request as numbered sentences S1..Sn, with a live "AI agents at work" view of each real step
+Every point labelled Confirmed / Unclear / Missing, with the client's exact quote and sentence number
+Code Referee rejects any quote not found in the message
+Two-model check: a second AI from another lab checks every Confirmed point ("Verified by 2 models")
+Evidence Lock: click a point and its words light up in the message
+Vague words ("modern", "jaldi") become Unclear with a Meaning Picker of options
+Missing decisions, follow-up decisions for requested features (payments → methods, provider, refunds), one point per feature
+Conflict records with both quotes, explanation, question and status; change of plan detected
+Prompt-injection check: a message giving orders to the AI can't confirm anything
+Readiness score with "Don't quote yet" and the missing must-know decisions
+Ranked client questions (shortlist of 8 + all others), each with priority, kind and "Why I'm asking"
+Draft brief ("To be confirmed" for anything unconfirmed) and deliverables checklist
+Edit everything inline; edits marked "Freelancer assumption"; Copy brief / Copy questions as Markdown
+Questions copied in Hinglish, Hindi or Telugu (checked by code, English beside them)
+Date reader: a clear deadline shows its date, with warnings if past or too close to content delivery
+Plan tab: suggested method (phases, sprints or design loop) with reasons, editable delivery plan
+Dual Documents: client Project Scope Document + developer SRS (FR-001…, traceability table), versions, PDF, no-login share links
+Instant Proposal: rate card, priced by code with quotes, open points never priced, edit lines
+Scope Lock: client accepts by name on a no-login link; later messages checked (included / change / conflict); priced change requests become v2
+Client link: phone form or Clarify Chat in English, Hindi, Telugu, Hinglish, one follow-up for vague replies
+Client answers saved word for word; accept, reject, ask for clarification or ask again, with history
+Email sign-up with typo/throwaway/DNS checks, Google sign-in, verify and reset emails
+My work dashboard: saved projects, autosave, status, delete; welcome questions; guest review kept through sign-up
+Teams with shared projects and safe saves; "your client answered" email alerts
+Free/Pro plans with Razorpay test mode (server-verified); Pro adds business name and logo
+/guide demo guide (5-minute demo, 14 steps), public /accuracy scorecard
+Partial result if the AI is down, "Waking up the server…" message, works on phone and by keyboard
+Own domain www.alignora.cv with emails from hello@alignora.cv

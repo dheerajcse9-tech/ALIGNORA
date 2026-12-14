@@ -1,7 +1,20 @@
-How: 396 backend tests (pytest, fake AI, in CI on every push); 185 frontend unit tests (Vitest); 800+ Playwright browser checks at desktop and phone width, mostly with the real AI; a 40-request hand-labelled gold set (keys written before any run); an 11-image reading benchmark; manual incognito checks on the live site before each deploy.
+HOW WE TESTED
+- Unit + API (backend): 396 pytest tests with a fake AI (no key, no network), run in GitHub Actions on every push with ruff. They cover masking, the Code Referee, vague words, follow-ups, conflicts, questions, injection, images, chat, documents, proposals, teams, emails, Google sign-in and payments; every API rule both ways (404 outsiders, 401 no login, 409 stale save, 410 expired link).
+- Unit (frontend): 185 Vitest tests for the brief, Readiness, documents, proposal, plan, dates, WhatsApp parser and image layout (e.g. every quote a document cites is really in the message; open points are never priced).
+- Integration / end to end: 800+ Playwright checks in more than 25 suites, desktop and phone width, mostly with the real AI; Google, Razorpay and Resend tested against local stand-ins; error states (server asleep, 502, rate limit, AI down, bad input).
+- Accuracy: 40 hand-labelled requests, keys written before any run, results saved and shown on /accuracy.
+- Image reading: an 11-image benchmark with known text.
+- Manual: the owner's own tests with realistic requests, and an incognito "check like a judge" pass (21 checks) on the live site before each deploy.
 
-Results: quotes found 100%, invented points 0, labels 98.2%, missing decisions caught 99.2%, conflicts 5/5 with 0 false, median 11.4 s. Image reading: words 91.8% → 97.7%, junk 18.2% → 6.4%.
+RESULTS: quotes found 100%, invented points 0, vague words marked Confirmed 0, labels 98.2%, missing decisions caught 99.2%, conflicts 5/5 with 0 false, median 11.4 s, 0 partial results. Image reading: words 91.8% → 97.7%, junk 18.2% → 6.4%, whole messages 29% → 76%.
 
-Found and fixed: prompt injection leaking a budget; shop rules ("free shipping above ₹1,499") read as a second budget/deadline; answered questions asked again; proposal pricing shop rules twice; big images refused by the AI (now shrunk); "₹" misread as "£" (now a warning); spell checker changing names; partial results under the 25 calls/min AI limit (now a queue).
+FOUND AND FIXED
+- Prompt injection: the AI confirmed a budget from the sentence after the attack → one order now makes the whole message untrusted.
+- Shop money and customer rules ("free shipping above ₹1,499", "return within 7 days") read as a second budget/deadline (Round 2 bug) → fixed, tested both ways.
+- An answered guest-checkout question asked again; a content date read as a deadline → fixed.
+- The 40-request run: a change of plan left new pages Confirmed; "web-based" didn't settle the platform → fixed and re-run.
+- Proposal priced shop rules twice; a page priced twice; price column hidden on phones → fixed.
+- Big images refused by the AI → shrunk first; "₹" misread as "£" → warning; spell checker changing names (zomato → tomato) → only typing slips.
+- Partial results with 3 reviews at once under the AI limit → a queueing limiter.
 
-Still imperfect: in 2 of 40 requests the AI left a stated fact out; 28 of 40 gold requests are made up; no structured tests with outside users yet; ~8 full reviews a minute (AI limit); first visit may wait ~1 min (free server); backup image reader weak on ₹ and tilted photos; payments are test mode only.
+STILL IMPERFECT: in 2 of 40 requests the AI left a stated fact out (not patched, to avoid fitting the test); 28 of 40 gold requests are made up; no structured tests with outside users yet; about 8 full reviews a minute (shared AI limit), then a wait or partial result; the first visit may wait ~1 minute (free server); the backup image reader is weak on ₹ and tilted photos; payments are test mode only; Hindi/Telugu fixed lines need a native proofread.
