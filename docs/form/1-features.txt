@@ -1,0 +1,18 @@
+Guest review with no login: paste a request (up to 15,000 chars) or add screenshots, photos or a WhatsApp export
+Vision AI reads images; user checks the text first; sources like "Image 2 · S4"
+Design screenshots ("make it like this") described, never quoted as the client's words
+Sample Library: 15 text + 6 picture samples, one-click demo files
+Phones and emails masked before the review's AI; numbered sentences S1..Sn
+Confirmed / Unclear / Missing points with exact quotes, checked by a Code Referee
+Second AI from another lab checks every Confirmed point ("Verified by 2 models")
+Evidence Lock, vague words with Meaning Picker, follow-up decisions, one point per feature
+Conflict records with both quotes; prompt-injection check; spelling help
+Readiness score, ranked questions with "Why I'm asking", draft brief, checklist
+Edit everything; edits marked "Freelancer assumption"; copy as Markdown; questions in Hinglish/Hindi/Telugu
+Date reader, Plan tab with an editable delivery plan
+Client Scope Document + developer SRS: versions, PDF, no-login share links
+Priced proposal from a rate card, client accepts and locks it, priced change requests (v2)
+Client link: form or Clarify Chat in 4 languages; accept / reject / ask again
+Email + Google sign-in, email checks, verify/reset emails, dashboard, teams, client-answered alerts
+Free/Pro with Razorpay test mode (Pro = branding)
+/guide demo guide, /accuracy scorecard, partial result if AI is down, phone + keyboard friendly

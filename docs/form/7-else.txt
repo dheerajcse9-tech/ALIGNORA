@@ -1,0 +1,4 @@
+Round 2 bugs fixed: shop money and customer rules read as a second budget/deadline; an answered question asked again; a content date read as a deadline.
+Built: Google sign-in; real emails (verify, reset, invites, client-answered alerts) from hello@alignora.cv; email typo checks; teams with safe saves; date reader; 40-request Accuracy Scorecard at /accuracy (was 12); WhatsApp import and Hinglish mode; spelling help; Plan tab; Free/Pro with Razorpay test mode; own domain www.alignora.cv.
+For judges: demo guide rewritten (14 steps), one-click demo files, 6 picture samples.
+Quality: image reading 91.8% → 97.7% words; tests from 160 to 396 backend, 54 to 185 unit, 240+ to 800+ browser checks.

@@ -1,0 +1,5 @@
+Committed: upload up to 5 screenshots/photos (chats, handwritten notes, reference designs) read by a vision model, editable before analysis, quotes checked and linked to their image; the client link becomes a short AI chat in English, Hindi, Telugu or Hinglish with one follow-up for vague answers; nothing Confirmed until the freelancer accepts.
+
+Delivered, live: up to 5 images on /new read by a vision AI as soon as added; the user corrects the text before review; sources like "Image 2 · S4"; every quote checked by code. Design screenshots are described as ALIGNORA's description, never quoted; "like this" stays Unclear and the client is asked which parts. Clarify Chat on the client link in 4 languages, on a phone with no account: questions one at a time, at most one follow-up, replies saved word for word, falls back to the form if the AI is down. Extra: WhatsApp export import, 6 picture samples.
+
+Differences: follow-ups come from code rules, not a free-talking AI (so it can't put words in the client's mouth); handwriting is read by the AI but not measured; the AI sees images whole before masking (not stored, the page says so).

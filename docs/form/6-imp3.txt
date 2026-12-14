@@ -1,0 +1,5 @@
+Committed: a rate card set once; a proposal priced by code (AI never prices, open items "priced once decided"); the client accepts on a no-login link, locking that version; a later request is checked against the locked scope (included / change / conflict) and priced from the rate card; accepted changes become version 2.
+
+Delivered, live in the Proposal tab: rate card (base, page, feature, integration, day), example rates for guests. Code prices one line per agreed point with its quote; open points are never priced; shop rules aren't charged twice. The client types their name and clicks "I accept this scope": the version is locked forever. A new client message runs through the same pipeline and each point is marked included, change or conflict; changes are priced (e.g. "+₹2,500, +1 day") and accepted as v2, with v1 still readable.
+
+Differences: acceptance is a typed name, not a legal e-signature; the scope check compares words, not meaning; sending for acceptance needs a free account (pricing works as a guest).

@@ -1,0 +1,7 @@
+How: 396 backend tests (pytest, fake AI, in CI on every push); 185 frontend unit tests (Vitest); 800+ Playwright browser checks at desktop and phone width, mostly with the real AI; a 40-request hand-labelled gold set (keys written before any run); an 11-image reading benchmark; manual incognito checks on the live site before each deploy.
+
+Results: quotes found 100%, invented points 0, labels 98.2%, missing decisions caught 99.2%, conflicts 5/5 with 0 false, median 11.4 s. Image reading: words 91.8% → 97.7%, junk 18.2% → 6.4%.
+
+Found and fixed: prompt injection leaking a budget; shop rules ("free shipping above ₹1,499") read as a second budget/deadline; answered questions asked again; proposal pricing shop rules twice; big images refused by the AI (now shrunk); "₹" misread as "£" (now a warning); spell checker changing names; partial results under the 25 calls/min AI limit (now a queue).
+
+Still imperfect: in 2 of 40 requests the AI left a stated fact out; 28 of 40 gold requests are made up; no structured tests with outside users yet; ~8 full reviews a minute (AI limit); first visit may wait ~1 min (free server); backup image reader weak on ₹ and tilted photos; payments are test mode only.
