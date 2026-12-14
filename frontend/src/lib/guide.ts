@@ -10,7 +10,7 @@ export interface GuideStep {
   title: string
   short: string // the nav label
   minutes: number
-  account: boolean // needs a free ALIGNORA account (only the client-link step)
+  account: boolean // needs a free ALIGNORA account (only the client-link steps)
   goal: string
   sample?: string // a GUIDE_SAMPLES / SAMPLES id to paste
   doThis: string[]
@@ -187,40 +187,31 @@ export const STEPS: GuideStep[] = [
   {
     id: 'step-7',
     n: 7,
-    title: 'Let the client answer, then accept or push back',
-    short: 'Client answers',
-    minutes: 6,
-    account: true,
-    goal: 'Send the questions to the client as a simple form and bring the answers into the brief.',
-    sample: 'guide-change',
+    title: 'Start from a screenshot or a WhatsApp chat',
+    short: 'Images & WhatsApp',
+    minutes: 3,
+    account: false,
+    goal: 'See that a request can come in the form clients really send it: a screenshot, a photo or a chat export.',
     doThis: [
-      'On a finished review, click “Save to my work” and create a free account (any email, a password of 8+ characters; no email is sent). Skip the welcome questions if you like.',
-      'In the saved project, open “Questions” and click “Create a link for N questions”, then “Copy link”.',
-      'Open the link in a private window or another browser, as the client would. No account is needed there.',
-      'As the client: “Start”, tick an answer (or “Not sure yet”), “Next”, then “Send my answers”.',
-      'Back in your project, the answers appear under their questions (the page checks every 30 seconds and when you come back to it).',
-      'Try “Accept into the brief” on one answer, “Reject” on another, and “Ask for clarification” or “Ask again”, then “Send to the client”.',
-      'Go back to the client window that was already open and send again.',
+      'Open “New review”. Under the screenshots box, click “Demo chat screenshot” (a made-up bakery chat), or use “Add images” with your own.',
+      'Check the text the AI read from it, correct anything, then click “Review request”.',
+      'Start a new review, click “Demo website to copy” and type “Make my clothing store like this” in the message box, then review it.',
+      'Start a new review and click “Try a made-up WhatsApp chat” (or “Import WhatsApp chat” with your own export); check the client under “Who is the client?”.',
     ],
     lookFor: [
-      'Each answer has a status: Answer received, Accepted, Rejected, Clarification requested, Superseded.',
-      'An accepted answer becomes a Confirmed point with the evidence “Client answer, <date>”, and the question moves to “Answered”.',
-      'A rejection reason is private: the client never sees it.',
-      'The older client window shows “Your freelancer changed the questions” with “Reload the questions”, so an answer can’t land on a question that changed.',
-      'Earlier answers are kept, and the client sees their own earlier answer above a follow-up question.',
+      'The text read from each image is shown before anything is reviewed, and you can correct it.',
+      'In the client’s message, sentences carry their source, such as “Image 1 · S2”, and every quote is still checked by code against that text.',
+      'A website screenshot is described as a design example (what it is, its sections, its look). It is never quoted as the client’s words, “like this” stays Unclear, and a question asks which parts the client wants.',
+      'From a WhatsApp export only the client’s messages are used, one per line, and sender names never leave your browser.',
     ],
     why:
-      'The freelancer checks every answer before it counts, and nothing the client says is lost. The client sees only ' +
-      'the open questions, the project name and the freelancer’s first name: never the message, the brief or your notes.',
+      'Clients send screenshots and chats, not tidy emails. ALIGNORA reads them, but the same rule holds: only the ' +
+      'client’s own words can be Confirmed.',
     notes: [
-      'This step needs an account because the link belongs to a saved project. It is the only step that does.',
-      'Links expire after 14 days and can be cancelled with “Cancel link”.',
-      'Accepting an answer can bring new follow-up decisions; they appear in the Questions tab and are not pushed into the live link by themselves.',
+      'The AI sees the whole image (the page says so before you add one). It does not store it; phones and emails in the text are hidden before the review.',
+      'If the AI is busy, the image is read on your own device instead, and the card says why.',
     ],
-    tryIt: [
-      { label: 'Run a sample to save', to: '/new?sample=guide-change' },
-      { label: 'Log in or create an account', to: '/login' },
-    ],
+    tryIt: [{ label: 'Open New review', to: '/new' }],
   },
   {
     id: 'step-8',
@@ -243,30 +234,171 @@ export const STEPS: GuideStep[] = [
       'The copied Markdown also lists what is still to confirm, open follow-up decisions and conflicting statements.',
     ],
     why: 'The brief is a view of the points, built by code. The AI never writes it, so it can’t invent a fact.',
-    notes: ['Export is “Copy brief” as Markdown. There is no PDF or Word export.'],
+    notes: ['“Copy brief” copies Markdown. For a client-ready PDF, use the “Documents” tab (next step).'],
     tryIt: [{ label: 'Open with the store sample', to: '/new?sample=guide-store' }],
   },
   {
     id: 'step-9',
     n: 9,
-    title: 'Put it together: one project from message to brief',
-    short: 'End to end',
+    title: 'Hand over two documents: one for the client, one for the developer',
+    short: 'Documents',
+    minutes: 3,
+    account: false,
+    goal: 'Turn the review into a Project Scope Document for the client and an SRS for the developer.',
+    sample: 'guide-store',
+    doThis: [
+      'On a finished review, open the “Documents” tab.',
+      'Read the “Project Scope Document”, then switch to “SRS”.',
+      'Click “Copy as Markdown” or “Download PDF” (your browser’s Save as PDF).',
+      'Optional, with an account: “Save as v1”, then share one document on a no-login link.',
+    ],
+    lookFor: [
+      'Only the client’s own words are written as “Agreed”, each with its quote and sentence. Everything else says “To be confirmed”.',
+      'Your edits and relabels appear as your suggestion (client document) or “Freelancer assumption” (SRS), never as agreed.',
+      'The SRS numbers its requirements FR-001, FR-002… with priority, source, acceptance criteria and status, then open issues and a traceability table.',
+      'Both documents come from the same records, so they can never contradict each other.',
+    ],
+    why:
+      'The client and the developer need different documents, but neither may say more than the client agreed. ' +
+      'Code builds both from the review; the AI never writes them.',
+    notes: ['A saved version never changes; a new save is v2. A share link shows one document of one version, lasts 30 days and can be cancelled.'],
+    tryIt: [{ label: 'Open with the store sample', to: '/new?sample=guide-store' }],
+  },
+  {
+    id: 'step-10',
+    n: 10,
+    title: 'Price the agreed scope in one click',
+    short: 'Proposal',
+    minutes: 3,
+    account: false,
+    goal: 'Get a priced proposal where every line quotes what the client asked for.',
+    sample: 'guide-store',
+    doThis: [
+      'Open the “Proposal” tab and click “Use example rates” (or type your own rate card).',
+      'Read the lines, then change a price, remove a line or add one.',
+      'Click “Copy as Markdown” or “Download PDF”.',
+    ],
+    lookFor: [
+      'One line per agreed page or feature, each with the client’s quote; connections to outside services are priced as integrations.',
+      'Unclear and missing points are listed as “Priced once decided”: never guessed, never added to the total.',
+      'Shop rules and payment options are “Set up with the work above, at no extra cost”, so nothing is charged twice.',
+      'Lines you change are marked as yours.',
+    ],
+    why: 'Code does the maths from your rate card. The AI never sets a price, so the client can see where every rupee comes from.',
+    notes: ['Sending it to the client to accept needs a free account: see step 13.'],
+    tryIt: [{ label: 'Open with the store sample', to: '/new?sample=guide-store' }],
+  },
+  {
+    id: 'step-11',
+    n: 11,
+    title: 'Plan the work',
+    short: 'Plan',
+    minutes: 2,
+    account: false,
+    goal: 'See a suggested way of working and an editable delivery plan, chosen from the review’s own numbers.',
+    sample: 'guide-store',
+    doThis: [
+      'Open the “Plan” tab and read “Way of working” and its “Why”.',
+      'Change a phase’s days, move a phase up or down, or remove a task.',
+      'Optional: tick “Add this plan to the SRS”, then look at the SRS on the “Documents” tab.',
+    ],
+    lookFor: [
+      'The reason quotes real numbers from the review, such as how many decisions are still open.',
+      'Open decisions are settled first, in the Clarify phase.',
+      'A clear client deadline sets the dates; otherwise every duration is marked as an estimate.',
+      'It is marked “ALIGNORA suggestion” and never changes the review’s labels or percentage.',
+    ],
+    why: 'After “what to build” comes “how to deliver it”. Code rules pick the method, so every choice is explained.',
+    tryIt: [{ label: 'Open with the store sample', to: '/new?sample=guide-store' }],
+  },
+  {
+    id: 'step-12',
+    n: 12,
+    title: 'Let the client answer in a form or a chat, then accept or push back',
+    short: 'Client answers',
+    minutes: 6,
+    account: true,
+    goal: 'Send the questions to the client as a simple form or a short chat in their language, and bring the answers into the brief.',
+    sample: 'guide-change',
+    doThis: [
+      'On a finished review, click “Save to my work” and create a free account (Google, or any email and a password of 8+ characters). Skip the welcome questions if you like.',
+      'In the saved project, open “Questions” and click “Create a link for N questions”, then “Copy link”.',
+      'Open the link in a private window or another browser, as the client would. No account is needed there.',
+      'Or set “Opens as:” to “Chat” first: the client picks English, Hindi, Telugu or Hinglish and answers one question at a time.',
+      'As the client: “Start”, tick an answer (or “Not sure yet”), “Next”, then “Send my answers”.',
+      'Back in your project, the answers appear under their questions (the page checks every 30 seconds and when you come back to it).',
+      'Try “Accept into the brief” on one answer, “Reject” on another, and “Ask for clarification” or “Ask again”, then “Send to the client”.',
+      'Go back to the client window that was already open and send again.',
+    ],
+    lookFor: [
+      'In the chat, a vague reply such as “jaldi chahiye” gets one follow-up question; every reply is saved word for word, and any AI summary is only a suggestion.',
+      'Each answer has a status: Answer received, Accepted, Rejected, Clarification requested, Superseded.',
+      'An accepted answer becomes a Confirmed point with the evidence “Client answer, <date>”, and the question moves to “Answered”.',
+      'A rejection reason is private: the client never sees it.',
+      'The older client window shows “Your freelancer changed the questions” with “Reload the questions”, so an answer can’t land on a question that changed.',
+      'Earlier answers are kept, and the client sees their own earlier answer above a follow-up question.',
+    ],
+    why:
+      'The freelancer checks every answer before it counts, and nothing the client says is lost. The client sees only ' +
+      'the open questions, the project name and the freelancer’s first name: never the message, the brief or your notes.',
+    notes: [
+      'This step needs an account because the link belongs to a saved project.',
+      'Links expire after 14 days and can be cancelled with “Cancel link”.',
+      'Accepting an answer can bring new follow-up decisions; they appear in the Questions tab and are not pushed into the live link by themselves.',
+    ],
+    tryIt: [
+      { label: 'Run a sample to save', to: '/new?sample=guide-change' },
+      { label: 'Log in or create an account', to: '/login' },
+    ],
+  },
+  {
+    id: 'step-13',
+    n: 13,
+    title: 'Lock the scope, then price a change',
+    short: 'Scope Lock',
     minutes: 5,
+    account: true,
+    goal: 'Have the client accept the proposal, then turn a later “can you also add…?” into a priced change request.',
+    sample: 'guide-store',
+    doThis: [
+      'In a saved project, open the “Proposal” tab, set your rates and click “Send for acceptance”; the link is copied.',
+      'Open the link in a private window, as the client. Type a name and click “I accept this scope”.',
+      'Back in your project, paste a new client message, for example “Can you also add a blog page?”, and click “Check against the accepted scope”.',
+      'Send the change request and accept it as the client.',
+    ],
+    lookFor: [
+      'The accepted version shows “Scope locked:” with the client’s name and time, and can never be edited.',
+      'Each point of the new message is shown as already included, a change or a conflict, with the client’s words.',
+      'A change is priced from your rate card (for example “+₹2,500, +1 day”) and becomes v2 when the client accepts it. v1 stays readable.',
+    ],
+    why: 'Scope fights start with “I thought that was included”. A locked version and priced changes end the argument with the client’s own words.',
+    notes: ['The client never needs an account. The scope check runs the new message through the same review pipeline.'],
+    tryIt: [
+      { label: 'Run a sample to save', to: '/new?sample=guide-store' },
+      { label: 'Log in or create an account', to: '/login' },
+    ],
+  },
+  {
+    id: 'step-14',
+    n: 14,
+    title: 'Put it together: one project from message to locked scope',
+    short: 'End to end',
+    minutes: 8,
     account: true,
     goal: 'Follow one request through the whole flow.',
     sample: 'guide-change',
     doThis: [
-      'Run the change-of-mind sample and read the summary card (step 4).',
-      'Check the conflict and the first question (steps 6 and 5).',
-      'Save it, make a client link and answer the conflict question as the client, for example “Yes, the later one” (step 7).',
-      'Accept that answer, then open the “Brief” tab and click “Copy brief” (step 8).',
+      'Run the change-of-mind sample and read the summary card (step 4), the conflict and the first question (steps 6 and 5).',
+      'Save it, send a chat link and answer the conflict question as the client, for example “Yes, the later one” (step 12).',
+      'Accept that answer, then open “Documents” and “Proposal” (steps 9 and 10).',
+      'Send the proposal and accept it as the client (step 13).',
     ],
     lookFor: [
-      'After you accept, the conflict is settled by the client and the history shows it.',
-      'The question moves to “Answered”, and the brief and percentage change only as far as the answer settles something.',
-      'Without an account you can still do everything except the client link: steps 2–6 and 8.',
+      'After you accept the answer, the conflict is settled by the client and the history shows it.',
+      'The documents and the proposal change only as far as the answer settles something.',
+      'Without an account you can still do everything except the client links: steps 1–11.',
     ],
-    why: 'This is the job ALIGNORA is for: from a vague message to a brief you can quote from.',
+    why: 'This is the job ALIGNORA is for: from a vague message to a scope both sides agreed, with nothing guessed.',
     tryIt: [{ label: 'Start with the change-of-mind sample', to: '/new?sample=guide-change' }],
   },
 ]
@@ -276,8 +408,8 @@ export const QUICK_DEMO: { step: string; text: string; minutes: number }[] = [
   { step: 'step-2', text: 'Run the clothing-store sample (no account).', minutes: 1 },
   { step: 'step-3', text: 'Click a quote and watch the client’s words light up.', minutes: 1 },
   { step: 'step-5', text: 'Open “Questions”: read one “Why I’m asking” line.', minutes: 1 },
-  { step: 'step-6', text: 'Run the change-of-mind sample and see the conflict record.', minutes: 1 },
-  { step: 'step-8', text: 'Open “Brief”, edit a field, “Copy brief”.', minutes: 1 },
+  { step: 'step-9', text: 'Open “Documents”: the client’s document and the developer’s SRS.', minutes: 1 },
+  { step: 'step-10', text: 'Open “Proposal”, click “Use example rates”: a priced, quoted scope.', minutes: 1 },
 ]
 
 /** The workflow drawn in step 1. `later` marks what is not built yet. */
@@ -291,6 +423,7 @@ export const WORKFLOW: { label: string; by: 'code' | 'ai' | 'person'; later?: bo
   { label: 'Ranked questions with reasons', by: 'code' },
   { label: 'Client answers on a phone', by: 'person' },
   { label: 'Editable brief to copy', by: 'code' },
+  { label: 'Client document + SRS, priced proposal', by: 'code' },
   { label: 'Client accepts a priced scope, which locks', by: 'person' },
 ]
 
@@ -360,7 +493,7 @@ export const SCENARIOS: Scenario[] = [
     minutes: 6,
     account: true,
     doThis: [
-      'Save any review to My work (free account), create a client link and answer it in a private window.',
+      'Save any review to My work (free account), create a client link (set “Opens as:” to “Chat” to try the chat) and answer it in a private window.',
       'Accept one answer, reject one, and ask again on a third.',
     ],
     observe: [
@@ -474,7 +607,7 @@ export const FEATURE_GROUPS: { title: string; features: Feature[] }[] = [
       { name: 'Screenshots and photos of client chats as input (up to 5), read and understood by the AI; you check the text first', status: 'available', note: 'On New review; read on your device if the AI is busy' },
       { name: 'A screenshot of a website or app the client wants theirs “like”: the AI describes it, and the client is asked which parts they want', status: 'available', note: 'On New review: add the screenshot, then “Understand with AI”. Never counted as the client’s words' },
       { name: 'Free and Pro plans; Pro bought with Razorpay in test mode adds your business name and logo on documents and proposals', status: 'available', note: 'Plans page: no real money, test payment details shown; every feature stays on Free' },
-      { name: 'Accuracy scorecard on 40 requests, public at /accuracy', status: 'partial', note: '40 requests and answer keys written; the page shows the first full run once the keys are checked' },
+      { name: 'Accuracy scorecard on 40 requests, public at /accuracy', status: 'available', note: 'Latest run: 0 invented facts, labels 98%; 6 of 7 targets met, the missed one shown plainly' },
     ],
   },
 ]
@@ -491,7 +624,7 @@ export const STACK: { part: string; tech: string }[] = [
   { part: 'API', tech: 'Python, FastAPI, Pydantic · hosted on Render; Vercel forwards /api to it' },
   { part: 'AI', tech: 'Adaption API: Gemma (Google) extracts and writes, DeepSeek checks, GLM (Zhipu) is the backup checker' },
   { part: 'Database', tech: 'SQLAlchemy on Neon Postgres (SQLite on a laptop)' },
-  { part: 'Tests', tech: 'pytest with a fake AI, Vitest, browser checks, a 12-request hand-labelled gold set' },
+  { part: 'Tests', tech: 'pytest with a fake AI, Vitest, browser checks, a 40-request gold set (public at /accuracy)' },
 ]
 
 export const PIPELINE: { label: string; by: 'code' | 'ai' }[] = [

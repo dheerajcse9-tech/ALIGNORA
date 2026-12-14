@@ -53,8 +53,8 @@ function HeroDemo() {
 const STEPS = [
   {
     n: '1',
-    title: 'Paste the client’s message',
-    text: 'A WhatsApp message, an email or a chat, in English or Hinglish. Or try one of our samples.',
+    title: 'Bring the client’s message',
+    text: 'Paste it, add screenshots or photos, or import a WhatsApp chat. English, Hinglish or a mix. Or try a sample.',
   },
   {
     n: '2',
@@ -63,8 +63,13 @@ const STEPS = [
   },
   {
     n: '3',
-    title: 'Send questions, then quote',
-    text: 'Edit anything, copy a clean brief, and send the client a simple question form. Their answers update the brief.',
+    title: 'Let the client answer',
+    text: 'Send the questions as a simple form or a short chat in English, Hindi, Telugu or Hinglish. You accept each answer.',
+  },
+  {
+    n: '4',
+    title: 'Hand over documents and a locked price',
+    text: 'A client scope document, a developer SRS and a priced proposal, built by code. The client accepts, and that scope is locked.',
   },
 ]
 
@@ -73,7 +78,7 @@ const TRUST = [
   { title: 'Two AIs check each other', text: 'Models from two different companies. If they disagree, the point stays Unclear.' },
   {
     title: 'Tested, not just claimed',
-    text: 'On 12 hand-checked client requests: 0 invented facts, 99% of points found, every missing decision caught.',
+    text: 'On a 40-request test set: 0 invented facts, 98% of labels right, 99% of missing decisions caught. The scorecard is public.',
   },
   { title: 'Private by default', text: 'Phone numbers and emails are hidden before any AI sees the message.' },
 ]
@@ -86,8 +91,8 @@ const AUDIENCE = [
   },
   {
     who: 'Small teams',
-    text: 'Keep every client project in one place and share the brief with your teammates.',
-    soon: true,
+    text: 'Share client projects with your team. Everyone sees who edited last, and a teammate’s newer save is never overwritten.',
+    soon: false,
   },
   {
     who: 'Clients',
@@ -129,7 +134,8 @@ export function Landing({ hasReview }: { hasReview: boolean }) {
             <p className="mt-5 max-w-xl text-lg text-muted">
               ALIGNORA reads the request, shows what is <b className="text-ok">clear</b>, what is{' '}
               <b className="text-warn">vague</b> and what is <b className="text-miss">missing</b>, quoting the client’s
-              own words, then writes the questions to ask before you start.
+              own words. Then it asks the client the right questions and turns the answers into a scope document, an
+              SRS and a priced proposal the client accepts.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link
@@ -160,8 +166,8 @@ export function Landing({ hasReview }: { hasReview: boolean }) {
         <section id="how" className="scroll-mt-20 border-y border-line bg-white py-16">
           <div className="mx-auto max-w-6xl px-5">
             <h2 className="font-display text-3xl font-bold tracking-tight">How it works</h2>
-            <p className="mt-2 text-muted">About 10 seconds from message to questions.</p>
-            <ol className="mt-8 grid gap-5 md:grid-cols-3">
+            <p className="mt-2 text-muted">About 10 seconds from message to questions. Minutes from answers to an agreed price.</p>
+            <ol className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {STEPS.map((s) => (
                 <li key={s.n} className="rounded-2xl border border-line bg-canvas/60 p-5">
                   <span className="flex size-8 items-center justify-center rounded-full bg-brand-600 font-display font-bold text-white">

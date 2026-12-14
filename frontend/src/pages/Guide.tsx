@@ -7,6 +7,7 @@ import { SiteFooter, SiteHeader } from '../components/SiteHeader'
 import { ReadinessRing, Toast } from '../components/ui'
 import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, CopyIcon, ShieldIcon, SparkIcon, UserIcon } from '../components/icons'
 import { copyText } from '../lib/clipboard'
+import { DEMO_FILES } from '../lib/demoFiles'
 import { LIVE } from '../lib/api'
 import { GUIDE_SAMPLES, SAMPLES } from '../lib/samples'
 import { useTitle } from '../lib/useTitle'
@@ -202,13 +203,33 @@ function StepView({ step, progress, toggle, onCopy }: ViewProps & { step: GuideS
             <Workflow />
           </div>
           <p className="mt-3 text-sm text-muted">
-            Green boxes are decided by code, blue boxes are AI suggestions that code checks. The dashed box is not built
-            yet.
+            Green boxes are decided by code, blue boxes are AI suggestions that code checks.
           </p>
         </div>
       )}
 
       {step.sample && <SampleBox id={step.sample} onCopy={onCopy} />}
+
+      {step.id === 'step-7' && (
+        <div className={card}>
+          <h3 className={eyebrow}>Demo files (made up, no real person’s data)</h3>
+          <p className="mt-2 text-[15px] text-muted">
+            On New review, one click adds them for you. To try drag and drop or the file picker, download them here.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {(Object.keys(DEMO_FILES) as (keyof typeof DEMO_FILES)[]).map((k) => (
+              <a
+                key={k}
+                href={DEMO_FILES[k].path}
+                download={DEMO_FILES[k].name}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-white px-3.5 py-2 text-sm font-semibold hover:border-brand-500"
+              >
+                Download: {DEMO_FILES[k].label}
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="grid gap-3 lg:grid-cols-2">
         <Block title="Do this">
@@ -287,15 +308,16 @@ function StartView({ progress }: ViewProps) {
     <div className="space-y-6">
       <header>
         <Pill tone="brand">
-          <SparkIcon width={12} height={12} aria-hidden /> CodeAstra India 2026 · Round 2
+          <SparkIcon width={12} height={12} aria-hidden /> CodeAstra India 2026 · Round 3 final
         </Pill>
         <h1 tabIndex={-1} data-view-heading className="mt-4 font-display text-4xl font-bold tracking-tight outline-none">
           Hackathon Demo Guide
         </h1>
         <p className="mt-3 max-w-2xl text-lg text-muted">
           A client writes “I want a modern store, ready soon”. ALIGNORA shows what is clear, vague and missing, quoting
-          the client’s own words, writes the questions to ask, and builds a brief that never guesses. This guide walks
-          you through each part on the real app.
+          the client’s own words, asks the client the right questions (in a form or a chat, in their language), and
+          turns the answers into a client document, a developer SRS and a priced scope the client locks. This guide
+          walks you through each part on the real app.
         </p>
       </header>
 
@@ -325,17 +347,17 @@ function StartView({ progress }: ViewProps) {
           <p className={eyebrow}>The full tour</p>
           <h2 className="mt-1 font-display text-xl font-bold">Full walkthrough · about {totalMinutes()} minutes</h2>
           <p className="mt-3 text-[15px] text-muted">
-            Nine steps, from the problem to a finished brief. Tick each step as you go; your progress stays in this
-            browser.
+            {STEPS.length} steps, from the problem to a locked, priced scope. Tick each step as you go; your progress
+            stays in this browser.
           </p>
           <ul className="mt-3 space-y-1 text-sm">
             <li className="flex gap-2">
-              <ShieldIcon width={15} height={15} className="mt-0.5 text-ok" aria-hidden /> Steps 1–6 and 8 need no
+              <ShieldIcon width={15} height={15} className="mt-0.5 text-ok" aria-hidden /> Steps 1–11 need no
               account.
             </li>
             <li className="flex gap-2">
-              <UserIcon width={15} height={15} className="mt-0.5 text-own" aria-hidden /> The client link (steps 7 and
-              9) needs a free account: any email, no email is sent.
+              <UserIcon width={15} height={15} className="mt-0.5 text-own" aria-hidden /> The client links (steps
+              12–14) need a free account: Google, or any email.
             </li>
           </ul>
           <div className="mt-4">
@@ -536,10 +558,15 @@ function TechView() {
       <details className={card}>
         <summary className="cursor-pointer font-display text-lg font-bold">How accuracy is checked</summary>
         <p className="mt-3 text-[15px] text-muted">
-          A gold set of 12 hand-labelled requests (website, app, design, Hinglish, an injection attempt, a
-          contradiction…) is run with <code className="rounded bg-canvas px-1">python -m tests.eval</code>. Latest full
-          run: 100% of quotes found, 0 invented Confirmed points, every expected missing decision caught. The full
-          history, including a run that missed one target, is in the repository.
+          A gold set of 40 requests (12 hand-labelled originals and 28 made up and marked: websites, apps, design,
+          Hinglish, an injection attempt, contradictions…) is run with{' '}
+          <code className="rounded bg-canvas px-1">python -m tests.eval</code>. Latest full run: 100% of quotes found, 0
+          invented Confirmed points, labels 98%, 99% of missing decisions caught; 6 of 7 targets met, and the missed one
+          is shown plainly. See the{' '}
+          <Link to="/accuracy" className="font-semibold text-brand-600 hover:underline">
+            Accuracy page
+          </Link>
+          .
         </p>
       </details>
     </div>

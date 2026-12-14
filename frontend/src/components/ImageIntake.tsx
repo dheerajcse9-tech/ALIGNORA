@@ -5,6 +5,7 @@
 // reviewed. Images live in this page's memory only, never in storage.
 import { useRef, useState } from 'react'
 import { DESIGN_HINT, looksLikeDesign, type IntakeImage } from '../lib/intake'
+import { demoFile, type DemoKey } from '../lib/demoFiles'
 import type { DesignInfo } from '../types'
 import type { ImageIntakeApi } from '../lib/useImageIntake'
 import { AlertIcon, ImageIcon, SparkIcon, TrashIcon } from './icons'
@@ -12,7 +13,16 @@ import { AlertIcon, ImageIcon, SparkIcon, TrashIcon } from './icons'
 export function ImageIntake({ api }: { api: ImageIntakeApi }) {
   const input = useRef<HTMLInputElement>(null)
   const [over, setOver] = useState(false)
+  const [demoError, setDemoError] = useState<string | null>(null)
   const { images, errors, add } = api
+  const tryDemo = async (key: DemoKey) => {
+    setDemoError(null)
+    try {
+      add([await demoFile(key)])
+    } catch (e) {
+      setDemoError(e instanceof Error ? e.message : 'The demo file could not be loaded.')
+    }
+  }
 
   return (
     <section aria-labelledby="images-heading" className="mt-5">
@@ -42,6 +52,21 @@ export function ImageIntake({ api }: { api: ImageIntakeApi }) {
               look like. The AI looks at each image to read and understand it, so it sees everything in it, phone
               numbers included. Images are never stored, and you check the result before anything is reviewed.
             </p>
+            <p className="mt-1.5 text-xs">
+              <span className="text-muted">No screenshot to hand? Try a made-up one: </span>
+              <button type="button" disabled={images.length >= 5} onClick={() => void tryDemo('chat')} className="font-semibold text-brand-600 hover:underline disabled:opacity-50">
+                Demo chat screenshot
+              </button>
+              <span className="text-muted"> · </span>
+              <button type="button" disabled={images.length >= 5} onClick={() => void tryDemo('website')} className="font-semibold text-brand-600 hover:underline disabled:opacity-50">
+                Demo website to copy
+              </button>
+            </p>
+            {demoError && (
+              <p role="alert" className="mt-1 text-xs text-miss">
+                {demoError}
+              </p>
+            )}
           </div>
           <button
             type="button"

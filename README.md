@@ -31,9 +31,12 @@ All screenshots come from the browser tests; the requests in them are made up.
 ## Hackathon Demo Guide
 New to ALIGNORA, or judging it? Open **[/guide](https://www.alignora.cv/guide)**
 (also linked from the home page banner, the top bar and the footer). It walks you through the real app:
-- **Quick demo (5 minutes)** or a **full walkthrough (9 steps, about 29 minutes)**: the problem, starting a review,
-  extraction, the readiness percentage, client questions, conflicts, the client answer form, the brief, and one
-  project end to end.
+- **Quick demo (5 minutes)** or a **full walkthrough (14 steps, about 48 minutes)**: the problem, starting a review,
+  extraction, the readiness percentage, client questions, conflicts, screenshots and WhatsApp chats, the brief, the
+  client document and SRS, the priced proposal, the delivery plan, the client's form or chat, Scope Lock, and one
+  project end to end. Steps 1–11 need no account.
+- **Demo files:** a made-up chat screenshot, a website to copy and a WhatsApp export, one click away on `/new`
+  (“Demo chat screenshot”, “Demo website to copy”, “Try a made-up WhatsApp chat”) or downloadable from the guide.
 - Every step says what to click (the real button names), what to look for and why it matters, with a sample request
   you can open in one click or copy. AI wording varies a little between runs, so the guide never promises exact output.
 - **Explore yourself:** five scenarios (very vague, detailed, client changes their mind, client clarification,

@@ -2,6 +2,7 @@
 // the user picks who the client is, and only that person's messages become part of the request. Sender names
 // never leave the page. A long chat keeps its newest days that fit the limit; the user can choose the first day.
 import { useRef, useState } from 'react'
+import { demoFile } from '../lib/demoFiles'
 import {
   chatFromFile,
   dayLabel,
@@ -85,6 +86,17 @@ export function WhatsAppImport({ value, onChange, room }: Props) {
             <p className="text-xs text-muted">
               In WhatsApp: open the chat → Export chat → Without media. The file is read on this device only, and only
               the client’s messages are used. Names are never sent.
+            </p>
+            <p className="mt-1.5 text-xs">
+              <span className="text-muted">No export to hand? </span>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void demoFile('whatsapp').then(open, (e: unknown) => setError(e instanceof Error ? e.message : 'The demo file could not be loaded.'))}
+                className="font-semibold text-brand-600 hover:underline disabled:opacity-50"
+              >
+                Try a made-up WhatsApp chat
+              </button>
             </p>
           </div>
           <button

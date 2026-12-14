@@ -44,10 +44,10 @@ describe('demo guide progress (FR-34)', () => {
     expect(EMPTY_PROGRESS.steps).toEqual([]) // never mutated
   })
 
-  it('reports progress as a share of the 9 steps', () => {
+  it('reports progress as a share of the 14 steps', () => {
     expect(stepsPercent(EMPTY_PROGRESS)).toBe(0)
     expect(stepsPercent({ steps: STEPS.map((s) => s.id), scenarios: [] })).toBe(100)
-    expect(stepsPercent({ steps: ['step-1', 'step-2', 'step-3'], scenarios: [] })).toBe(33)
+    expect(stepsPercent({ steps: ['step-1', 'step-2', 'step-3'], scenarios: [] })).toBe(21)
   })
 
   it('picks the view from the address, and falls back to the overview', () => {
@@ -59,8 +59,8 @@ describe('demo guide progress (FR-34)', () => {
 })
 
 describe('demo guide content stays true to the app (FR-34)', () => {
-  it('has 9 numbered steps with unique ids, and a 5-minute quick demo of real steps', () => {
-    expect(STEPS.map((s) => s.n)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9])
+  it('has 14 numbered steps with unique ids, and a 5-minute quick demo of real steps', () => {
+    expect(STEPS.map((s) => s.n)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14])
     expect(new Set(STEPS.map((s) => s.id)).size).toBe(STEPS.length)
     expect(QUICK_DEMO.reduce((m, q) => m + q.minutes, 0)).toBe(5)
     for (const q of QUICK_DEMO) expect(STEPS.some((s) => s.id === q.step)).toBe(true)
@@ -68,7 +68,7 @@ describe('demo guide content stays true to the app (FR-34)', () => {
   })
 
   it('only the client-link steps need an account', () => {
-    expect(STEPS.filter((s) => s.account).map((s) => s.id)).toEqual(['step-7', 'step-9'])
+    expect(STEPS.filter((s) => s.account).map((s) => s.id)).toEqual(['step-12', 'step-13', 'step-14'])
     expect(SCENARIOS.filter((s) => s.account).map((s) => s.id)).toEqual(['clarify'])
   })
 
@@ -131,6 +131,29 @@ describe('demo guide content stays true to the app (FR-34)', () => {
       'Reload the questions',
       'Add a deliverable',
       'Waking up the server',
+      // Round 3 steps
+      'Add images',
+      'Demo chat screenshot',
+      'Demo website to copy',
+      'Try a made-up WhatsApp chat',
+      'Import WhatsApp chat',
+      'Who is the client?',
+      'Documents',
+      'Project Scope Document',
+      'Copy as Markdown',
+      'Download PDF',
+      'Save as v',
+      'Use example rates',
+      'Priced once decided',
+      'Set up with the work above, at no extra cost',
+      'Way of working',
+      'Add this plan to the SRS',
+      'ALIGNORA suggestion',
+      'Opens as:',
+      'Send for acceptance',
+      'I accept this scope',
+      'Scope locked:',
+      'Check against the accepted scope',
     ]
     const missing = labels.filter((l) => !SOURCE.includes(l))
     expect(missing).toEqual([])

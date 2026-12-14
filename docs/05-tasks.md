@@ -109,6 +109,7 @@ Cut line (owner, 12 Dec): whatever is not finished by 14 Dec 12:00 IST is left o
 - [ ] 10. Updated PDF, completed-improvements list, technical details, testing notes, contributions; submit before 14 Dec 23:59 IST
   - [x] Submission text: `docs/11-round3-submission.md` (link, repo, improvements, technical details, testing notes, changes, contributions) + README updated
   - [x] Updated project PDF: `docs/submission/ALIGNORA-Round3-Final-Build.pdf` (26 pages since 14 Dec: Round 1 promises → Round 2 build → Round 2 gaps → Round 3 delivery, flow and accuracy diagrams, real screenshots, numbers from the step 9 run and the 13 Dec 40-request run), every page checked
+  - [x] Demo refresh (owner, 14 Dec): `/guide` rewritten for Round 3 (14 steps: screenshots and WhatsApp, documents, proposal, plan, chat, Scope Lock; steps 1–11 need no account; quick demo ends on documents and proposal; accuracy section for 40 requests), three made-up demo files (`public/demo/`) with one-click buttons on `/new` and downloads in the guide, landing page with 4 steps and the 40-request numbers (FR-34, FR-23). `guide.test.ts` 9 (181 unit tests in all), `e2e-guide` 61, `e2e-demo` 45 (desktop and phone, real AI reads the demo screenshot)
   - [ ] Owner: read the PDF and the submission text, re-check the links in incognito, submit
 
 Owner to do: create the Google OAuth client (step 1), Razorpay test keys (step 8) and a Resend account with the domain's DNS records (step 8d); put the secrets only in Render's environment.
