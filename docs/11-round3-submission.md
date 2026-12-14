@@ -17,8 +17,11 @@ https://alignora-frontend.vercel.app runs the same app)
 **https://github.com/dheerajcse9-tech/ALIGNORA** (public; branch `claude/awesome-albattani-1ecwe3` is the deployed one)
 
 ## Updated project PDF
-`docs/submission/ALIGNORA-Round3-Final-Build.pdf` (16 pages): the three improvements with real screenshots,
-fixes and additions, architecture, security, testing notes, changes from the plan, honest limits and contributions.
+`docs/submission/ALIGNORA-Round3-Final-Build.pdf` (26 pages), in six chapters: the problem and the three-round
+journey; every Round 1 promise and where it stands (20 of 21 live, 3 in a changed form, 1 not done); what Round 2 built;
+what Round 2 left and what happened to each item (12 of 13 closed); Round 2's promise for Round 3, point by point
+(14 of 14); an end-to-end flow diagram; the three improvements with real screenshots; extras beyond the promise;
+architecture, security, testing and an accuracy chart; changes from the plan, honest limits and contributions.
 
 ---
 
