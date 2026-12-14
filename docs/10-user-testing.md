@@ -11,7 +11,7 @@ Required by the Round 2 submission ("evidence of user testing or structured feed
   names first (the app hides phone numbers and emails itself).
 
 ## Tasks (send exactly this)
-1. Open https://alignora-frontend.vercel.app on your phone or laptop. Try one example request and review it.
+1. Open https://www.alignora.cv on your phone or laptop. Try one example request and review it.
 2. Find one thing the client said clearly. Can you see where in the message it came from?
 3. What is still unclear or missing? Which question would you ask the client first?
 4. Open the Brief, change one field, then copy the brief and paste it into WhatsApp or Notes.

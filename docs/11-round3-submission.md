@@ -7,10 +7,11 @@ Each section below is one submission field. Numbers come from the step 9 test ru
 ---
 
 ## 1. Final working link
-**https://alignora-frontend.vercel.app**
+**https://www.alignora.cv** (typing `alignora.cv` also works; the earlier address
+https://alignora-frontend.vercel.app runs the same app)
 - No sign-up needed: open it, pick a sample (or paste your own client message) and press **Review request**.
-- **Hackathon Demo Guide:** https://alignora-frontend.vercel.app/guide (5-minute quick demo + step-by-step tour).
-- Accuracy scorecard: https://alignora-frontend.vercel.app/accuracy · Plans (test mode): https://alignora-frontend.vercel.app/pricing
+- **Hackathon Demo Guide:** https://www.alignora.cv/guide (5-minute quick demo + step-by-step tour).
+- Accuracy scorecard: https://www.alignora.cv/accuracy · Plans (test mode): https://www.alignora.cv/pricing
 
 ## 2. Source-code repository
 **https://github.com/dheerajcse9-tech/ALIGNORA** (public; branch `claude/awesome-albattani-1ecwe3` is the deployed one)
@@ -81,7 +82,8 @@ fixes and additions, architecture, security, testing notes, changes from the pla
 - **Teams:** invite by email link, shared projects with “Edited by”, roles. A teammate's newer save is never
   silently overwritten.
 - **Real emails** (Resend): verify the address, reset a password, emailed team invites, and “your client answered”
-  alerts. Everything works without the email key.
+  alerts, live from `hello@alignora.cv` (domain verified in Resend, 14 Dec). Everything still works without the
+  email key.
 - **Accuracy Scorecard:** the gold set grew from 12 to 40 requests, plus a public `/accuracy` page that shows only
   numbers from the saved test file (latest run: 6 of 7 targets met, 0 invented facts, labels 98.2%).
 - **Free and Pro plans, Razorpay in test mode:** the server makes the order and checks Razorpay's HMAC signature

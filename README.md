@@ -13,7 +13,7 @@ Hinglish · a client Project Scope Document and a developer SRS · a priced prop
 with change requests · a Plan tab · Google sign-in, teams, emails · a public accuracy scorecard · plans in Razorpay
 test mode. Full list: [docs/11-round3-submission.md](docs/11-round3-submission.md).
 
-**Live:** https://alignora-frontend.vercel.app (no sign-up needed for a review) ·
+**Live:** https://www.alignora.cv (no sign-up needed for a review) ·
 **Project PDF:** [docs/submission/ALIGNORA-Round3-Final-Build.pdf](docs/submission/ALIGNORA-Round3-Final-Build.pdf)
 
 ## Screenshots
@@ -29,7 +29,7 @@ to ask is on top.
 All screenshots come from the browser tests; the requests in them are made up.
 
 ## Hackathon Demo Guide
-New to ALIGNORA, or judging it? Open **[/guide](https://alignora-frontend.vercel.app/guide)**
+New to ALIGNORA, or judging it? Open **[/guide](https://www.alignora.cv/guide)**
 (also linked from the home page banner, the top bar and the footer). It walks you through the real app:
 - **Quick demo (5 minutes)** or a **full walkthrough (9 steps, about 29 minutes)**: the problem, starting a review,
   extraction, the readiness percentage, client questions, conflicts, the client answer form, the brief, and one
@@ -78,7 +78,7 @@ Vitest + pytest + Playwright · GitHub Actions CI · Vercel + Render.
 
 **Tests (12–13 Dec):** 396 backend, 181 frontend unit, 23 browser suites (735 checks); gold set of 40 requests
 (13 Dec): quotes 100%, invented Confirmed 0, labels 98.2%, missing caught 99.2%, 6 of 7 targets met (see
-[/accuracy](https://alignora-frontend.vercel.app/accuracy)). Error states (server asleep or unreachable, AI down,
+[/accuracy](https://www.alignora.cv/accuracy)). Error states (server asleep or unreachable, AI down,
 rate limit, empty or too-long input): 21 browser checks. Details: [docs/04-test-plan.md](docs/04-test-plan.md).
 
 ## Project docs

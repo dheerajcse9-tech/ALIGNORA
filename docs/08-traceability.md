@@ -109,7 +109,7 @@ The first three are the "three major improvements" we name in the submission.
 | Hinglish mode | FR-18 | ✅ Built (step 8a-2) | Questions, form and chat in the client's language; the brief stays English |
 | 40-request Accuracy Scorecard + `/accuracy` | FR-19 | ✅ Built (step 8b); keys checked by the owner, run 13 Dec (6 of 7 targets met) | 28 of 40 made up and marked (07) |
 | Teams | FR-22 | ✅ Built (step 8c) | Invite link + matching email; stale saves refused |
-| Real emails (Resend) | FR-24 | ✅ Built (step 8d) | Works without the key; owner sets up Resend + DNS |
+| Real emails (Resend) | FR-24 | ✅ Built (step 8d) | Live since 14 Dec from `hello@alignora.cv` (domain verified in Resend); still works without the key |
 | Date reader | FR-44 | ✅ Built (step 8e) | Code rules, no `dateparser` (07) |
 | Round 2 bug: two money amounts / dates read as a conflict | FR-31 | ✅ Fixed (step 2) | Reported in the Round 2 submission; also the guest-checkout question asked although answered (FR-33) |
 

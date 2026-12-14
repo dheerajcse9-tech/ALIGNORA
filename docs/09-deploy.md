@@ -93,6 +93,28 @@ available.
 A live key (`rzp_live_…`) is refused on purpose: the page says payments are switched off, and every feature still
 works on Free. Without the keys the same happens.
 
+## 4f. Own domain: alignora.cv (done 14 Dec)
+The domain was registered at the .cv registry (ola.cv); its DNS is edited there (Domains → ⋮ → DNS records).
+1. **Vercel** → project → Settings → Domains → add `alignora.cv`. Vercel made `www.alignora.cv` the main address
+   (`alignora.cv` answers with a 308 redirect to it); the `alignora-frontend.vercel.app` address keeps working.
+2. **DNS at ola.cv** (values copied from Vercel's Domains page; yours may differ):
+   | Type | Name | Content |
+   |---|---|---|
+   | A | `alignora.cv` | `216.198.79.1` |
+   | CNAME | `www.alignora.cv` | `<id>.vercel-dns-017.com` (the project's own value) |
+   Vercel then shows “Generating SSL Certificate” and, a few minutes later, a blue ✓ (HTTPS on).
+3. **Render** → `alignora-api` → Environment: `PUBLIC_URL` = `https://www.alignora.cv`;
+   `ALLOWED_ORIGINS` = `https://www.alignora.cv,https://alignora.cv,https://alignora-frontend.vercel.app`.
+   `PUBLIC_URL` must be the address people sign in on: Google's state cookie is set there.
+4. **Google** → Clients → Web client → Authorised redirect URIs: add
+   `https://www.alignora.cv/api/auth/google/callback`; Branding → Authorised domains: add `alignora.cv`.
+5. **Resend** (step 4d) → Add domain `alignora.cv` → copy its records into the ola.cv DNS window: MX `send.alignora.cv`
+   (priority 10), TXT `send.alignora.cv` (SPF), TXT `resend._domainkey.alignora.cv` (DKIM). They don't touch the
+   Vercel records. After “Verified”: an API key with sending access → Render `RESEND_API_KEY`, and
+   `EMAIL_FROM` = `ALIGNORA <hello@alignora.cv>`.
+6. Check in incognito: `https://www.alignora.cv/api/auth/providers` → `"google": true, "email": true`; a sample review;
+   Continue with Google; create an account → the confirmation email arrives; Forgot password → the reset email arrives.
+
 ## 5. Check like a judge (every time you deploy)
 - [ ] Incognito window → Vercel URL → click a sample → **Review request** → result in ~10 s
 - [ ] Paste your own message → review → edit a field → **Copy brief** → paste into Notes

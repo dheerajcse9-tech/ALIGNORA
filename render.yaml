@@ -21,7 +21,7 @@ services:
         sync: false
       - key: GOOGLE_CLIENT_SECRET
         sync: false
-      - key: PUBLIC_URL # the Vercel address, e.g. https://alignora.vercel.app (Google sends people back there)
+      - key: PUBLIC_URL # the site's address: https://www.alignora.cv (Google and email links send people back there)
         sync: false
       - key: RESEND_API_KEY # FR-24 (docs/09-deploy.md step 4d); without it and EMAIL_FROM no emails are sent
         sync: false
