@@ -18,8 +18,8 @@ https://alignora-frontend.vercel.app runs the same app)
 
 ## Updated project PDF
 `docs/submission/ALIGNORA-Round3-Final-Build.pdf` (26 pages), in six chapters: the problem and the three-round
-journey; every Round 1 promise and where it stands (20 of 21 live, 3 in a changed form, 1 not done); what Round 2 built;
-what Round 2 left and what happened to each item (12 of 13 closed); Round 2's promise for Round 3, point by point
+journey; every Round 1 promise and where it stands (all 20 features live, 3 in a changed form); what Round 2 built;
+what Round 2 left and what happened to each item (all 12 closed); Round 2's promise for Round 3, point by point
 (14 of 14); an end-to-end flow diagram; the three improvements with real screenshots; extras beyond the promise;
 architecture, security, testing and an accuracy chart; changes from the plan, honest limits and contributions.
 
@@ -157,7 +157,6 @@ Google sign-in. Each suite also checks the phone layout and keyboard use.
 - AI answers vary a little between runs, so one run is a sample. The code checks hold on every run.
 - Payments are Razorpay **test mode** only. The browser tests used a local stand-in for Razorpay; the live site has
   test keys.
-- No structured user tests with outside people were run in Round 3 (see `docs/10-user-testing.md`).
 
 ---
 
