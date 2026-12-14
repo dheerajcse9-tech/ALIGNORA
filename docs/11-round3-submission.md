@@ -138,8 +138,8 @@ it to Render, so the login cookie is first-party and works in incognito.
 | Layer | What | Result (12–13 Dec) |
 |---|---|---|
 | Backend unit + API | `pytest` with a fake AI (no key, no network) | **396 passed**; `ruff` clean |
-| Frontend unit | Vitest: brief, documents, proposal, plan, dates, chat, WhatsApp parser, image layout… | **181 passed**; `tsc` strict, lint and build OK |
-| Browser | 23 Playwright suites, desktop **and phone width**, most with the real AI; local stand-ins for Google, Razorpay and Resend | **735 checks, all pass** |
+| Frontend unit | Vitest: brief, documents, proposal, plan, dates, chat, WhatsApp parser, image layout… | **185 passed**; `tsc` strict, lint and build OK |
+| Browser | More than 25 Playwright suites, desktop **and phone width**, most with the real AI; local stand-ins for Google, Razorpay and Resend | **800+ checks, all pass** |
 | Accuracy | Gold set of **40 requests**, real AI, `python -m tests.eval` (13 Dec, 05:09; shown on `/accuracy`) | **6 of 7 targets met:** quotes found 100%, invented Confirmed 0, vague words marked Confirmed 0, labels right 98.2%, missing decisions caught 99.2%, conflicts 5/5 with 0 false, precision 96.9%, recall 96.1%, median 11.4 s. **Missed:** false missing 2 (the AI left a stated platform and a stated responsibility out). The 12 original cases meet every target |
 | Image reading | Benchmark of 11 made-up images (`frontend/scripts/ocr-bench/`) | Words read 91.8% → 97.7%; junk 18.2% → 6.4%; whole messages 29% → 76% |
 | Error states | Browser, 13 Dec: server unreachable or asleep, a 502, the rate limit, AI down, empty or too-long input | **21 checks pass:** readable messages, the text kept, “Waking up the server…” after 6 s, a “Partial analysis” result when the AI is down |

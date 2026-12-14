@@ -197,7 +197,7 @@ co-editing, task assignment, or training our own model on clients' messages. Ful
 | [Decisions](docs/06-decisions.md) · [Changes from plan](docs/07-changes-from-plan.md) | Every real choice and why |
 | [Traceability](docs/08-traceability.md) | Round 1 deck → requirement → task → test |
 | [Round 3 submission](docs/11-round3-submission.md) · [PDF](docs/submission/ALIGNORA-Round3-Final-Build.pdf) | Improvements, technical details, testing notes, contributions |
-| [Feature list](docs/12-feature-list.md) · [Technical summary](docs/13-technical-summary.md) | Every working feature, one per line; architecture, data flow, models, infrastructure, hardest problem |
+| [Feature list](docs/12-feature-list.md) · [Technical summary](docs/13-technical-summary.md) · [Testing details](docs/14-testing-details.md) | Every working feature, one per line; architecture, data flow, models, infrastructure, hardest problem; how it was tested, what was fixed, what is still imperfect |
 
 ## Team
 Solo build by **M. Dheeraj**, B.Tech CSE (3rd year), NIT Andhra Pradesh.
