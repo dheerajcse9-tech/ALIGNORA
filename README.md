@@ -86,6 +86,20 @@ Vitest + pytest + Playwright · GitHub Actions CI · Vercel + Render.
 [/accuracy](https://www.alignora.cv/accuracy)). Error states (server asleep or unreachable, AI down,
 rate limit, empty or too-long input): 21 browser checks. Details: [docs/04-test-plan.md](docs/04-test-plan.md).
 
+## Roadmap
+Each phase starts from a limit we state openly and has a target we can measure. The AI suggests and code verifies, in
+every phase.
+
+| When | Phase | What we build | Target |
+|---|---|---|---|
+| **Now** (14 Dec 2026) | Shipped | Everything above, live at www.alignora.cv | 0 invented facts on 40 requests |
+| **Jan–Feb 2027** | 1 · Prove it with real users | Tests with 10 freelancers and 3 agencies; 100 real, consented, anonymised messages labelled by two people on `/accuracy`; a higher AI limit, a visible queue and an always-on server | Labels ≥ 90% on real messages; 95% of reviews under 20 s with 20 people at once |
+| **Mar–May 2027** | 2 · Fit how freelancers work | Long chats in parts; voice notes and PDFs; answers inside WhatsApp Business; live payments and invoices | Half of requests start from a chat, screenshot or voice note |
+| **Jun–Dec 2027** | 3 · Grow | Rate hints from past accepted proposals; payment milestones; Tamil, Kannada, Marathi, Bengali; an Android app | 500 freelancers a month; Pro pays for the AI and servers |
+
+Free keeps every feature above; Pro (₹499 a month) adds branding, live payments and invoices. Never built: live
+co-editing, task assignment, or training our own model on clients' messages. Full version: `docs/11-round3-submission.md` §7.
+
 ## Project docs
 - [Project plan](docs/00-project-plan.md): process, milestones, quality gates, risks
 - [Requirements](docs/02-requirements.md) · [Design](docs/03-design.md) · [Test plan](docs/04-test-plan.md)

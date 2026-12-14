@@ -17,11 +17,12 @@ https://alignora-frontend.vercel.app runs the same app)
 **https://github.com/dheerajcse9-tech/ALIGNORA** (public; branch `claude/awesome-albattani-1ecwe3` is the deployed one)
 
 ## Updated project PDF
-`docs/submission/ALIGNORA-Round3-Final-Build.pdf` (26 pages), in six chapters: the problem and the three-round
+`docs/submission/ALIGNORA-Round3-Final-Build.pdf` (27 pages), in six chapters: the problem and the three-round
 journey; every Round 1 promise and where it stands (all 20 features live, 3 in a changed form); what Round 2 built;
 what Round 2 left and what happened to each item (all 12 closed); Round 2's promise for Round 3, point by point
 (14 of 14); an end-to-end flow diagram; the three improvements with real screenshots; extras beyond the promise;
-architecture, security, testing and an accuracy chart; changes from the plan, honest limits and contributions.
+architecture, security, testing and an accuracy chart; changes from the plan, honest limits, the roadmap and
+contributions.
 
 ---
 
@@ -176,7 +177,24 @@ Full table with reasons: `docs/07-changes-from-plan.md`. In short:
 
 ---
 
-## 7. Team-member contributions
+## 7. Roadmap
+Each phase starts from a limit we state openly (section 5 and the PDF's “Honest limits”) and has a target we can
+measure. The rule never changes: the AI suggests, code verifies, and nothing is Confirmed without the client's own words.
+
+| When | Phase | What we build | How we will know it worked |
+|---|---|---|---|
+| **Now** (14 Dec 2026) | Shipped | Verified review with no login; screenshots, photos, WhatsApp and Hinglish; Clarify Chat in 4 languages; client document + SRS; priced proposal + Scope Lock; Plan tab, teams, emails, Pro in test mode | Live at www.alignora.cv; 0 invented facts on the 40-request scorecard |
+| **Jan–Feb 2027** (0–2 months) | 1 · Prove it with real users | Tests with 10 freelancers and 3 small agencies, then fix the top issues · 100 real, consented, anonymised client messages labelled by two people, published on `/accuracy` · many users at once: a higher AI limit, a visible queue, an always-on server | 0 invented facts and labels ≥ 90% on real messages; 95% of reviews under 20 s with 20 people at once; a first-time user copies a brief with no help |
+| **Mar–May 2027** (3–5 months) | 2 · Fit how freelancers work | Long chats read in parts (no 15,000-character limit) · voice notes and PDFs as input · WhatsApp Business: the client answers the questions inside WhatsApp · live payments once registered as a business, and invoices from the accepted scope | Half of all requests start from a chat, a screenshot or a voice note |
+| **Jun–Dec 2027** (6–12 months) | 3 · Grow | Rate hints from the freelancer's own accepted proposals (never an AI guess) · payment milestones tracked against the locked scope · Tamil, Kannada, Marathi and Bengali for clients · an Android app for freelancers (the client side stays a link) | 500 freelancers using it every month; Pro pays for the AI and the servers |
+
+**Business model:** Free keeps the whole review, client links, documents and proposals. Pro (₹499 a month) adds
+branding, live payments and invoices. **Never built:** live co-editing, task assignment, or training our own model on
+clients' messages.
+
+---
+
+## 8. Team-member contributions
 Solo team. **M. Dheeraj** (B.Tech CSE, 3rd year, NIT Andhra Pradesh) did every role: product decisions and
 requirements, the AI pipeline and prompts, backend, frontend, testing and the gold-set answer keys, deployment
 (Vercel, Render, Neon, Google, Razorpay), documentation and the submission.
