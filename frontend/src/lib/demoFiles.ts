@@ -12,7 +12,11 @@ export const DEMO_FILES: Record<DemoKey, { path: string; name: string; type: str
 
 /** Fetches a demo file from this site and returns it as a File, as if the user had picked it. */
 export async function demoFile(key: DemoKey): Promise<File> {
-  const f = DEMO_FILES[key]
+  return fetchFile(DEMO_FILES[key])
+}
+
+/** Fetches a file served by this site (a demo file or a picture sample) as a File. */
+export async function fetchFile(f: { path: string; name: string; type: string }): Promise<File> {
   const res = await fetch(f.path)
   if (!res.ok) throw new Error('The demo file could not be loaded. Please try again.')
   return new File([await res.blob()], f.name, { type: f.type })

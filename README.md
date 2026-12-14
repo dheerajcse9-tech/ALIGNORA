@@ -35,6 +35,8 @@ New to ALIGNORA, or judging it? Open **[/guide](https://www.alignora.cv/guide)**
   extraction, the readiness percentage, client questions, conflicts, screenshots and WhatsApp chats, the brief, the
   client document and SRS, the priced proposal, the delivery plan, the client's form or chat, Scope Lock, and one
   project end to end. Steps 1–11 need no account.
+- **Picture samples:** on `/new`, under “Or try a picture sample” (and “Screenshots & photos” in Browse all), six
+  made-up screenshots and photos marked Low / Medium / High detail, like the text samples.
 - **Demo files:** a made-up chat screenshot, a website to copy and a WhatsApp export, one click away on `/new`
   (“Demo chat screenshot”, “Demo website to copy”, “Try a made-up WhatsApp chat”) or downloadable from the guide.
 - Every step says what to click (the real button names), what to look for and why it matters, with a sample request

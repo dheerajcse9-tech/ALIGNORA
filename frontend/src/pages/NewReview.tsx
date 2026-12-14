@@ -16,6 +16,7 @@ import { useAuth } from '../state/auth'
 import { PROJECT_TYPE_LABEL } from '../lib/categories'
 import { LabelBadge } from '../components/ui'
 import { SampleLibrary } from '../components/SampleLibrary'
+import { findPicture, pictureFiles, type PictureSample } from '../lib/pictureSamples'
 import { SiteFooter, SiteHeader } from '../components/SiteHeader'
 import { useTitle } from '../lib/useTitle'
 import { AlertIcon, ArrowRightIcon, ShieldIcon } from '../components/icons'
@@ -61,6 +62,8 @@ export function NewReview({ busy, run, onPlayed, error, onSubmit }: Props) {
 
   // Fills the form only: nothing is sent and no project is made until "Review request" is pressed.
   const pickSample = (s: LibrarySample) => {
+    if (pictureId) clearImages() // a text sample replaces a picture sample's images
+    setPictureId(null)
     setText(s.text)
     setSelectedId(s.id)
     setProjectType(s.projectType)
@@ -83,6 +86,38 @@ export function NewReview({ busy, run, onPlayed, error, onSubmit }: Props) {
     window.addEventListener('paste', onPaste)
     return () => window.removeEventListener('paste', onPaste)
   }, [add])
+  // FR-11 + FR-37: a picture sample replaces the images (and the typed words) in the form; the AI then reads them as
+  // usual. Nothing is reviewed until "Review request".
+  const [pictureId, setPictureId] = useState<string | null>(null)
+  const [pictureError, setPictureError] = useState<string | null>(null)
+  const clearImages = () => images.forEach((i) => intake.remove(i.id))
+  const pickPicture = async (s: PictureSample) => {
+    setPictureError(null)
+    let files: File[]
+    try {
+      files = await pictureFiles(s)
+    } catch {
+      setPictureError('The picture sample could not be loaded. Please try again.')
+      return
+    }
+    clearImages()
+    setText(s.text ?? '')
+    setSelectedId(null)
+    setPictureId(s.id)
+    setProjectType(s.projectType)
+    setTouched(false)
+    add(files)
+    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    requestAnimationFrame(() => box.current?.scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' }))
+  }
+  // /new?sample=pic-… (from the demo guide) picks a picture sample once
+  const startPicture = useRef(findPicture(params.get('sample')))
+  useEffect(() => {
+    const s = startPicture.current
+    startPicture.current = undefined
+    if (s) void pickPicture(s)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   // FR-18: the client's messages from an imported WhatsApp chat (read on this device only)
   const [chat, setChat] = useState<ImportedChat | null>(null)
   const chatText = chat?.text ?? ''
@@ -181,7 +216,14 @@ export function NewReview({ busy, run, onPlayed, error, onSubmit }: Props) {
                 selectedId={selectedId}
                 edited={!!selected && text !== selected.text}
                 onPick={pickSample}
+                pictureId={pictureId}
+                onPickPicture={(p) => void pickPicture(p)}
               />
+              {pictureError && (
+                <p role="alert" className="mt-2 flex items-center gap-1 text-xs text-miss">
+                  <AlertIcon width={14} height={14} /> {pictureError}
+                </p>
+              )}
 
               <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
                 <label className="flex items-center gap-2 text-sm text-muted">

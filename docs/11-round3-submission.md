@@ -37,6 +37,9 @@ architecture, security, testing and an accuracy chart; changes from the plan, ho
   design example: what it is, its sections, its look and its features. It is shown as ALIGNORA's description, never
   as the client's words. Nothing is quoted from it or Confirmed by it. “Like this” stays Unclear, and code asks the
   client which parts they want.
+- **Picture samples to try it at once:** six made-up screenshots and photos in the Sample Library on `/new`, from low to
+  high detail like the text samples (a vague chat, a bakery chat, a detailed email, a photo of Hinglish call notes, a
+  website “like this”, two screenshots of one chat). One click adds them; the AI reads them as usual.
 - **WhatsApp chat import:** the file WhatsApp makes with *Export chat* (`.txt` or the iPhone `.zip`) is read in the
   browser only. The user picks which sender is the client, and only the client's messages are reviewed. Sender names
   never leave the page.

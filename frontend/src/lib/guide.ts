@@ -197,6 +197,7 @@ export const STEPS: GuideStep[] = [
       'Check the text the AI read from it, correct anything, then click “Review request”.',
       'Start a new review, click “Demo website to copy” and type “Make my clothing store like this” in the message box, then review it.',
       'Start a new review and click “Try a made-up WhatsApp chat” (or “Import WhatsApp chat” with your own export); check the client under “Who is the client?”.',
+      'More pictures: under “Or try a picture sample”, or in the library’s “Screenshots & photos”, pick a low, medium or high detail one (a vague chat, a detailed email, a photo of Hinglish notes, two screenshots of one chat).',
     ],
     lookFor: [
       'The text read from each image is shown before anything is reviewed, and you can correct it.',
@@ -211,7 +212,10 @@ export const STEPS: GuideStep[] = [
       'The AI sees the whole image (the page says so before you add one). It does not store it; phones and emails in the text are hidden before the review.',
       'If the AI is busy, the image is read on your own device instead, and the card says why.',
     ],
-    tryIt: [{ label: 'Open New review', to: '/new' }],
+    tryIt: [
+      { label: 'Open New review', to: '/new' },
+      { label: 'Open with two chat screenshots', to: '/new?sample=pic-restaurant' },
+    ],
   },
   {
     id: 'step-8',

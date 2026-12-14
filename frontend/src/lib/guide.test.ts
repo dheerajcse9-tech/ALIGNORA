@@ -1,3 +1,4 @@
+import { findPicture } from './pictureSamples'
 import { describe, expect, it } from 'vitest'
 import {
   EMPTY_PROGRESS,
@@ -81,7 +82,7 @@ describe('demo guide content stays true to the app (FR-34)', () => {
       for (const t of step.tryIt) {
         expect(t.to).toMatch(routes)
         const sample = new URLSearchParams(t.to.split('?')[1] ?? '').get('sample')
-        if (sample) expect(sampleText(sample), t.to).not.toBe('')
+        if (sample) expect(sampleText(sample) || findPicture(sample)?.id, t.to).toBeTruthy() // text or picture sample
       }
     }
     for (const s of SCENARIOS) if (s.sample) expect(sampleText(s.sample)).not.toBe('')
