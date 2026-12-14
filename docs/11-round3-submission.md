@@ -130,7 +130,7 @@ it to Render, so the login cookie is first-party and works in incognito.
 - Security: bcrypt passwords; session tokens and email tokens stored only as SHA-256; httpOnly SameSite cookies;
   random 24-byte link tokens; outsiders get 404; per-visitor rate limits; AI output shown as plain text only.
 
-**Size:** about 33 backend modules, 396 backend tests, 181 frontend unit tests, 23 browser test suites; more than 60 commits.
+**Size:** about 33 backend modules, 396 backend tests, 185 frontend unit tests, more than 25 browser test suites; more than 60 commits.
 
 ---
 
